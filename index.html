@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CamEdu — Cameroon School Management</title>
+<style>
+:root {
+--green: #0E6B47;
+--green-dark: #094d33;
+--gold: #D99B26;
+--bg: #F4F7F5;
+--card: #FFFFFF;
+--text: #1A2B23;
+--muted: #5C6F66;
+--border: #DCE5E0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; }
+header {
+background: var(--green);
+color: #fff;
+padding: 14px 24px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 12px;
+box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+.brand-title span { color: var(--gold); }
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+select, button {
+padding: 8px 12px;
+border-radius: 6px;
+border: 1px solid var(--border);
+font-size: 0.9rem;
+cursor: pointer;
+}
+header select { background: #fff; color: var(--text); border: none; font-weight: 600; }
+.export-wrap { position: relative; }
+.btn-gold { background: var(--gold); color: #fff; border: none; font-weight: 700; }
+.btn-gold:hover { opacity: 0.92; }
+.export-menu {
+display: none;
+position: absolute;
+right: 0;
+top: 110%;
+background: #fff;
+border: 1px solid var(--border);
+border-radius: 8px;
+box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+min-width: 170px;
+z-index: 50;
+overflow: hidden;
+}
+.export-menu.open { display: block; }
+.export-menu button {
+width: 100%;
+text-align: left;
+background: #fff;
+border: none;
+border-bottom: 1px solid #f0f3f1;
+border-radius: 0;
+padding: 10px 14px;
+color: var(--text);
+}
+.export-menu button:hover { background: var(--bg); }
+main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+.banner {
+background: #fff;
+border-left: 5px solid var(--gold);
+border-radius: 8px;
+padding: 16px 20px;
+margin-bottom: 20px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 12px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.badge {
+display: inline-block;
+background: #E6F4EE;
+color: var(--green);
+font-weight: 700;
+font-size: 0.8rem;
+padding: 4px 10px;
+border-radius: 99px;
+}
+.card {
+background: var(--card);
+border-radius: 10px;
+border: 1px solid var(--border);
+padding: 20px;
+margin-bottom: 20px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card h2 { font-size: 1.15rem; margin-bottom: 6px; color: var(--green-dark); }
+.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #F0F5F2; color: var(--green-dark); font-weight: 700; }
+input[type="number"], input[type="text"] {
+padding: 6px 8px;
+border: 1px solid var(--border);
+border-radius: 5px;
+width: 100%;
+}
+.desc-select { font-weight: 600; background: #F9FCFA; }
+.hidden { display: none; }
+footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.85rem; }
+@media print {
+header .controls, footer { display: none !important; }
+body { background: #fff; }
+.card { border: none; box-shadow: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CamEdu Logo">
+<path d="M32 4L8 12V30C8 46.5 18.2 57.5 32 61C45.8 57.5 56 46.5 56 30V12L32 4Z" fill="#094D33" stroke="#D99B26" stroke-width="3.5"/>
+<path d="M18 23C23 23 28 24.5 32 27.5C36 24.5 41 23 46 23V43C41 43 36 44.5 32 47.5C28 44.5 23 43 18 43V23Z" fill="#FFFFFF"/>
+<path d="M32 27.5V47.5" stroke="#0E6B47" stroke-width="2.5"/>
+<circle cx="32" cy="18" r="3" fill="#D99B26"/>
+</svg>
+<div class="brand-title">Cam<span>Edu</span></div>
+</div>
+
+<div class="controls">
+<select id="roleSelect" title="Switch User Role">
+<option value="admin">Admin View</option>
+<option value="teacher" selected>Teacher View</option>
+<option value="parent">Parent / Student View</option>
+</select>
+
+<select id="cycleSelect" title="Select School Cycle">
+<option value="primary" selected>Primary (MINEDUB — No Grades)</option>
+<option value="nursery">Nursery 1 &amp; 2 (MINEDUB — No Grades)</option>
+<option value="secondary">Secondary (MINESEC / GCE / TVE)</option>
+</select>
+
+<div class="export-wrap">
+<button class="btn-gold" id="exportBtn" type="button">Export ▾</button>
+<div class="export-menu" id="exportMenu">
+<button type="button" onclick="window.print()">Print Report</button>
+<button type="button" onclick="exportFile('csv')">Export CSV (.csv)</button>
+<button type="button" onclick="window.print()">Save as PDF</button>
+<button type="button" onclick="exportFile('txt')">Export Text (.txt)</button>
+<button type="button" onclick="exportFile('doc')">Export Word (.doc)</button>
+</div>
+</div>
+</div>
+</header>
+
+<main>
+<div class="banner">
+<div>
+<strong id="bannerTitle">Primary School Competency Checklist</strong>
+<div class="sub" style="margin:4px 0 0 0;" id="bannerSub">
+MINEDUB Competency-Based Evaluation — No numeric grades or GPA points.
+</div>
+</div>
+<span class="badge" id="roleBadge">Teacher View</span>
+</div>
+
+<div class="card">
+<h2 id="tableHeading">Evaluation Sheet</h2>
+<p class="sub" id="tableSub">Select a competency level for each official subject or activity.</p>
+<div style="overflow-x:auto;">
+<table id="evalTable">
+<thead id="tableHead"></thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+</main>
+
+<footer>
+CamEdu &bull; camedu.app &bull; Cameroon School Management System
+</footer>
+
+<script>
+const PRIMARY_SUBJECTS = [
+["Languages & Communication", "English Language"],
+["Languages & Communication", "French Language"],
+["Languages & Communication", "National Languages and Cultures"],
+["Mathematics, Science & Tech", "Mathematics"],
+["Mathematics, Science & Tech", "Science and Technology"],
+["Mathematics, Science & Tech", "ICT (Information & Communication Tech)"],
+["Social & Citizenship", "Social Studies"],
+["Creativity & Vocational", "Vocational Studies"],
+["Creativity & Vocational", "Artistic Education"],
+["Physical & Psychomotor", "Physical Education and Sports"]
+];
+
+const NURSERY_ACTIVITIES = [
+["Languages & Communication", "Oral Expression / Storytelling"],
+["Languages & Communication", "Pre-Reading"],
+["Languages & Communication", "Pre-Writing / Graphic Design"],
+["Languages & Communication", "Second Official Language"],
+["Languages & Communication", "Sign Language / Gestures"],
+["Languages & Communication", "National Language"],
+["Math, Science & Tech", "Mathematics (Counting, Grouping)"],
+["Math, Science & Tech", "Sensory & Perceptual Education"],
+["Math, Science & Tech", "Science & Technology"],
+["Math, Science & Tech", "Hygiene / Health Education"],
+["Math, Science & Tech", "Environmental Education"],
+["Math, Science & Tech", "ICT (Nursery 2)"],
+["Social & Citizenship", "Moral Education"],
+["Social & Citizenship", "Citizenship / Living Together"],
+["Social & Citizenship", "Safety Education"],
+["Creativity & Arts", "Drawing / Coloring"],
+["Creativity & Arts", "Painting (Nursery 2)"],
+["Creativity & Arts", "Handwork / Arts & Crafts"],
+["Creativity & Arts", "Music / Singing / Rhymes"],
+["Creativity & Arts", "Drama / Role Play"],
+["Physical & Psychomotor", "Physical Education / Sports"],
+["Physical & Psychomotor", "Motor Skills / Coordination Games"]
+];
+
+const SECONDARY_SUBJECTS = [
+["Mathematics", 5],
+["English Language", 5],
+["French", 4],
+["Physics", 4],
+["Chemistry", 4],
+["Biology", 4],
+["Computer Science / ICT", 3],
+["History / Geography", 3]
+];
+
+const roleSelect = document.getElementById("roleSelect");
+const cycleSelect = document.getElementById("cycleSelect");
+const roleBadge = document.getElementById("roleBadge");
+const bannerTitle = document.getElementById("bannerTitle");
+const bannerSub = document.getElementById("bannerSub");
+const tableHead = document.getElementById("tableHead");
+const tableBody = document.getElementById("tableBody");
+const exportBtn = document.getElementById("exportBtn");
+const exportMenu = document.getElementById("exportMenu");
+
+exportBtn.addEventListener("click", (e) => {
+e.stopPropagation();
+exportMenu.classList.toggle("open");
+});
+document.addEventListener("click", () => exportMenu.classList.remove("open"));
+
+function render() {
+const cycle = cycleSelect.value;
+const role = roleSelect.value;
+roleBadge.textContent = roleSelect.options[roleSelect.selectedIndex].text;
+const disabled = role === "parent" ? "disabled" : "";
+
+if (cycle === "primary" || cycle === "nursery") {
+const list = cycle === "primary" ? PRIMARY_SUBJECTS : NURSERY_ACTIVITIES;
+bannerTitle.textContent = cycle === "primary"
+? "Primary School Competency Checklist (10 Official Subjects)"
+: "Nursery School Activity Checklist (MINEDUB)";
+bannerSub.textContent = "Competency-based evaluation only — no numeric grades or GPA points.";
+
+tableHead.innerHTML = `
+<tr>
+<th>Domain</th>
+<th>${cycle === "primary" ? "Subject" : "Activity"}</th>
+<th>Competency Level</th>
+<th>Teacher Remark</th>
+</tr>`;
+
+tableBody.innerHTML = list.map(([domain, name]) => `
+<tr>
+<td>${domain}</td>
+<td><strong>${name}</strong></td>
+<td>
+<select class="desc-select" ${disabled}>
+<option value="Acquired">Acquired</option>
+<option value="Expert">Expert</option>
+<option value="In Progress">In Progress</option>
+<option value="Not Acquired">Not Acquired</option>
+</select>
+</td>
+<td><input type="text" placeholder="Optional remark..." ${disabled} /></td>
+</tr>`).join("");
+} else {
+bannerTitle.textContent = "Secondary School Marks Sheet (MINESEC / GCE / TVE)";
+bannerSub.textContent = "Numeric marks out of 20 with official subject coefficients.";
+
+tableHead.innerHTML = `
+<tr>
+<th>Subject</th>
+<th>Coefficient</th>
+<th>Score (/20)</th>
+<th>Grade</th>
+<th>Remark</th>
+</tr>`;
+
+tableBody.innerHTML = SECONDARY_SUBJECTS.map(([name, coef]) => `
+<tr>
+<td><strong>${name}</strong></td>
+<td>${coef}</td>
+<td><input type="number" min="0" max="20" step="0.5" value="14" class="score-input" ${disabled} /></td>
+<td class="grade-cell">B</td>
+<td><input type="text" placeholder="Teacher remark..." ${disabled} /></td>
+</tr>`).join("");
+
+document.querySelectorAll(".score-input").forEach((inp) => {
+inp.addEventListener("input", () => {
+const val = parseFloat(inp.value) || 0;
+const cell = inp.closest("tr").querySelector(".grade-cell");
+cell.textContent = val >= 16 ? "A" : val >= 14 ? "B" : val >= 12 ? "C" : val >= 10 ? "D" : "U";
+});
+});
+}
+}
+
+function exportFile(type) {
+const rows = [];
+document.querySelectorAll("#evalTable tr").forEach((tr) => {
+const cols = [...tr.querySelectorAll("th, td")].map((td) => {
+const sel = td.querySelector("select");
+const inp = td.querySelector("input");
+return (sel ? sel.value : inp ? inp.value : td.textContent).trim();
+});
+rows.push(cols.join(type === "csv" ? "," : " | "));
+});
+const content = rows.join("\n");
+const mime = type === "csv" ? "text/csv" : type === "doc" ? "application/msword" : "text/plain";
+const blob = new Blob([content], { type: mime });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = `camedu-report-${cycleSelect.value}.${type}`;
+a.click();
+}
+
+roleSelect.addEventListener("change", render);
+cycleSelect.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
