@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu — Cameroon School Management System v4.6 (Patched v2)</title>
+  <title>CamEdu — Cameroon School Management System v4.6 (Supabase Auth)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #0f3d5e;
@@ -306,7 +307,7 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v4.6 (Patched v2)</p>
+      <p class="auth-sub">Cameroon School Management System • v4.6 (Supabase Auth)</p>
 
       <!-- VIEW 1: MAIN LANDING -->
       <div id="landingView">
@@ -354,16 +355,15 @@
           <input type="text" id="loginUidn" value="CM-UIDN-2026-001" />
         </div>
         <div class="form-group">
-          <label>Email / Username / Matricule</label>
-          <input type="text" id="loginId" placeholder="name@school.cm or CM-2026-001" />
+          <label>Email Address</label>
+          <input type="text" id="loginId" placeholder="principal@camedu.cm" />
         </div>
         <div class="form-group">
           <label>Password</label>
           <input type="password" id="loginPass" placeholder="Enter your password" />
         </div>
         <button type="button" class="auth-btn" onclick="handleSchoolLogin()">Sign In</button>
-        <div class="auth-links">
-          <button type="button" class="link-btn" onclick="quickDemoLogin()">Quick Demo</button>
+        <div class="auth-links" style="justify-content:center;">
           <button type="button" class="link-btn" onclick="showAuthView('landing')">← Back to Schools</button>
         </div>
       </div>
@@ -491,6 +491,11 @@
   <div class="toast" id="toastMsg"></div>
 
 <script>
+  // ===== SUPABASE AUTH SETUP =====
+  const SUPABASE_URL = "https://ibeoeodebjepdygvfygp.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
   // ===== SAFE STORAGE HELPER (falls back to in-memory if localStorage is blocked) =====
   const safeStorage = (function() {
     const memoryStore = {};
@@ -718,7 +723,7 @@
     { receiptNo: 'RCP-2026-1001', verCode: 'VER-89A2', schoolId: 'SCH-CM-001', studentId: 'CM-2026-001', studentName: 'Amina Ngu', level: 'Form Five (Form 5)', item: 'Tuition Installment 1', amount: 50000, method: 'MTN MoMo', ref: 'MOMO-88210', status: 'Active', voidReason: '', recordedBy: 'Bursar Fon', date: '2026-11-10' }
   ]);
   let auditLog = safeParse('camedu_audit_v4', [
-    { time: '2026-12-19 09:00', actor: 'SYSTEM', action: 'INIT', target: 'CAMEDU_V4_6', reason: 'Initialized v4.6 (Patched v2) with safeStorage fallback' }
+    { time: '2026-12-19 09:00', actor: 'SYSTEM', action: 'INIT', target: 'CAMEDU_V4_6', reason: 'Initialized v4.6 with Supabase Auth' }
   ]);
 
   let userProfile = safeParse('camedu_profile_v4', {
@@ -1390,32 +1395,36 @@
     document.querySelectorAll('#schoolRoleGrid .role-pill').forEach(p => p.classList.toggle('active', p.dataset.role === role));
     document.getElementById('loginUidnGroup').style.display = role === 'student' ? 'none' : 'block';
   }
-  function handleSchoolLogin() {
-    const id = document.getElementById('loginId').value.trim();
+
+  async function handleSchoolLogin() {
+    const email = document.getElementById('loginId').value.trim();
     const pass = document.getElementById('loginPass').value.trim();
-    if (!id || !pass) {
-      const err = document.getElementById('loginErr');
-      err.textContent = 'Enter credentials or click Quick Demo.';
+    const err = document.getElementById('loginErr');
+    err.style.display = 'none';
+
+    if (!email || !pass) {
+      err.textContent = 'Please enter both your email and password.';
       err.style.display = 'block';
       return;
     }
-    userProfile.email = id; userProfile.name = id.split('@')[0];
-    state.page = 'dashboard'; enterApp();
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: pass
+    });
+
+    if (error) {
+      err.textContent = 'Login failed: ' + error.message;
+      err.style.display = 'block';
+      return;
+    }
+
+    userProfile.email = data.user.email;
+    userProfile.name = data.user.user_metadata?.full_name || data.user.email.split('@')[0];
+    state.page = 'dashboard';
+    enterApp();
   }
-  function quickDemoLogin() {
-    const tch = getCurrentTeacher();
-    const stu = students.find(s => s.schoolId === state.selectedSchoolId);
-    const names = {
-      principal: headTitle() + ' Enow',
-      secretary: 'Secretary Grace',
-      bursar: 'Bursar Fon',
-      teacher: tch ? tch.name : 'Mrs. Fomundam',
-      student: stu ? stu.name : 'Amina Ngu'
-    };
-    userProfile.name = names[state.role];
-    state.currentStudentId = stu ? stu.id : 'CM-2026-001';
-    state.page = 'dashboard'; enterApp();
-  }
+
   function enterSuperAdmin() {
     state.role = 'superadmin';
     userProfile.name = 'Super Admin';
@@ -1444,7 +1453,8 @@
     if (userProfile.photo) av.outerHTML = `<img id="sidebarAvatar" src="${userProfile.photo}" alt="Avatar" />`;
     else av.textContent = (userProfile.name || 'CE').slice(0,2).toUpperCase();
   }
-  function handleLogout() {
+  async function handleLogout() {
+    await supabaseClient.auth.signOut();
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
     showAuthView('landing');
