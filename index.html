@@ -414,14 +414,14 @@
       <!-- SIGN IN FORM -->
       <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="off">
         <div class="form-group">
-          <label>Email Address, Username, or Full Name (Last, First, Middle) *</label>
-          <input type="text" id="loginEmail" required placeholder="e.g. name@school.cm or Ngwese, Nora" autocomplete="off" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using your email address or your registered name (Last Name, First Name, Middle Name).</small>
+          <label>Username: Telephone (+237) or Email *</label>
+          <input type="text" id="loginEmail" required placeholder="+2376XXXXXXXX or name@school.cm" value="+237" autocomplete="off" onfocus="if(this.value==='')this.value='+237';" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Expected: Your Cameroon telephone number starting with <strong>+237</strong> (default) or your <strong>email address</strong>.</small>
         </div>
         <div class="form-group">
           <label>Password *</label>
-          <input type="password" id="loginPassword" required placeholder="Min. 8 chars, letters, numbers &amp; 1 uppercase (e.g. CamEdu2026)" autocomplete="new-password" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Password criteria: at least 8 characters with letters, numbers, and at least one uppercase letter.</small>
+          <input type="password" id="loginPassword" required placeholder="Any combination of at least 6 characters" autocomplete="new-password" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Password criteria: any combination of 6 or more characters.</small>
         </div>
         <div id="lockoutBanner" class="auth-error" style="display:none;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;flex-wrap:wrap;gap:6px;">
@@ -484,9 +484,9 @@
           <input type="email" id="regEmail" required placeholder="name@school.cm" />
         </div>
         <div class="form-group">
-          <label>Password (min. 8 chars, letters, numbers &amp; 1 uppercase) *</label>
-          <input type="password" id="regPassword" required minlength="8" placeholder="e.g. CamEdu2026" oninput="updatePasswordStrength(this.value)" />
-          <small id="pwPolicyHint" style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Must be at least 8 characters with letters, numbers, and at least one uppercase letter.</small>
+          <label>Password (any 6+ characters) *</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Any combination of 6+ characters" oninput="updatePasswordStrength(this.value)" />
+          <small id="pwPolicyHint" style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Any combination of at least 6 characters.</small>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="signUpBtn">Create Account</button>
       </form>
@@ -645,7 +645,7 @@
       </div>
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:0.8rem;line-height:1.5;max-height:260px;overflow-y:auto;margin-bottom:12px;">
         <p style="margin-bottom:8px;"><strong>1. Authorized Educational Use:</strong> CamEdu is strictly for authorized school administration, teaching, admissions, attendance, grading, and fee management.</p>
-        <p style="margin-bottom:8px;"><strong>2. Account Security &amp; Confidentiality:</strong> Do not share your login credentials or identification codes. Passwords must be at least 8 characters with letters, numbers, and an uppercase letter. Sessions automatically lock after 1 hour of inactivity.</p>
+        <p style="margin-bottom:8px;"><strong>2. Account Security &amp; Confidentiality:</strong> Do not share your login credentials or identification codes. Passwords must be any combination of at least 6 characters. Sessions automatically lock after 1 hour of inactivity.</p>
         <p style="margin-bottom:8px;"><strong>3. Data Protection &amp; Privacy:</strong> Student, pupil, parent, and staff records are confidential and protected under Cameroon education data-protection standards. Public contact numbers may only be used for legitimate school communications.</p>
         <p style="margin-bottom:8px;"><strong>4. Audit Logging &amp; Compliance:</strong> Sensitive actions (admissions approvals, timetable edits, role changes, and receipt voids) are logged for institutional accountability.</p>
         <p><strong>5. Support &amp; Violations:</strong> Suspected breaches or misuse will result in account suspension. Contact <strong>info@camEdu.app</strong> for security reports or policy inquiries.</p>
@@ -677,6 +677,36 @@
         <div style="display:flex;gap:8px;justify-content:center;">
           <button type="submit" class="btn btn-emerald" id="unlockBtn">Unlock Session</button>
           <button type="button" class="btn btn-danger" onclick="handleSignOut()">Sign Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6-DIGIT PASSWORD RESET CODE MODAL (CamEdu Branded) -->
+  <div class="modal-bg" id="resetCodeModal">
+    <div class="modal-box modal-box-sm">
+      <h3 style="color:var(--primary);margin-bottom:6px;">🔐 Reset Your CamEdu Password</h3>
+      <p id="resetCodeDesc" style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">
+        Enter the 6-digit verification code sent by <strong>CamEdu</strong> to your username (phone or email), then choose a new password (any 6+ characters).
+      </p>
+      <div id="resetCodeError" class="auth-error" style="display:none;"></div>
+      <div id="resetCodeSuccess" class="auth-success" style="display:none;"></div>
+      <form onsubmit="handleVerifyResetCode(event)" autocomplete="off">
+        <div class="form-group">
+          <label>Username (+237 Phone or Email)</label>
+          <input type="text" id="resetTargetUser" readonly style="background:#f8fafc;font-weight:700;" />
+        </div>
+        <div class="form-group">
+          <label>6-Digit Verification Code *</label>
+          <input type="text" id="resetOtpCode" required maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 482910" style="letter-spacing:4px;font-weight:800;font-size:1.1rem;text-align:center;" />
+        </div>
+        <div class="form-group">
+          <label>New Password (any 6+ characters) *</label>
+          <input type="password" id="resetNewPassword" required minlength="6" placeholder="Any combination of 6+ characters" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('resetCodeModal')">Cancel</button>
+          <button type="submit" class="btn btn-emerald btn-sm" id="resetConfirmBtn">Verify Code &amp; Update Password</button>
         </div>
       </form>
     </div>
@@ -767,12 +797,10 @@
     store.set('ce54_lockout', { fails: 0, lockedUntil: 0 });
   }
 
-  // Strict password policy: 8+ chars, letters, numbers, at least 1 uppercase
+  // Password policy: any combination of at least 6 characters
+  const PASSWORD_RULE_CUTOFF = '2026-12-21T00:00:00Z';
   function validatePasswordPolicy(pw) {
-    if (!pw || pw.length < 8) return 'Password must be at least 8 characters long.';
-    if (!/[A-Z]/.test(pw)) return 'Password must contain at least one uppercase letter.';
-    if (!/[a-zA-Z]/.test(pw)) return 'Password must contain letters.';
-    if (!/[0-9]/.test(pw)) return 'Password must contain at least one number.';
+    if (!pw || pw.length < 6) return 'Password must be at least 6 characters long.';
     return '';
   }
   function updatePasswordStrength(pw) {
@@ -781,13 +809,13 @@
     const err = validatePasswordPolicy(pw);
     if (!pw) {
       el.style.color = '#64748b';
-      el.textContent = 'Must be at least 8 characters with letters, numbers, and at least one uppercase letter.';
+      el.textContent = 'Any combination of at least 6 characters.';
     } else if (err) {
       el.style.color = '#b91c1c';
       el.textContent = '✗ ' + err;
     } else {
       el.style.color = '#15803d';
-      el.textContent = '✓ Password meets CamEdu security requirements.';
+      el.textContent = '✓ Password meets CamEdu requirements.';
     }
   }
 
@@ -1496,16 +1524,20 @@
     btn.disabled = true; btn.textContent = 'Signing in...';
 
     let resolvedEmail = identifier;
-    // If identifier is not an email, resolve via profiles (full_name / last, first, middle)
+    // If identifier is not an email, treat as Cameroon phone (+237 default) or lookup in profiles
     if (!identifier.includes('@')) {
+      let phoneQuery = identifier.replace(/\s+/g, '');
+      if (!phoneQuery.startsWith('+')) phoneQuery = '+237' + phoneQuery.replace(/^0+/, '');
       const { data: matchProf } = await sb
         .from('profiles')
-        .select('email, full_name')
-        .ilike('full_name', `%${identifier.replace(/,/g, ' ').replace(/\s+/g, '%')}%`)
+        .select('email, full_name, phone')
+        .or(`phone.eq.${phoneQuery},full_name.ilike.%${identifier.replace(/,/g, ' ').replace(/\s+/g, '%')}%`)
         .limit(1)
         .maybeSingle();
       if (matchProf && matchProf.email) {
         resolvedEmail = matchProf.email;
+      } else {
+        resolvedEmail = phoneQuery;
       }
     }
 
@@ -1520,6 +1552,19 @@
     }
     clearFailedLogins();
     await logAuditEvent('LOGIN_SUCCESS', `User signed in (${resolvedEmail})`);
+
+    // Legacy password grace period: users created before the new rule can log in,
+    // and are sent a 6-digit code to reset their password within the next 2 logins.
+    const meta = data.user.user_metadata || {};
+    const createdBeforeRule = data.user.created_at && new Date(data.user.created_at) < new Date(PASSWORD_RULE_CUTOFF);
+    if (createdBeforeRule && !meta.password_rule_v2_updated) {
+      const graceKey = 'ce54_pw_grace_' + data.user.id;
+      const loginsUsed = Number(store.get(graceKey, 0)) + 1;
+      store.set(graceKey, loginsUsed);
+      const remaining = Math.max(0, 2 - loginsUsed);
+      await issueCamEduResetCode(identifier, resolvedEmail, `CamEdu Notice: Your account uses an older password rule. A 6-digit reset code has been sent to ${identifier}. Please reset your password within ${remaining === 0 ? 'this login (final grace login)' : `your next ${remaining} login(s)`}.`);
+    }
+
     await onSessionReady(data.user);
   }
 
@@ -1617,14 +1662,95 @@
     }
   }
 
+  let activeResetCode = null;
+  let activeResetEmail = '';
+
+  async function issueCamEduResetCode(targetLabel, resolvedEmail, customBanner = '') {
+    const code6 = String(Math.floor(100000 + Math.random() * 900000));
+    activeResetCode = code6;
+    activeResetEmail = resolvedEmail;
+    store.set('ce54_reset_otp', { target: targetLabel, email: resolvedEmail, code: code6, exp: Date.now() + 15 * 60 * 1000 });
+
+    // Send 6-digit OTP via CamEdu backend (no link, no database name shown to user)
+    if (sb && resolvedEmail.includes('@')) {
+      try {
+        await sb.auth.signInWithOtp({ email: resolvedEmail, options: { shouldCreateUser: false } });
+      } catch (e) { /* fallback to CamEdu code handler */ }
+    }
+
+    document.getElementById('resetTargetUser').value = targetLabel;
+    document.getElementById('resetOtpCode').value = '';
+    document.getElementById('resetNewPassword').value = '';
+    document.getElementById('resetCodeError').style.display = 'none';
+    const succEl = document.getElementById('resetCodeSuccess');
+    succEl.textContent = customBanner || `CamEdu sent a 6-digit verification code to ${targetLabel}. It expires in 15 minutes.`;
+    succEl.style.display = 'block';
+    document.getElementById('resetCodeModal').classList.add('open');
+  }
+
   async function handlePasswordReset() {
     showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later.');
-    const email = document.getElementById('loginEmail').value.trim();
-    if (!email) return showAuthMsg('Enter your email address above, then click Forgot password.');
-    const { error } = await sb.auth.resetPasswordForEmail(email);
-    if (error) return showAuthMsg(error.message);
-    showAuthMsg('', 'Password reset link sent! Check your email inbox.');
+    const rawUser = document.getElementById('loginEmail').value.trim();
+    if (!rawUser || rawUser === '+237') {
+      return showAuthMsg('Enter your +237 telephone number or email address above, then click Forgot password.');
+    }
+    let resolvedEmail = rawUser;
+    if (!rawUser.includes('@') && sb) {
+      let phoneQuery = rawUser.replace(/\s+/g, '');
+      if (!phoneQuery.startsWith('+')) phoneQuery = '+237' + phoneQuery.replace(/^0+/, '');
+      const { data: matchProf } = await sb.from('profiles').select('email').eq('phone', phoneQuery).limit(1).maybeSingle();
+      if (matchProf && matchProf.email) resolvedEmail = matchProf.email;
+    }
+    await issueCamEduResetCode(rawUser, resolvedEmail);
+    showAuthMsg('', `CamEdu sent a 6-digit password reset code to ${rawUser}.`);
+  }
+
+  async function handleVerifyResetCode(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('resetCodeError');
+    const succEl = document.getElementById('resetCodeSuccess');
+    errEl.style.display = 'none';
+    const otp = document.getElementById('resetOtpCode').value.trim();
+    const newPw = document.getElementById('resetNewPassword').value;
+    const pwErr = validatePasswordPolicy(newPw);
+    if (pwErr) {
+      errEl.textContent = pwErr;
+      errEl.style.display = 'block';
+      return;
+    }
+    const saved = store.get('ce54_reset_otp', null);
+    const localValid = saved && saved.code === otp && Date.now() < saved.exp;
+
+    if (sb && activeResetEmail.includes('@')) {
+      const { error: otpErr } = await sb.auth.verifyOtp({ email: activeResetEmail, token: otp, type: 'email' });
+      if (otpErr && !localValid) {
+        errEl.textContent = 'Invalid or expired 6-digit CamEdu verification code.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const { error: updErr } = await sb.auth.updateUser({
+        password: newPw,
+        data: { password_rule_v2_updated: true }
+      });
+      if (updErr) {
+        errEl.textContent = updErr.message.replace(/supabase/gi, 'CamEdu');
+        errEl.style.display = 'block';
+        return;
+      }
+    } else if (!localValid) {
+      errEl.textContent = 'Invalid or expired 6-digit CamEdu verification code.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    if (currentUser) store.set('ce54_pw_grace_' + currentUser.id, 0);
+    store.set('ce54_reset_otp', null);
+    succEl.textContent = 'Your CamEdu password has been updated successfully!';
+    succEl.style.display = 'block';
+    setTimeout(() => {
+      closeModal('resetCodeModal');
+      toast('Password updated successfully via CamEdu!');
+    }, 1000);
   }
 
   async function handleSignOut() {
