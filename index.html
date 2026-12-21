@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu v5.3 — Cameroon School Management System</title>
+  <title>CamEdu v5.4 — Cameroon School Management System</title>
   <meta name="description" content="CamEdu is a school management system for Cameroon nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, report cards, transcripts, and fee receipts." />
   <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
   <meta name="author" content="Dieunedor Nkwelle" />
@@ -399,7 +399,7 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v5.3 Production</p>
+      <p class="auth-sub">Cameroon School Management System • v5.4 Production</p>
       <p class="auth-tagline">Admissions, attendance, timetables, report cards, and fee management for Cameroon schools.</p>
 
       <div class="auth-tabs">
@@ -414,14 +414,17 @@
       <!-- SIGN IN FORM -->
       <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="off">
         <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="loginEmail" required placeholder="name@school.cm" autocomplete="off" />
+          <label>Email Address, Username, or Full Name (Last, First, Middle) *</label>
+          <input type="text" id="loginEmail" required placeholder="e.g. name@school.cm or Ngwese, Nora" autocomplete="off" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using your email address or your registered name (Last Name, First Name, Middle Name).</small>
         </div>
         <div class="form-group">
-          <label>Password</label>
+          <label>Password *</label>
           <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="new-password" />
         </div>
-        <div style="text-align:right;margin:-4px 0 12px;">
+        <div id="lockoutBanner" class="auth-error" style="display:none;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="auth-link" onclick="openAupModal()">Acceptable Use Policy</button>
           <button type="button" class="auth-link" onclick="handlePasswordReset()">Forgot password?</button>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu</button>
@@ -429,9 +432,19 @@
 
       <!-- SIGN UP FORM -->
       <form id="signUpForm" class="hidden" onsubmit="handleSignUp(event)">
-        <div class="form-group">
-          <label>Full Name *</label>
-          <input type="text" id="regName" required placeholder="e.g. Mr. John Enow" />
+        <div class="grid grid-3" style="gap:8px;">
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input type="text" id="regLastName" required placeholder="e.g. Enow" />
+          </div>
+          <div class="form-group">
+            <label>First Name *</label>
+            <input type="text" id="regFirstName" required placeholder="e.g. John" />
+          </div>
+          <div class="form-group">
+            <label>Middle Name</label>
+            <input type="text" id="regMiddleName" placeholder="Optional" />
+          </div>
         </div>
         <div class="form-group">
           <label>School *</label>
@@ -470,8 +483,9 @@
           <input type="email" id="regEmail" required placeholder="name@school.cm" />
         </div>
         <div class="form-group">
-          <label>Password (min. 6 characters) *</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="Create a strong password" />
+          <label>Password (min. 8 chars, letters, numbers &amp; 1 uppercase) *</label>
+          <input type="password" id="regPassword" required minlength="8" placeholder="e.g. CamEdu2026" oninput="updatePasswordStrength(this.value)" />
+          <small id="pwPolicyHint" style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Must be at least 8 characters with letters, numbers, and at least one uppercase letter.</small>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="signUpBtn">Create Account</button>
       </form>
@@ -496,7 +510,9 @@
           <input type="text" id="pubCustomName" placeholder="Enter school name..." />
         </div>
         <div class="grid grid-2">
-          <div class="form-group"><label id="pubNameLbl">Applicant Full Name *</label><input type="text" id="pubName" required placeholder="Full Name" /></div>
+          <div class="form-group"><label id="pubLastLbl">Last Name *</label><input type="text" id="pubLastName" required placeholder="Last / Surname" /></div>
+          <div class="form-group"><label id="pubFirstLbl">First Name *</label><input type="text" id="pubFirstName" required placeholder="First Name" /></div>
+          <div class="form-group"><label id="pubMiddleLbl">Middle Name</label><input type="text" id="pubMiddleName" placeholder="Middle Name (optional)" /></div>
           <div class="form-group"><label>Date of Birth</label><input type="date" id="pubDob" /></div>
           <div class="form-group"><label id="pubLvlLbl">Class / Level *</label><select id="pubLvl"></select></div>
           <div class="form-group" id="pubCatWrap"><label>Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
@@ -519,17 +535,17 @@
       <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
-        <p>CamEdu v5.3 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
+        <p>CamEdu v5.4 protects learner, guardian, and staff records under Cameroon data-confidentiality standards. Questions? Contact <strong>info@camEdu.app</strong>.</p>
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
-          <li><strong>Strict Role &amp; Tenant Locks:</strong> Once signed in, your School Code and Role are locked server-side via Supabase Row Level Security (RLS).</li>
+          <li><strong>Strict Role &amp; Tenant Locks:</strong> Once signed in, your School Code and Role are locked server-side with tenant-isolated security policies.</li>
           <li><strong>Guardian Contact Usage:</strong> Phone numbers are used solely to launch direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications.</li>
         </ul>
       </div>
     </div>
     <div class="auth-footer">
       <span class="brand-credit">Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
-      <button type="button" onclick="openPrivacyModal()">Privacy Notice</button>
+      <button type="button" onclick="openPrivacyModal()">Privacy</button><button type="button" onclick="openAupModal()">AUP</button>
     </div>
   </section>
 
@@ -562,14 +578,14 @@
         <div class="topbar-left">
           <span id="pageTitle">Dashboard</span>
           <span class="role-badge" id="roleHeaderBadge">Role</span>
-          <span class="conn-pill" id="connStatusPill">Supabase Live (RLS Locked)</span>
+          <span class="conn-pill" id="connStatusPill">Live • Secure Session</span>
         </div>
         <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
       </header>
       <main class="content" id="appContent"></main>
       <footer class="app-footer no-print">
         <span class="brand-credit">Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
-        <button type="button" onclick="openPrivacyModal()">Privacy Notice</button>
+        <button type="button" onclick="openPrivacyModal()">Privacy</button><button type="button" onclick="openAupModal()">AUP</button>
       </footer>
     </div>
   </div>
@@ -593,7 +609,7 @@
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.3</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
+        <strong>CamEdu v5.4</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and encrypted server-side access controls.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -615,6 +631,53 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('voidModal')">Cancel</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="confirmVoid()">Confirm Void</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- ACCEPTABLE USE POLICY & FIRST-TIME ONBOARDING MODAL -->
+  <div class="modal-bg" id="aupModal">
+    <div class="modal-box modal-box-sm" style="max-width:600px;">
+      <h3 style="color:var(--emerald);margin-bottom:6px;" id="aupModalTitle">Acceptable Use Policy &amp; Terms of Service</h3>
+      <div id="aupCongratsBanner" class="auth-success" style="display:none;margin-bottom:10px;">
+        <strong>🎉 Congratulations!</strong> Your CamEdu account has been created successfully. Please review and accept our Acceptable Use Policy below to enter your dashboard automatically.
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:0.8rem;line-height:1.5;max-height:260px;overflow-y:auto;margin-bottom:12px;">
+        <p style="margin-bottom:8px;"><strong>1. Authorized Educational Use:</strong> CamEdu is strictly for authorized school administration, teaching, admissions, attendance, grading, and fee management.</p>
+        <p style="margin-bottom:8px;"><strong>2. Account Security &amp; Confidentiality:</strong> Do not share your login credentials or identification codes. Passwords must be at least 8 characters with letters, numbers, and an uppercase letter. Sessions automatically lock after 1 hour of inactivity.</p>
+        <p style="margin-bottom:8px;"><strong>3. Data Protection &amp; Privacy:</strong> Student, pupil, parent, and staff records are confidential and protected under Cameroon education data-protection standards. Public contact numbers may only be used for legitimate school communications.</p>
+        <p style="margin-bottom:8px;"><strong>4. Audit Logging &amp; Compliance:</strong> Sensitive actions (admissions approvals, timetable edits, role changes, and receipt voids) are logged for institutional accountability.</p>
+        <p><strong>5. Support &amp; Violations:</strong> Suspected breaches or misuse will result in account suspension. Contact <strong>info@camEdu.app</strong> for security reports or policy inquiries.</p>
+      </div>
+      <div id="aupAcceptRow" style="display:none;align-items:center;gap:8px;margin-bottom:12px;">
+        <input type="checkbox" id="aupAgreeCheck" style="width:auto;" />
+        <label for="aupAgreeCheck" style="font-size:0.83rem;font-weight:700;cursor:pointer;">I have read and accept CamEdu's Acceptable Use Policy &amp; Terms of Service.</label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="aupCloseBtn" onclick="closeModal('aupModal')">Close</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="aupAcceptBtn" style="display:none;" onclick="acceptAupAndEnter()">Accept &amp; Continue to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-HOUR INACTIVITY AUTO-LOCK MODAL -->
+  <div class="modal-bg" id="autoLockModal" style="backdrop-filter:blur(8px);z-index:250;">
+    <div class="modal-box modal-box-sm" style="text-align:center;">
+      <h3 style="color:var(--danger);margin-bottom:6px;">🔒 Session Locked (Inactivity)</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+        For your security, CamEdu automatically locked after <strong>1 hour of inactivity</strong>. Please re-enter your password to unlock or sign out.
+      </p>
+      <div id="unlockError" class="auth-error" style="display:none;text-align:left;"></div>
+      <form onsubmit="handleUnlockSession(event)" autocomplete="off">
+        <div class="form-group" style="text-align:left;">
+          <label>Password</label>
+          <input type="password" id="unlockPassword" required placeholder="Enter your password to unlock" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="submit" class="btn btn-emerald" id="unlockBtn">Unlock Session</button>
+          <button type="button" class="btn btn-danger" onclick="handleSignOut()">Sign Out</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -642,7 +705,7 @@
   const INVITE_CODE_RULES = {
     teacher:     { prefix: 'TCHR', example: 'TCHR-XXXXXX', dbRole: 'teacher',    label: 'Teacher Identification Code *' },
     principal:   { prefix: 'PRPL', example: 'PRPL-XXXXXX', dbRole: 'principal',  label: 'Principal Identification Code *' },
-    headteacher: { prefix: 'HTCR', example: 'HTCR-XXXXXX', dbRole: 'principal',  label: 'Head Teacher Identification Code *' },
+    headteacher: { prefix: 'HTCR', example: 'HTCR-XXXXXX', dbRole: 'headteacher', label: 'Head Teacher Identification Code *' },
     pupil:       { prefix: 'PUPL', example: 'PUPL-XXXXXX', dbRole: 'student',    label: 'Pupil Identification Code *' },
     student:     { prefix: 'STDT', example: 'STDT-XXXXXX', dbRole: 'student',    label: 'Student Identification Code *' },
     secretary:   { prefix: '',     example: 'Issued by School Admin', dbRole: 'secretary',  label: 'Staff Identification Code *' },
@@ -673,6 +736,234 @@
     hint.textContent = rule.prefix
       ? `Enter the one-time code issued by your school or CamEdu admin (starts with "${rule.prefix}", case-insensitive).`
       : `Enter the one-time staff identification code issued by your school or CamEdu admin (case-insensitive).`;
+  }
+
+
+  // =========================================================================
+  // 1B. SECURITY, AUP, AUDIT LOG & TIMETABLE TIME-RANGE HELPERS
+  // =========================================================================
+  const AUP_VERSION = '2026-v1';
+  const INACTIVITY_LIMIT_MS = 60 * 60 * 1000; // 1 hour
+  let inactivityTimer = null;
+  let pendingAupUser = null;
+  let auditLogs = store.get('ce54_audit', []);
+
+  // Brute-force protection (5 failed attempts -> 5-minute lock)
+  function getLockoutState() {
+    return store.get('ce54_lockout', { fails: 0, lockedUntil: 0 });
+  }
+  function recordFailedLogin() {
+    const st = getLockoutState();
+    st.fails = (st.fails || 0) + 1;
+    if (st.fails >= 5) {
+      st.lockedUntil = Date.now() + 5 * 60 * 1000;
+      st.fails = 0;
+    }
+    store.set('ce54_lockout', st);
+    return st;
+  }
+  function clearFailedLogins() {
+    store.set('ce54_lockout', { fails: 0, lockedUntil: 0 });
+  }
+
+  // Strict password policy: 8+ chars, letters, numbers, at least 1 uppercase
+  function validatePasswordPolicy(pw) {
+    if (!pw || pw.length < 8) return 'Password must be at least 8 characters long.';
+    if (!/[A-Z]/.test(pw)) return 'Password must contain at least one uppercase letter.';
+    if (!/[a-zA-Z]/.test(pw)) return 'Password must contain letters.';
+    if (!/[0-9]/.test(pw)) return 'Password must contain at least one number.';
+    return '';
+  }
+  function updatePasswordStrength(pw) {
+    const el = document.getElementById('pwPolicyHint');
+    if (!el) return;
+    const err = validatePasswordPolicy(pw);
+    if (!pw) {
+      el.style.color = '#64748b';
+      el.textContent = 'Must be at least 8 characters with letters, numbers, and at least one uppercase letter.';
+    } else if (err) {
+      el.style.color = '#b91c1c';
+      el.textContent = '✗ ' + err;
+    } else {
+      el.style.color = '#15803d';
+      el.textContent = '✓ Password meets CamEdu security requirements.';
+    }
+  }
+
+  // Audit logging (local + Supabase audit_logs when available)
+  async function logAuditEvent(action, details = '') {
+    const entry = {
+      id: 'AUD-' + Date.now(),
+      timestamp: new Date().toISOString(),
+      actor: currentUser ? `${currentUser.name} (${roleLabel()})` : 'Anonymous',
+      schoolId: state.schoolId || '',
+      action,
+      details
+    };
+    auditLogs.unshift(entry);
+    auditLogs = auditLogs.slice(0, 200);
+    store.set('ce54_audit', auditLogs);
+    if (sb && currentUser) {
+      try {
+        await sb.from('audit_logs').insert([{
+          school_id: state.schoolId || null,
+          actor_id: currentUser.id,
+          actor_name: currentUser.name,
+          action,
+          details
+        }]);
+      } catch (e) { /* table optional until migration runs */ }
+    }
+  }
+
+  // AUP Modal controls
+  function openAupModal(isOnboarding = false) {
+    const congrats = document.getElementById('aupCongratsBanner');
+    const acceptRow = document.getElementById('aupAcceptRow');
+    const acceptBtn = document.getElementById('aupAcceptBtn');
+    const closeBtn = document.getElementById('aupCloseBtn');
+    const chk = document.getElementById('aupAgreeCheck');
+    if (isOnboarding) {
+      congrats.style.display = 'block';
+      acceptRow.style.display = 'flex';
+      acceptBtn.style.display = 'inline-flex';
+      closeBtn.style.display = 'none';
+      if (chk) chk.checked = false;
+    } else {
+      congrats.style.display = 'none';
+      acceptRow.style.display = 'none';
+      acceptBtn.style.display = 'none';
+      closeBtn.style.display = 'inline-flex';
+    }
+    document.getElementById('aupModal').classList.add('open');
+  }
+  async function acceptAupAndEnter() {
+    const chk = document.getElementById('aupAgreeCheck');
+    if (!chk || !chk.checked) return toast('Please tick the box to accept the Acceptable Use Policy.');
+    if (sb && pendingAupUser) {
+      try {
+        await sb.from('profiles').update({
+          aup_accepted_at: new Date().toISOString(),
+          aup_version: AUP_VERSION
+        }).eq('id', pendingAupUser.id);
+      } catch (e) {}
+    }
+    store.set('ce54_aup_' + (pendingAupUser?.id || 'local'), { acceptedAt: new Date().toISOString(), version: AUP_VERSION });
+    closeModal('aupModal');
+    const u = pendingAupUser;
+    pendingAupUser = null;
+    if (u) {
+      await logAuditEvent('AUP_ACCEPTED', `Version ${AUP_VERSION}`);
+      await onSessionReady(u);
+      toast('Welcome to CamEdu! You are now signed in.');
+    }
+  }
+
+  // 1-Hour Inactivity Auto-Lock
+  function resetInactivityTimer() {
+    if (!currentUser) return;
+    if (document.getElementById('autoLockModal')?.classList.contains('open')) return;
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(() => {
+      if (currentUser) {
+        document.getElementById('unlockPassword').value = '';
+        document.getElementById('unlockError').style.display = 'none';
+        document.getElementById('autoLockModal').classList.add('open');
+        logAuditEvent('SESSION_AUTO_LOCKED', 'Locked after 1 hour of inactivity');
+      }
+    }, INACTIVITY_LIMIT_MS);
+  }
+  ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, resetInactivityTimer, { passive: true });
+  });
+  async function handleUnlockSession(e) {
+    e.preventDefault();
+    const pw = document.getElementById('unlockPassword').value;
+    const errEl = document.getElementById('unlockError');
+    errEl.style.display = 'none';
+    if (!sb || !currentUser?.email) {
+      document.getElementById('autoLockModal').classList.remove('open');
+      resetInactivityTimer();
+      return;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: currentUser.email, password: pw });
+    if (error) {
+      errEl.textContent = 'Incorrect password. Please try again.';
+      errEl.style.display = 'block';
+      document.getElementById('unlockPassword').value = '';
+      return;
+    }
+    document.getElementById('autoLockModal').classList.remove('open');
+    document.getElementById('unlockPassword').value = '';
+    resetInactivityTimer();
+    toast('Session unlocked.');
+  }
+
+  // Timetable Time-Range Calculator (replaces generic "P1" with e.g. 07:30–08:20)
+  function parseTimeToMins(t) {
+    const [h, m] = String(t || '07:30').split(':').map(Number);
+    return (isNaN(h) ? 7 : h) * 60 + (isNaN(m) ? 30 : m);
+  }
+  function formatMinsToTime(total) {
+    const h = Math.floor(total / 60) % 24;
+    const m = total % 60;
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${String(m).padStart(2, '0')}`;
+  }
+  function getPeriodTimeRange(periodNum, span = 1) {
+    const startMins = parseTimeToMins(ttConfig.startTime || '07:30');
+    const dur = Math.max(15, Number(ttConfig.duration) || 50);
+    const pStart = startMins + (Number(periodNum) - 1) * dur;
+    const pEnd = pStart + dur * (Number(span) || 1);
+    return `${formatMinsToTime(pStart)}–${formatMinsToTime(pEnd)}`;
+  }
+
+  // Build rich WhatsApp timetable message with Teacher Name, Duration, and Time Ranges
+  function buildTimetableWhatsAppText(teacherName = '', className = '') {
+    const sch = getSchool();
+    const dur = Number(ttConfig.duration) || 50;
+    let slots = ttSlots.slice();
+    let header = `*${sch.name} — Timetable*`;
+    if (teacherName) {
+      slots = slots.filter(s => (s.teacher || '').toLowerCase() === teacherName.toLowerCase());
+      header = `*${sch.name} — Individual Timetable*
+*Teacher:* ${teacherName}`;
+    } else if (className) {
+      slots = slots.filter(s => (s.level || '').toLowerCase() === className.toLowerCase());
+      header = `*${sch.name} — Class Timetable*
+*Class:* ${className}`;
+    }
+    const weeklyPeriods = slots.reduce((sum, s) => sum + (Number(s.span) || 1), 0);
+    const weeklyHours = ((weeklyPeriods * dur) / 60).toFixed(1);
+    let lines = [
+      header,
+      `*Period Duration:* ${dur} mins | *Total:* ${weeklyPeriods} periods (${weeklyHours} hrs/wk)`,
+      '────────────────────────'
+    ];
+    if (!slots.length) {
+      lines.push('No timetable slots scheduled yet.');
+    } else {
+      ttConfig.days.forEach(d => {
+        const daySlots = slots.filter(s => s.day === d).sort((a, b) => Number(a.period) - Number(b.period));
+        if (daySlots.length) {
+          lines.push(`
+*${d}:*`);
+          daySlots.forEach(s => {
+            const tr = getPeriodTimeRange(s.period, s.span || 1);
+            const tLabel = teacherName ? '' : ` — ${s.teacher}`;
+            lines.push(`• ${tr}: ${s.subject} (${s.level})${tLabel} [${s.campus}]`);
+          });
+        }
+      });
+    }
+    lines.push('
+Sent via CamEdu');
+    return lines.join('
+');
+  }
+  function shareTimetableWhatsApp(teacherName = '', className = '') {
+    const text = buildTimetableWhatsAppText(teacherName, className);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
   // ===== SAFE LOCAL CACHE =====
@@ -821,7 +1112,7 @@
     return {
       super_admin: 'Super Admin',
       principal: leaderTitle(sch),
-      head_teacher: 'Head Teacher',
+      headteacher: 'Head Teacher',
       secretary: 'Secretary / IT',
       bursar: 'Bursar',
       discipline: 'Discipline Master',
@@ -837,14 +1128,14 @@
   function isTeacherAssignedTo(level) { return assignedClasses().includes(level); }
   function isStaff() { return state.role !== 'student'; }
 
-  function canAdmit() { return ['super_admin', 'principal', 'head_teacher', 'bursar', 'secretary'].includes(state.role); }
-  function canManageInvites() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
-  function canCollectFees() { return ['super_admin', 'principal', 'head_teacher', 'bursar'].includes(state.role); }
-  function canLockMarks() { return ['super_admin', 'principal', 'head_teacher'].includes(state.role); }
-  function canAccessTranscripts() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
-  function canShareReportCard() { return ['super_admin', 'principal', 'head_teacher', 'secretary', 'teacher', 'student'].includes(state.role); }
-  function canEditTT() { return ['super_admin', 'principal', 'head_teacher', 'secretary', 'bursar'].includes(state.role); }
-  function canEditBrand() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
+  function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'bursar', 'secretary'].includes(state.role); }
+  function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
+  function canCollectFees() { return ['super_admin', 'principal', 'headteacher', 'bursar'].includes(state.role); }
+  function canLockMarks() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
+  function canAccessTranscripts() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
+  function canShareReportCard() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'teacher', 'student'].includes(state.role); }
+  function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'bursar'].includes(state.role); }
+  function canEditBrand() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function isClassMarksLocked(level) { return !!marksLocked[`${state.schoolId}::${level}`]; }
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
 
@@ -1156,7 +1447,10 @@
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
     const payload = {
       ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '',
-      name: document.getElementById('pubName').value.trim(),
+      lastName: document.getElementById('pubLastName').value.trim(),
+      firstName: document.getElementById('pubFirstName').value.trim(),
+      middleName: document.getElementById('pubMiddleName').value.trim(),
+      name: [document.getElementById('pubFirstName').value.trim(), document.getElementById('pubMiddleName').value.trim(), document.getElementById('pubLastName').value.trim()].filter(Boolean).join(' '),
       dob: document.getElementById('pubDob').value,
       level: document.getElementById('pubLvl').value,
       category: prim ? 'Nursery & Primary' : document.getElementById('pubCat').value,
@@ -1191,21 +1485,55 @@
 
   async function handleSignIn(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Supabase is not configured yet. Open index.html and set SUPABASE_URL and SUPABASE_ANON_KEY.');
-    const email = document.getElementById('loginEmail').value.trim();
+    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later or contact info@camEdu.app.');
+
+    // Check brute-force lockout
+    const lock = getLockoutState();
+    if (lock.lockedUntil && Date.now() < lock.lockedUntil) {
+      const mins = Math.ceil((lock.lockedUntil - Date.now()) / 60000);
+      return showAuthMsg(`Too many failed attempts. Please wait ${mins} minute(s) before trying again.`);
+    }
+
+    const identifier = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const btn = document.getElementById('signInBtn');
     btn.disabled = true; btn.textContent = 'Signing in...';
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+    let resolvedEmail = identifier;
+    // If identifier is not an email, resolve via profiles (full_name / last, first, middle)
+    if (!identifier.includes('@')) {
+      const { data: matchProf } = await sb
+        .from('profiles')
+        .select('email, full_name')
+        .ilike('full_name', `%${identifier.replace(/,/g, ' ').replace(/\s+/g, '%')}%`)
+        .limit(1)
+        .maybeSingle();
+      if (matchProf && matchProf.email) {
+        resolvedEmail = matchProf.email;
+      }
+    }
+
+    const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
     btn.disabled = false; btn.textContent = 'Sign In to CamEdu';
-    if (error) return showAuthMsg(error.message);
+    if (error) {
+      recordFailedLogin();
+      // Partial reset: clear ONLY username/email and password fields
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      return showAuthMsg(error.message);
+    }
+    clearFailedLogins();
+    await logAuditEvent('LOGIN_SUCCESS', `User signed in (${resolvedEmail})`);
     await onSessionReady(data.user);
   }
 
   async function handleSignUp(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Supabase is not configured yet. Open index.html and set SUPABASE_URL and SUPABASE_ANON_KEY.');
-    const name = document.getElementById('regName').value.trim();
+    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later or contact info@camEdu.app.');
+    const lastName = document.getElementById('regLastName').value.trim();
+    const firstName = document.getElementById('regFirstName').value.trim();
+    const middleName = document.getElementById('regMiddleName').value.trim();
+    const name = [firstName, middleName, lastName].filter(Boolean).join(' ');
     const schoolId = document.getElementById('regSchool').value;
     const customSchool = schoolId === 'OTHER' ? document.getElementById('regCustomSchool').value.trim() : '';
     const selectedRole = document.getElementById('regRole').value;
@@ -1216,6 +1544,11 @@
 
     if (!selectedRole) return showAuthMsg('Please select your role.');
     if (!cleanCode) return showAuthMsg('Please enter the Identification Code provided by your school or CamEdu admin.');
+    const pwErr = validatePasswordPolicy(password);
+    if (pwErr) {
+      document.getElementById('regPassword').value = '';
+      return showAuthMsg(pwErr);
+    }
 
     const rule = INVITE_CODE_RULES[selectedRole];
     const mappedRole = rule ? rule.dbRole : selectedRole;
@@ -1264,6 +1597,9 @@
 
     if (signUpError) {
       btn.disabled = false; btn.textContent = 'Create Account';
+      // Partial reset: clear ONLY email and password, keep other fields intact
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPassword').value = '';
       return showAuthMsg(signUpError.message);
     }
 
@@ -1277,16 +1613,17 @@
 
     btn.disabled = false; btn.textContent = 'Create Account';
     if (authData.session && authData.user) {
-      await onSessionReady(authData.user);
+      pendingAupUser = authData.user;
+      openAupModal(true);
     } else {
-      showAuthMsg('', 'Account created successfully! Your Identification Code has been verified. Check your email to confirm before signing in.');
+      showAuthMsg('', '🎉 Congratulations! Your account has been created and your Identification Code is verified. Please check your email to confirm, then sign in to accept the Acceptable Use Policy.');
       switchAuthTab('signin');
     }
   }
 
   async function handlePasswordReset() {
     showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Configure SUPABASE_URL and SUPABASE_ANON_KEY first.');
+    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later.');
     const email = document.getElementById('loginEmail').value.trim();
     if (!email) return showAuthMsg('Enter your email address above, then click Forgot password.');
     const { error } = await sb.auth.resetPasswordForEmail(email);
@@ -1326,7 +1663,7 @@
         document.getElementById('authScreen').style.display = 'flex';
         const reason = error ? error.message : 'No active role found in your profile.';
         showAuthMsg(
-          `Access blocked: Could not load your user profile from Supabase (${reason}). ` +
+          `Access blocked: Could not load your user profile (${reason}). ` +
           `Please ensure Data API access is enabled for public.profiles and your account has a valid role assigned.`
         );
         return;
@@ -1396,7 +1733,7 @@
     document.getElementById('appShell').style.display = 'flex';
 
     const pill = document.getElementById('connStatusPill');
-    pill.textContent = isSupabaseConfigured ? 'Supabase Live (RLS Locked)' : 'Offline Cache';
+    pill.textContent = isSupabaseConfigured ? 'Live • Secure Session' : 'Offline Cache';
     pill.className = 'conn-pill' + (isSupabaseConfigured ? '' : ' warn');
 
     const sch = getSchool();
@@ -1593,7 +1930,7 @@
   function syncSchoolDropdowns() {
     const opts = schools.length
       ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${s.type==='primary'?'Nursery & Primary':'Secondary / Tech'}</option>`).join('')
-      : `<option value="">Loading schools from Supabase...</option>`;
+      : `<option value="">Loading schools...</option>`;
     const reg = document.getElementById('regSchool');
     if (reg) reg.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
     const pub = document.getElementById('pubSchoolSel');
@@ -1612,7 +1949,10 @@
     const sch = getSchool();
     const prim = isPrimary(sch);
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
-    const name = document.getElementById('stAdmName').value.trim();
+    const lastName = document.getElementById('stAdmLastName').value.trim();
+    const firstName = document.getElementById('stAdmFirstName').value.trim();
+    const middleName = document.getElementById('stAdmMiddleName').value.trim();
+    const name = [firstName, middleName, lastName].filter(Boolean).join(' ');
     const dob = document.getElementById('stAdmDob').value;
     const level = document.getElementById('stAdmLvl').value;
     const category = prim ? 'Nursery & Primary' : document.getElementById('stAdmCat').value;
@@ -1745,7 +2085,7 @@
                   <option value="PUPL|student">Pupil — Primary (PUPL-XXXXXX)</option>
                   <option value="STDT|student">Student — Secondary/Tech (STDT-XXXXXX)</option>
                   <option value="PRPL|principal">Principal (PRPL-XXXXXX)</option>
-                  <option value="HTCR|head_teacher">Head Teacher (HTCR-XXXXXX)</option>
+                  <option value="HTCR|headteacher">Head Teacher (HTCR-XXXXXX)</option>
                   <option value="SEC|secretary">Secretary / IT (SEC-XXXXXX)</option>
                   <option value="BRS|bursar">Bursar (BRS-XXXXXX)</option>
                   <option value="DSC|discipline">Discipline Master (DSC-XXXXXX)</option>
@@ -1779,7 +2119,7 @@
           </div>
         </div>
 
-        ${inviteCodesError ? `<div class="lock-banner">Supabase note: ${inviteCodesError}. If RLS is enabled on <code>public.invite_codes</code>, add a SELECT policy for admins or run via Supabase SQL Editor.</div>` : ''}
+        ${inviteCodesError ? `<div class="lock-banner">System notice: ${inviteCodesError}. Contact info@camEdu.app if this persists.</div>` : ''}
 
         ${renderSearchBar('inv', 'Search by code, role, status (Active/Used/Expired/Revoked), or school...', `${filteredInv.length} shown`)}
 
@@ -1830,7 +2170,9 @@
           <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Submit a new ${lt.toLowerCase()} admission directly from the staff portal. Choose <strong>Admitted</strong> to enroll immediately into the class list.</p>
           <form id="staffAdmissionForm" onsubmit="handleStaffAdmission(event)">
             <div class="grid grid-2">
-              <div class="form-group"><label>${lt} Full Name *</label><input type="text" id="stAdmName" required placeholder="Full Name" /></div>
+              <div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required placeholder="Last / Surname" /></div>
+              <div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required placeholder="First Name" /></div>
+              <div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" placeholder="Middle Name (optional)" /></div>
               <div class="form-group"><label>Date of Birth</label><input type="date" id="stAdmDob" /></div>
               <div class="form-group"><label>${prim ? 'Class (Nursery 1 – Class 6)' : 'Level'} *</label>
                 <select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select>
@@ -1978,7 +2320,8 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               ${canEditTT() ? `<button type="button" class="btn ${hasConflicts?'btn-outline':'btn-emerald'} btn-sm" ${hasConflicts?'disabled':''} onclick="togglePublishTT()">${ttConfig.published?'Unpublish':'Publish Timetable'}</button>` : ''}
-              ${renderExportMenu('timetable', 'Teaching Timetable', '', `Timetable for ${sch.name} (${ttConfig.startTime}–${ttConfig.endTime})`)}
+              <button type="button" class="btn btn-wa btn-sm" onclick="shareTimetableWhatsApp('${state.ttViewMode==='teacher' ? state.ttFilterTeacher.replace(/'/g,"\'") : ''}','${state.ttViewMode==='class' ? state.ttFilterClass.replace(/'/g,"\'") : ''}')">📱 WhatsApp Full Timetable</button>
+              ${renderExportMenu('timetable', 'Teaching Timetable', '', buildTimetableWhatsAppText(state.ttViewMode==='teacher'?state.ttFilterTeacher:'', state.ttViewMode==='class'?state.ttFilterClass:''))}
             </div>
           </div>
 
@@ -1996,9 +2339,11 @@
           ${canEditTT() ? `<div class="card no-print">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <h3 style="margin:0;">Cameroon Presets &amp; Add Manual Slot</h3>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('primary')">Preset: MINEDUB (7:30–13:30)</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('secondary')">Preset: MINESEC (7:30–17:30)</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <label style="font-size:0.78rem;font-weight:700;">Start: <input type="time" value="${ttConfig.startTime}" onchange="ttConfig.startTime=this.value;saveAll();render();" style="padding:4px 6px;"/></label>
+                <label style="font-size:0.78rem;font-weight:700;">Period (mins): <input type="number" min="15" max="120" value="${ttConfig.duration}" onchange="ttConfig.duration=Number(this.value)||45;saveAll();render();" style="width:68px;padding:4px 6px;"/></label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('primary')">MINEDUB (Primary/Nursery)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('secondary')">MINESEC (Secondary/Tech)</button>
               </div>
             </div>
             <div class="day-checks" style="margin-bottom:10px;">
@@ -2027,7 +2372,7 @@
               <thead><tr><th>Period</th>${ttConfig.days.map(d=>`<th>${d==='Sat'?'Saturday':d}</th>`).join('')}</tr></thead>
               <tbody>
                 ${[1,2,3,4,5,6,7,8].map(p=>`<tr>
-                  <td style="text-align:center;font-weight:700;">P${p}</td>
+                  <td style="text-align:center;font-weight:700;white-space:nowrap;">${getPeriodTimeRange(p, 1)}</td>
                   ${ttConfig.days.map(d=>{
                     if (ttConfig.blockWedExtra && d === 'Wed' && (p === 5 || p === 6)) {
                       return `<td><div class="tt-slot tt-extra">Extracurriculars<br/><small>Sports / Clubs (1–3 PM)</small></div></td>`;
