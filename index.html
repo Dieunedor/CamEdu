@@ -415,7 +415,7 @@
         <div class="topbar-left">
           <span id="pageTitle">Dashboard</span>
           <span class="role-badge" id="roleHeaderBadge">Role</span>
-          <span class="conn-pill warn" id="connStatusPill">Supabase Not Configured</span>
+          <span class="conn-pill" id="connStatusPill">Supabase Live (RLS Locked)</span>
         </div>
         <!-- NO ROLE OR SCHOOL SWITCHER IN PRODUCTION -->
         <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
@@ -476,12 +476,10 @@
 
 <script>
   // =========================================================================
-  // 1. SUPABASE PRODUCTION CONFIGURATION
-  // Replace with your real Project URL and Publishable Key (sb_publishable_...)
-  // NEVER paste your secret/service_role key here.
+  // 1. SUPABASE PRODUCTION CONFIGURATION (Live & Connected)
   // =========================================================================
-  const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+  const SUPABASE_URL = 'https://ibeoeodebjepdygvfygp.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f';
 
   const isSupabaseConfigured =
     SUPABASE_URL.startsWith('https://') &&
@@ -567,6 +565,9 @@
   let marksLocked = store.get('ce50p_locks', {});
 
   let currentUser = null;
+  let currentProfile = null;
+  let currentSchool = null;
+
   const state = {
     schoolId: 'SCH-002', role: 'principal', page: 'dashboard',
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
@@ -590,9 +591,8 @@
   function learnerTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupil' : 'Student'; }
   function learnersTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupils' : 'Students'; }
   function roleLabel(role = state.role, sch = getSchool()) {
-    return { principal: leaderTitle(sch), secretary: 'Secretary / IT', bursar: 'Bursar', discipline: 'Discipline Master', teacher: 'Teacher', student: learnerTitle(sch) }[role] || role;
+    return { super_admin: 'Super Admin', principal: leaderTitle(sch), secretary: 'Secretary / IT', bursar: 'Bursar', discipline: 'Discipline Master', teacher: 'Teacher', student: learnerTitle(sch) }[role] || role;
   }
-  // Supports teacher assigned class(es) from user metadata or fallback default
   function assignedClasses() {
     if (currentUser && Array.isArray(currentUser.assignedClasses) && currentUser.assignedClasses.length) return currentUser.assignedClasses;
     return [isPrimary() ? 'Class 6' : 'Form 5'];
@@ -602,16 +602,14 @@
   function isStaff() { return state.role !== 'student'; }
 
   // ===== STRICT PERMISSION SCOPING =====
-  function canAdmit() { return ['principal', 'bursar', 'secretary'].includes(state.role); }
-  function canCollectFees() { return ['principal', 'bursar'].includes(state.role); }
-  function canLockMarks() { return state.role === 'principal'; }
-  // STRICT: ONLY Principal / Head Teacher and Secretary / IT can access Official Academic Transcripts
-  function canAccessTranscripts() { return ['principal', 'secretary'].includes(state.role); }
-  function canIssueOfficialReports() { return ['principal', 'secretary'].includes(state.role); }
-  // Teachers can print/download/share Report Cards for their assigned class(es) only
-  function canShareReportCard() { return ['principal', 'secretary', 'teacher', 'student'].includes(state.role); }
-  function canEditTT() { return ['principal', 'secretary', 'bursar'].includes(state.role); }
-  function canEditBrand() { return ['principal', 'secretary'].includes(state.role); }
+  function canAdmit() { return ['super_admin', 'principal', 'bursar', 'secretary'].includes(state.role); }
+  function canCollectFees() { return ['super_admin', 'principal', 'bursar'].includes(state.role); }
+  function canLockMarks() { return ['super_admin', 'principal'].includes(state.role); }
+  function canAccessTranscripts() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
+  function canIssueOfficialReports() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
+  function canShareReportCard() { return ['super_admin', 'principal', 'secretary', 'teacher', 'student'].includes(state.role); }
+  function canEditTT() { return ['super_admin', 'principal', 'secretary', 'bursar'].includes(state.role); }
+  function canEditBrand() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
   function isClassMarksLocked(level) { return !!marksLocked[`${state.schoolId}::${level}`]; }
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
 
@@ -811,6 +809,8 @@
   async function handleSignOut() {
     if (sb) await sb.auth.signOut();
     currentUser = null;
+    currentProfile = null;
+    currentSchool = null;
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
   }
@@ -842,6 +842,7 @@
     const sch = getSchool();
     document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
     render();
+    loadUserContext();
   }
 
   // ===== UNIQUE SCHOOL SVG EMBLEMS & COMPACT LETTERHEAD BUILDER =====
@@ -1115,7 +1116,6 @@
         </div>`;
 
     } else if (state.page === 'academics') {
-      // Prevent unauthorized roles from staying on the transcripts tab
       if (state.acadTab === 'transcripts' && !canAccessTranscripts()) state.acadTab = 'classlists';
       el.innerHTML = `<div class="tab-bar no-print">
         <button type="button" class="tab-btn ${state.acadTab==='classlists'?'active':''}" onclick="state.acadTab='classlists';render();">Class Lists</button>
@@ -1370,6 +1370,125 @@
     const reader = new FileReader();
     reader.onload = e => { getSchool().logoDataUrl = e.target.result; saveAll(); toast('Custom logo uploaded!'); render(); };
     reader.readAsDataURL(file);
+  }
+
+  // =========================================================================
+  // 2. LIVE SUPABASE MULTI-SCHOOL HELPERS (Enforced by RLS)
+  // =========================================================================
+  async function camEduSignIn(email, password) {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = data.user;
+    await loadUserContext();
+    return { user: currentUser, profile: currentProfile, school: currentSchool };
+  }
+
+  async function camEduSignOut() {
+    await sb.auth.signOut();
+    currentUser = null;
+    currentProfile = null;
+    currentSchool = null;
+  }
+
+  async function loadUserContext() {
+    if (!sb) return null;
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return null;
+
+    const { data: profile, error: profErr } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single();
+
+    if (profErr) {
+      console.error('Profile load error:', profErr.message);
+      return null;
+    }
+    currentProfile = profile;
+    if (profile.role) state.role = profile.role;
+
+    if (profile.school_id) {
+      const { data: school, error: schErr } = await sb
+        .from('schools')
+        .select('*')
+        .eq('id', profile.school_id)
+        .single();
+
+      if (!schErr && school) {
+        currentSchool = school;
+        document.getElementById('lockedSchoolBadge').textContent = `${school.name} (${school.school_code || school.id})`;
+      }
+    }
+
+    return { user, profile: currentProfile, school: currentSchool };
+  }
+
+  async function createSchool(schoolPayload) {
+    const { data, error } = await sb.from('schools').insert([schoolPayload]).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function fetchClasses() {
+    const { data, error } = await sb.from('classes').select('*').order('name');
+    if (error) throw error;
+    return data;
+  }
+
+  async function fetchStudents() {
+    const { data, error } = await sb.from('students').select('*, classes(name, series, specialty)').order('full_name');
+    if (error) throw error;
+    return data;
+  }
+
+  async function submitAdmission(admissionPayload) {
+    const { data, error } = await sb.from('admissions').insert([admissionPayload]).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function saveScore({ school_id, student_id, class_id, subject, term, mark, coef }) {
+    const { data, error } = await sb
+      .from('scores')
+      .upsert(
+        [{
+          school_id,
+          student_id,
+          class_id,
+          subject,
+          term,
+          mark,
+          coef: coef || 1,
+          teacher_id: currentUser?.id
+        }],
+        { onConflict: 'student_id,subject,term' }
+      )
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function recordFeePayment(feePayload) {
+    const { data, error } = await sb
+      .from('fee_ledger')
+      .insert([{ ...feePayload, recorded_by: currentUser?.id, status: 'valid' }])
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function voidFeeReceipt(receiptId, reason) {
+    const { data, error } = await sb
+      .from('fee_ledger')
+      .update({ status: 'voided', void_reason: reason })
+      .eq('id', receiptId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
   }
 
   // ===== BOOTSTRAP (SUPPORTS DIRECT ?apply=SCHOOL_CODE LINK) =====
