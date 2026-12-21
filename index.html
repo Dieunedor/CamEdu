@@ -8,6 +8,7 @@
   <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
   <meta name="author" content="Dieunedor Nkwelle" />
   <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="google0b8b4e950ed89d51" />
   <meta property="og:title" content="CamEdu — Cameroon School Management System" />
   <meta property="og:description" content="Manage admissions, attendance, timetables, report cards, transcripts, and fee receipts for Cameroon schools." />
   <meta property="og:type" content="website" />
@@ -837,7 +838,7 @@
   function isStaff() { return state.role !== 'student'; }
 
   function canAdmit() { return ['super_admin', 'principal', 'head_teacher', 'bursar', 'secretary'].includes(state.role); }
-  function canManageInvites() { return ['super_admin', 'principal', 'head_teacher'].includes(state.role); }
+  function canManageInvites() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'head_teacher', 'bursar'].includes(state.role); }
   function canLockMarks() { return ['super_admin', 'principal', 'head_teacher'].includes(state.role); }
   function canAccessTranscripts() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
