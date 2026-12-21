@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu v5.2 — Cameroon School Management System</title>
+  <title>CamEdu v5.3 — Cameroon School Management System</title>
   <meta name="description" content="CamEdu is a school management system for Cameroon nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, report cards, transcripts, and fee receipts." />
   <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
   <meta name="author" content="Dieunedor Nkwelle" />
@@ -399,7 +399,7 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v5.2 Production</p>
+      <p class="auth-sub">Cameroon School Management System • v5.3 Production</p>
       <p class="auth-tagline">Admissions, attendance, timetables, report cards, and fee management for Cameroon schools.</p>
 
       <div class="auth-tabs">
@@ -519,7 +519,7 @@
       <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
-        <p>CamEdu v5.2 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
+        <p>CamEdu v5.3 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
           <li><strong>Strict Role &amp; Tenant Locks:</strong> Once signed in, your School Code and Role are locked server-side via Supabase Row Level Security (RLS).</li>
@@ -593,7 +593,7 @@
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.2</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
+        <strong>CamEdu v5.3</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -641,7 +641,7 @@
   // ===== ROLE-SPECIFIC INVITE CODE RULES (UI HINTS & MAPPING) =====
   const INVITE_CODE_RULES = {
     teacher:     { prefix: 'TCHR', example: 'TCHR-XXXXXX', dbRole: 'teacher',    label: 'Teacher Identification Code *' },
-    principal:   { prefix: 'PCL',  example: 'PCL-XXXXXX',  dbRole: 'principal',  label: 'Principal Identification Code *' },
+    principal:   { prefix: 'PRPL', example: 'PRPL-XXXXXX', dbRole: 'principal',  label: 'Principal Identification Code *' },
     headteacher: { prefix: 'HTCR', example: 'HTCR-XXXXXX', dbRole: 'principal',  label: 'Head Teacher Identification Code *' },
     pupil:       { prefix: 'PUPL', example: 'PUPL-XXXXXX', dbRole: 'student',    label: 'Pupil Identification Code *' },
     student:     { prefix: 'STDT', example: 'STDT-XXXXXX', dbRole: 'student',    label: 'Student Identification Code *' },
@@ -1209,38 +1209,79 @@
     const schoolId = document.getElementById('regSchool').value;
     const customSchool = schoolId === 'OTHER' ? document.getElementById('regCustomSchool').value.trim() : '';
     const selectedRole = document.getElementById('regRole').value;
-    const inviteCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
+    const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
     const phone = document.getElementById('regPhone').value.trim();
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
 
     if (!selectedRole) return showAuthMsg('Please select your role.');
-    const rule = INVITE_CODE_RULES[selectedRole];
-    if (!inviteCode) return showAuthMsg('Please enter the Identification Code provided by your school or CamEdu admin.');
-    if (rule && rule.prefix && !inviteCode.startsWith(rule.prefix)) {
-      return showAuthMsg(`Invalid code format for this role. Expected a code starting with "${rule.prefix}" (e.g., ${rule.example}).`);
-    }
+    if (!cleanCode) return showAuthMsg('Please enter the Identification Code provided by your school or CamEdu admin.');
 
+    const rule = INVITE_CODE_RULES[selectedRole];
     const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn');
-    btn.disabled = true; btn.textContent = 'Creating account...';
-    const { data, error } = await sb.auth.signUp({
-      email, password,
+    btn.disabled = true; btn.textContent = 'Verifying code...';
+
+    // 1. Check that the code exists in identification_codes, is unused, and matches the school & role
+    const { data: codeRow, error: codeError } = await sb
+      .from('identification_codes')
+      .select('id, code, role, school_id, is_used')
+      .eq('code', cleanCode)
+      .eq('is_used', false)
+      .maybeSingle();
+
+    if (codeError || !codeRow) {
+      btn.disabled = false; btn.textContent = 'Create Account';
+      return showAuthMsg('Invalid or already-used identification code.');
+    }
+
+    if (codeRow.school_id && schoolId !== 'OTHER' && codeRow.school_id !== schoolId) {
+      btn.disabled = false; btn.textContent = 'Create Account';
+      return showAuthMsg('This code does not belong to the selected school.');
+    }
+
+    if (codeRow.role && codeRow.role.toLowerCase() !== selectedRole.toLowerCase() && codeRow.role.toLowerCase() !== mappedRole.toLowerCase()) {
+      btn.disabled = false; btn.textContent = 'Create Account';
+      return showAuthMsg(`This code is for a ${codeRow.role}, not a ${selectedRole}.`);
+    }
+
+    // 2. Create the Supabase Auth user
+    btn.textContent = 'Creating account...';
+    const { data: authData, error: signUpError } = await sb.auth.signUp({
+      email,
+      password,
       options: {
         data: {
           full_name: name,
           role: mappedRole,
-          invite_code: inviteCode,
+          invite_code: cleanCode,
           school_id: schoolId,
           custom_school: customSchool,
           phone
         }
       }
     });
+
+    if (signUpError) {
+      btn.disabled = false; btn.textContent = 'Create Account';
+      return showAuthMsg(signUpError.message);
+    }
+
+    // 3. Mark the identification code as used (runs when a session is active)
+    if (authData.user) {
+      await sb
+        .from('identification_codes')
+        .update({ is_used: true, used_by: authData.user.id })
+        .eq('id', codeRow.id);
+    }
+
     btn.disabled = false; btn.textContent = 'Create Account';
-    if (error) return showAuthMsg(error.message);
-    if (data.session && data.user) await onSessionReady(data.user);
-    else { showAuthMsg('', 'Account created! Your Identification Code is being verified. Check your email to confirm before signing in.'); switchAuthTab('signin'); }
+    if (authData.session && authData.user) {
+      await onSessionReady(authData.user);
+    } else {
+      showAuthMsg('', 'Account created successfully! Your Identification Code has been verified. Check your email to confirm before signing in.');
+      switchAuthTab('signin');
+    }
   }
 
   async function handlePasswordReset() {
@@ -1703,7 +1744,7 @@
                   <option value="TCHR|teacher">Teacher (TCHR-XXXXXX)</option>
                   <option value="PUPL|student">Pupil — Primary (PUPL-XXXXXX)</option>
                   <option value="STDT|student">Student — Secondary/Tech (STDT-XXXXXX)</option>
-                  <option value="PCL|principal">Principal (PCL-XXXXXX)</option>
+                  <option value="PRPL|principal">Principal (PRPL-XXXXXX)</option>
                   <option value="HTCR|head_teacher">Head Teacher (HTCR-XXXXXX)</option>
                   <option value="SEC|secretary">Secretary / IT (SEC-XXXXXX)</option>
                   <option value="BRS|bursar">Bursar (BRS-XXXXXX)</option>
