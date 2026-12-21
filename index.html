@@ -420,7 +420,8 @@
         </div>
         <div class="form-group">
           <label>Password *</label>
-          <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="new-password" />
+          <input type="password" id="loginPassword" required placeholder="Min. 8 chars, letters, numbers &amp; 1 uppercase (e.g. CamEdu2026)" autocomplete="new-password" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Password criteria: at least 8 characters with letters, numbers, and at least one uppercase letter.</small>
         </div>
         <div id="lockoutBanner" class="auth-error" style="display:none;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;flex-wrap:wrap;gap:6px;">
@@ -926,12 +927,10 @@
     let header = `*${sch.name} — Timetable*`;
     if (teacherName) {
       slots = slots.filter(s => (s.teacher || '').toLowerCase() === teacherName.toLowerCase());
-      header = `*${sch.name} — Individual Timetable*
-*Teacher:* ${teacherName}`;
+      header = `*${sch.name} — Individual Timetable*\n*Teacher:* ${teacherName}`;
     } else if (className) {
       slots = slots.filter(s => (s.level || '').toLowerCase() === className.toLowerCase());
-      header = `*${sch.name} — Class Timetable*
-*Class:* ${className}`;
+      header = `*${sch.name} — Class Timetable*\n*Class:* ${className}`;
     }
     const weeklyPeriods = slots.reduce((sum, s) => sum + (Number(s.span) || 1), 0);
     const weeklyHours = ((weeklyPeriods * dur) / 60).toFixed(1);
@@ -946,8 +945,7 @@
       ttConfig.days.forEach(d => {
         const daySlots = slots.filter(s => s.day === d).sort((a, b) => Number(a.period) - Number(b.period));
         if (daySlots.length) {
-          lines.push(`
-*${d}:*`);
+          lines.push(`\n*${d}:*`);
           daySlots.forEach(s => {
             const tr = getPeriodTimeRange(s.period, s.span || 1);
             const tLabel = teacherName ? '' : ` — ${s.teacher}`;
@@ -956,10 +954,8 @@
         }
       });
     }
-    lines.push('
-Sent via CamEdu');
-    return lines.join('
-');
+    lines.push('\nSent via CamEdu');
+    return lines.join('\n');
   }
   function shareTimetableWhatsApp(teacherName = '', className = '') {
     const text = buildTimetableWhatsAppText(teacherName, className);
