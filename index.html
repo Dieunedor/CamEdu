@@ -274,14 +274,14 @@
       <div class="auth-success" id="authSuccess"></div>
 
       <!-- SIGN IN FORM -->
-      <form id="signInForm" onsubmit="handleSignIn(event)">
+      <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="off">
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" id="loginEmail" required placeholder="name@school.cm" autocomplete="email" />
+          <input type="email" id="loginEmail" required placeholder="name@school.cm" autocomplete="off" />
         </div>
         <div class="form-group">
           <label>Password</label>
-          <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+          <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="new-password" />
         </div>
         <div style="text-align:right;margin:-4px 0 12px;">
           <button type="button" class="auth-link" onclick="handlePasswordReset()">Forgot password?</button>
@@ -571,6 +571,7 @@
   const state = {
     schoolId: 'SCH-002', role: 'principal', page: 'dashboard',
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
+    admTab: 'queue',
     admFilter: 'ALL',
     clsFilterLvl: 'ALL', clsFilterCat: 'ALL', clsFilterStream: 'ALL',
     scoreClass: 'ALL', scoreSubject: 'Mathematics', scoreMode: 'filled',
@@ -591,7 +592,15 @@
   function learnerTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupil' : 'Student'; }
   function learnersTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupils' : 'Students'; }
   function roleLabel(role = state.role, sch = getSchool()) {
-    return { super_admin: 'Super Admin', principal: leaderTitle(sch), secretary: 'Secretary / IT', bursar: 'Bursar', discipline: 'Discipline Master', teacher: 'Teacher', student: learnerTitle(sch) }[role] || role;
+    return {
+      super_admin: 'Super Admin',
+      principal: leaderTitle(sch),
+      secretary: 'Secretary / IT',
+      bursar: 'Bursar',
+      discipline: 'Discipline Master',
+      teacher: 'Teacher',
+      student: learnerTitle(sch)
+    }[role] || role;
   }
   function assignedClasses() {
     if (currentUser && Array.isArray(currentUser.assignedClasses) && currentUser.assignedClasses.length) return currentUser.assignedClasses;
@@ -601,7 +610,7 @@
   function isTeacherAssignedTo(level) { return assignedClasses().includes(level); }
   function isStaff() { return state.role !== 'student'; }
 
-  // ===== STRICT PERMISSION SCOPING =====
+  // ===== STRICT PERMISSION SCOPING (super_admin has full access) =====
   function canAdmit() { return ['super_admin', 'principal', 'bursar', 'secretary'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'bursar'].includes(state.role); }
   function canLockMarks() { return ['super_admin', 'principal'].includes(state.role); }
@@ -771,7 +780,7 @@
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     btn.disabled = false; btn.textContent = 'Sign In to CamEdu';
     if (error) return showAuthMsg(error.message);
-    onSessionReady(data.user);
+    await onSessionReady(data.user);
   }
 
   async function handleSignUp(e) {
@@ -792,7 +801,7 @@
     });
     btn.disabled = false; btn.textContent = 'Create Account';
     if (error) return showAuthMsg(error.message);
-    if (data.session && data.user) onSessionReady(data.user);
+    if (data.session && data.user) await onSessionReady(data.user);
     else { showAuthMsg('', 'Account created! Check your email to confirm before signing in.'); switchAuthTab('signin'); }
   }
 
@@ -811,38 +820,92 @@
     currentUser = null;
     currentProfile = null;
     currentSchool = null;
+
+    // Clear all login & sign-up credential inputs on sign out
+    const signInForm = document.getElementById('signInForm');
+    if (signInForm) signInForm.reset();
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    if (loginEmail) loginEmail.value = '';
+    if (loginPassword) loginPassword.value = '';
+    showAuthMsg('', '');
+
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
   }
 
-  function onSessionReady(user) {
+  async function onSessionReady(user) {
     const meta = user.user_metadata || {};
+
+    // 1. Read role & school directly from public.profiles in Supabase
+    let profile = null;
+    if (sb) {
+      const { data, error } = await sb
+        .from('profiles')
+        .select('role, school_id, full_name, status')
+        .eq('id', user.id)
+        .single();
+      if (!error && data) {
+        profile = data;
+        currentProfile = data;
+      }
+    }
+
+    const resolvedRole = (profile && profile.role) || meta.role || 'principal';
+    const resolvedName = (profile && profile.full_name) || meta.full_name || user.email.split('@')[0];
+    const rawSchoolId = (profile && profile.school_id) || meta.school_id;
+    const matchedSchool = schools.find(s => s.id === rawSchoolId);
+
     currentUser = {
-      id: user.id, email: user.email,
-      name: meta.full_name || user.email.split('@')[0],
+      id: user.id,
+      email: user.email,
+      name: resolvedName,
       phone: meta.phone || '',
-      role: meta.role || 'principal',
-      schoolId: meta.school_id && meta.school_id !== 'OTHER' ? meta.school_id : schools[0].id,
+      role: resolvedRole,
+      schoolId: matchedSchool ? matchedSchool.id : schools[0].id,
       customSchool: meta.custom_school || '',
-      assignedClasses: Array.isArray(meta.assigned_classes) ? meta.assigned_classes : (meta.assigned_class ? [meta.assigned_class] : [])
+      assignedClasses: Array.isArray(meta.assigned_classes)
+        ? meta.assigned_classes
+        : (meta.assigned_class ? [meta.assigned_class] : [])
     };
+
     state.role = currentUser.role;
     state.schoolId = currentUser.schoolId;
     state.admSchoolChoice = currentUser.schoolId;
-    state.profSchoolChoice = meta.school_id || currentUser.schoolId;
+    state.profSchoolChoice = rawSchoolId || currentUser.schoolId;
     state.page = 'dashboard';
     state.acadTab = 'classlists';
+    state.admTab = 'queue';
     state.opsTab = state.role === 'discipline' ? 'discipline' : 'rollcall';
     state.feesTab = canCollectFees() ? 'collect' : 'receipts';
+
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('appShell').style.display = 'flex';
+
     const pill = document.getElementById('connStatusPill');
     pill.textContent = isSupabaseConfigured ? 'Supabase Live (RLS Locked)' : 'Offline Cache';
     pill.className = 'conn-pill' + (isSupabaseConfigured ? '' : ' warn');
-    const sch = getSchool();
-    document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+
+    // Attempt to fetch live school record from Supabase schools table
+    if (sb && rawSchoolId) {
+      const { data: school, error: schErr } = await sb
+        .from('schools')
+        .select('*')
+        .eq('id', rawSchoolId)
+        .single();
+      if (!schErr && school) {
+        currentSchool = school;
+        document.getElementById('lockedSchoolBadge').textContent = `${school.name} (${school.school_code || school.id})`;
+      } else {
+        const sch = getSchool();
+        document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+      }
+    } else {
+      const sch = getSchool();
+      document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+    }
+
     render();
-    loadUserContext();
   }
 
   // ===== UNIQUE SCHOOL SVG EMBLEMS & COMPACT LETTERHEAD BUILDER =====
@@ -1038,6 +1101,69 @@
     if (pub) pub.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
   }
 
+  function syncStaffAdmSeries() {
+    const c = document.getElementById('stAdmCat')?.value;
+    if (c && document.getElementById('stAdmSeries')) {
+      document.getElementById('stAdmSeries').innerHTML = (SECONDARY_CATS[c] || []).map(x => `<option>${x}</option>`).join('');
+    }
+  }
+
+  async function handleStaffAdmission(e) {
+    e.preventDefault();
+    const sch = getSchool();
+    const prim = isPrimary(sch);
+    const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
+    const name = document.getElementById('stAdmName').value.trim();
+    const dob = document.getElementById('stAdmDob').value;
+    const level = document.getElementById('stAdmLvl').value;
+    const category = prim ? 'Nursery & Primary' : document.getElementById('stAdmCat').value;
+    const stream = prim ? '' : document.getElementById('stAdmSeries').value;
+    const guardian = document.getElementById('stAdmGuard').value.trim();
+    const phone = document.getElementById('stAdmPhone').value.trim();
+    const status = document.getElementById('stAdmStatus').value;
+    const sec = prim ? null : {
+      prevSchool: (document.getElementById('stAdmPrev')?.value || '').trim(),
+      discipline: document.getElementById('stAdmDisc')?.value || 'Clean — No Prior Issues',
+      emergency: (document.getElementById('stAdmEmerg')?.value || '').trim(),
+      boarding: document.getElementById('stAdmBoard')?.value || 'Day Student'
+    };
+
+    const payload = {
+      ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '',
+      name, dob, level, category, stream, guardian, phone, sec, status, decisionReason: ''
+    };
+
+    const btn = document.getElementById('stAdmBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+    if (sb) {
+      const { error } = await sb.from('admissions').insert([{
+        ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName,
+        applicant_name: payload.name, dob: payload.dob || null, level: payload.level,
+        category: payload.category, stream: payload.stream, guardian_name: payload.guardian,
+        guardian_phone: payload.phone, security_answers: payload.sec, status: payload.status
+      }]);
+      if (error) {
+        console.warn('Supabase admissions insert warning:', error.message);
+      }
+    }
+
+    admissions.unshift(payload);
+    if (status === 'Admitted' && !students.find(s => s.name === name && s.schoolId === sch.id)) {
+      students.push({
+        id: (prim ? 'PU-' : 'ST-') + Math.floor(400 + Math.random() * 500),
+        schoolId: sch.id, name, category, level, stream, guardian,
+        guardianPhone: phone, expectedFee: sch.tuition, subjects: []
+      });
+    }
+    saveAll();
+
+    if (btn) { btn.disabled = false; btn.textContent = 'Save Admission Entry'; }
+    toast(`${name} added (${ref}) as ${status}.`);
+    state.admTab = 'queue';
+    render();
+  }
+
   function getMenu() {
     const items = [{ id: 'dashboard', label: 'Dashboard' }];
     if (canAdmit()) items.push({ id: 'admissions', label: 'Admissions' });
@@ -1057,7 +1183,9 @@
     document.getElementById('sidebarUserRole').textContent = rLabel;
     document.getElementById('sidebarInitials').textContent = currentUser.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
     document.getElementById('roleHeaderBadge').textContent = rLabel;
-    document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+    if (!currentSchool) {
+      document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+    }
 
     const menu = getMenu();
     if (!menu.find(m => m.id === state.page)) state.page = 'dashboard';
@@ -1091,10 +1219,57 @@
         </div>`;
 
     } else if (state.page === 'admissions') {
+      const prim = isPrimary(sch);
       const filteredAdm = getFilteredAdmissions();
       el.innerHTML = `
+        <div class="tab-bar no-print">
+          <button type="button" class="tab-btn ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${admissions.length})</button>
+          <button type="button" class="tab-btn ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button>
+        </div>
+        ${state.admTab === 'new' ? `
+        <div class="card">
+          <h3>New Admission Form — ${sch.name} (${sch.code || sch.id})</h3>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Submit a new ${lt.toLowerCase()} admission directly from the staff portal. Choose <strong>Admitted</strong> to enroll immediately into the class list.</p>
+          <form id="staffAdmissionForm" onsubmit="handleStaffAdmission(event)">
+            <div class="grid grid-2">
+              <div class="form-group"><label>${lt} Full Name *</label><input type="text" id="stAdmName" required placeholder="Full Name" /></div>
+              <div class="form-group"><label>Date of Birth</label><input type="date" id="stAdmDob" /></div>
+              <div class="form-group"><label>${prim ? 'Class (Nursery 1 – Class 6)' : 'Level'} *</label>
+                <select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select>
+              </div>
+              ${!prim ? `
+              <div class="form-group"><label>Category *</label>
+                <select id="stAdmCat" onchange="syncStaffAdmSeries()">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select>
+              </div>
+              <div class="form-group"><label>Series / Specialty *</label>
+                <select id="stAdmSeries">${SECONDARY_CATS['General Education'].map(x=>`<option>${x}</option>`).join('')}</select>
+              </div>` : ''}
+              <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="stAdmGuard" required placeholder="Guardian Name" /></div>
+              <div class="form-group"><label>Guardian Phone (SMS &amp; WhatsApp) *</label><input type="tel" id="stAdmPhone" required placeholder="+2376XXXXXXXX" /></div>
+              <div class="form-group"><label>Initial Status *</label>
+                <select id="stAdmStatus">
+                  <option value="Admitted">Admitted (Enroll Immediately)</option>
+                  <option value="Pending">Pending Review</option>
+                </select>
+              </div>
+            </div>
+            ${!prim ? `
+            <div class="section-divider">Basic Security Questions (Secondary / Technical Students Only)</div>
+            <div class="grid grid-2">
+              <div class="form-group"><label>Previous School</label><input type="text" id="stAdmPrev" placeholder="e.g. GSS Mankon" /></div>
+              <div class="form-group"><label>Disciplinary History</label><select id="stAdmDisc"><option>Clean — No Prior Issues</option><option>Prior Warning</option><option>Prior Suspension / Expulsion</option></select></div>
+              <div class="form-group"><label>Emergency Contact</label><input type="tel" id="stAdmEmerg" placeholder="+2376XXXXXXXX" /></div>
+              <div class="form-group"><label>Day / Boarding</label><select id="stAdmBoard"><option>Day Student</option><option>Boarding</option></select></div>
+            </div>` : ''}
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="submit" class="btn btn-emerald" id="stAdmBtn">Save Admission Entry</button>
+              <button type="button" class="btn btn-outline" onclick="state.admTab='queue';render();">Cancel</button>
+            </div>
+          </form>
+        </div>
+        ` : `
         <div class="export-bar">
-          <span style="font-size:0.84rem;font-weight:700;color:var(--primary);">Admissions Queue (Principal / Bursar / Secretary-IT Only)</span>
+          <span style="font-size:0.84rem;font-weight:700;color:var(--primary);">Admissions Queue (Super Admin / Principal / Bursar / Secretary-IT Only)</span>
           ${renderExportMenu('admissions', 'Consolidated Admissions Report', '', `Admissions list for ${sch.name}`)}
         </div>
         ${renderSearchBar('adm', 'Search by learner name, ref #, guardian name/phone, status, level, or track...', `${filteredAdm.length} shown`)}
@@ -1113,7 +1288,7 @@
               ${a.status !== 'Admitted' ? `<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>` : ''}
               ${a.status !== 'Rejected' ? `<button type="button" class="btn btn-danger btn-sm" onclick="decideAdmission('${a.ref}','Rejected')">Reject</button>` : ''}
             </td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No applications found.</td></tr>'}</tbody></table>
-        </div>`;
+        </div>`}`;
 
     } else if (state.page === 'academics') {
       if (state.acadTab === 'transcripts' && !canAccessTranscripts()) state.acadTab = 'classlists';
