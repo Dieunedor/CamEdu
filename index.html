@@ -74,6 +74,14 @@
     .privacy-panel h4 { color: var(--emerald); font-size: 0.84rem; margin-bottom: 4px; }
     .privacy-panel ul { margin: 4px 0 0 18px; }
 
+    /* ===== INVITE CODE PROMPT BOX ===== */
+    .invite-code-box {
+      background: #f5f3ff; border: 1.5px solid #c4b5fd; border-left: 5px solid #6d28d9;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .invite-code-box label { color: #5b21b6 !important; }
+    .invite-code-hint { display: block; font-size: 0.74rem; color: #4c1d95; margin-top: 4px; line-height: 1.35; }
+
     /* ===== BOLD, HIGH-VISIBILITY AUTH FOOTER BRANDING ===== */
     .auth-footer {
       background: rgba(15, 23, 42, 0.78);
@@ -422,14 +430,23 @@
         </div>
         <div class="form-group">
           <label>Role *</label>
-          <select id="regRole">
+          <select id="regRole" onchange="onRegRoleChange(this.value)">
+            <option value="">-- Select your role --</option>
             <option value="teacher">Teacher</option>
-            <option value="student">Student / Pupil</option>
+            <option value="principal">Principal</option>
+            <option value="headteacher">Head Teacher</option>
+            <option value="pupil">Pupil</option>
+            <option value="student">Student</option>
             <option value="secretary">Secretary / IT</option>
             <option value="bursar">Bursar</option>
             <option value="discipline">Discipline Master</option>
-            <option value="principal">Principal / Head Teacher</option>
           </select>
+        </div>
+        <!-- DYNAMIC IDENTIFICATION / INVITE CODE FIELD -->
+        <div class="form-group invite-code-box hidden" id="regInviteCodeWrap">
+          <label id="regInviteCodeLabel">Identification Code *</label>
+          <input type="text" id="regInviteCode" placeholder="Enter your unique identification code" style="text-transform:uppercase;font-weight:700;letter-spacing:0.6px;" />
+          <small class="invite-code-hint" id="regInviteCodeHint"></small>
         </div>
         <div class="form-group">
           <label>Phone / WhatsApp</label>
@@ -607,6 +624,43 @@
   const sb = isSupabaseConfigured
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+
+  // ===== ROLE-SPECIFIC INVITE CODE RULES (UI HINTS & MAPPING) =====
+  const INVITE_CODE_RULES = {
+    teacher:     { prefix: 'TCHR', example: 'TCHR-XXXXXX', dbRole: 'teacher',    label: 'Teacher Identification Code *' },
+    principal:   { prefix: 'PCL',  example: 'PCL-XXXXXX',  dbRole: 'principal',  label: 'Principal Identification Code *' },
+    headteacher: { prefix: 'HTCR', example: 'HTCR-XXXXXX', dbRole: 'principal',  label: 'Head Teacher Identification Code *' },
+    pupil:       { prefix: 'PUPL', example: 'PUPL-XXXXXX', dbRole: 'student',    label: 'Pupil Identification Code *' },
+    student:     { prefix: 'STDT', example: 'STDT-XXXXXX', dbRole: 'student',    label: 'Student Identification Code *' },
+    secretary:   { prefix: '',     example: 'Issued by School Admin', dbRole: 'secretary',  label: 'Staff Identification Code *' },
+    bursar:      { prefix: '',     example: 'Issued by School Admin', dbRole: 'bursar',     label: 'Staff Identification Code *' },
+    discipline:  { prefix: '',     example: 'Issued by School Admin', dbRole: 'discipline', label: 'Staff Identification Code *' }
+  };
+
+  function onRegRoleChange(selectedRole) {
+    const wrap = document.getElementById('regInviteCodeWrap');
+    const lbl  = document.getElementById('regInviteCodeLabel');
+    const inp  = document.getElementById('regInviteCode');
+    const hint = document.getElementById('regInviteCodeHint');
+    if (!wrap || !lbl || !inp || !hint) return;
+
+    const rule = INVITE_CODE_RULES[selectedRole];
+    if (!rule) {
+      wrap.classList.add('hidden');
+      inp.required = false;
+      inp.value = '';
+      hint.textContent = '';
+      return;
+    }
+
+    wrap.classList.remove('hidden');
+    inp.required = true;
+    lbl.textContent = rule.label;
+    inp.placeholder = rule.example;
+    hint.textContent = rule.prefix
+      ? `Enter the one-time code issued by your school or CamEdu admin (must start with "${rule.prefix}", e.g., ${rule.example}).`
+      : `Enter the one-time staff identification code issued by your school or CamEdu admin.`;
+  }
 
   // ===== SAFE LOCAL CACHE =====
   const store = (() => {
@@ -922,6 +976,7 @@
     document.getElementById('signUpForm').classList.toggle('hidden', tab !== 'signup');
     document.getElementById('publicApplyForm').classList.toggle('hidden', tab !== 'apply');
     if (tab === 'apply') onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
+    if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
   }
 
   function matchPublicSchoolCode(code) {
@@ -1016,20 +1071,39 @@
     const name = document.getElementById('regName').value.trim();
     const schoolId = document.getElementById('regSchool').value;
     const customSchool = schoolId === 'OTHER' ? document.getElementById('regCustomSchool').value.trim() : '';
-    const role = document.getElementById('regRole').value;
+    const selectedRole = document.getElementById('regRole').value;
+    const inviteCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
     const phone = document.getElementById('regPhone').value.trim();
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
+
+    if (!selectedRole) return showAuthMsg('Please select your role.');
+    const rule = INVITE_CODE_RULES[selectedRole];
+    if (!inviteCode) return showAuthMsg('Please enter the Identification Code provided by your school or CamEdu admin.');
+    if (rule && rule.prefix && !inviteCode.startsWith(rule.prefix)) {
+      return showAuthMsg(`Invalid code format for this role. Expected a code starting with "${rule.prefix}" (e.g., ${rule.example}).`);
+    }
+
+    const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn');
     btn.disabled = true; btn.textContent = 'Creating account...';
     const { data, error } = await sb.auth.signUp({
       email, password,
-      options: { data: { full_name: name, role, school_id: schoolId, custom_school: customSchool, phone } }
+      options: {
+        data: {
+          full_name: name,
+          role: mappedRole,
+          invite_code: inviteCode,
+          school_id: schoolId,
+          custom_school: customSchool,
+          phone
+        }
+      }
     });
     btn.disabled = false; btn.textContent = 'Create Account';
     if (error) return showAuthMsg(error.message);
     if (data.session && data.user) await onSessionReady(data.user);
-    else { showAuthMsg('', 'Account created! Check your email to confirm before signing in.'); switchAuthTab('signin'); }
+    else { showAuthMsg('', 'Account created! Your Identification Code is being verified. Check your email to confirm before signing in.'); switchAuthTab('signin'); }
   }
 
   async function handlePasswordReset() {
