@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu v5.0 — Cameroon School Management System</title>
+  <title>CamEdu v5.1 — Cameroon School Management System</title>
   <!-- Supabase JS Client v2 (Production) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -379,7 +379,7 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v5.0 Production</p>
+      <p class="auth-sub">Cameroon School Management System • v5.1 Production</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
@@ -423,12 +423,12 @@
         <div class="form-group">
           <label>Role *</label>
           <select id="regRole">
-            <option value="principal">Principal / Head Teacher</option>
+            <option value="teacher">Teacher</option>
+            <option value="student">Student / Pupil</option>
             <option value="secretary">Secretary / IT</option>
             <option value="bursar">Bursar</option>
             <option value="discipline">Discipline Master</option>
-            <option value="teacher">Teacher</option>
-            <option value="student">Student / Pupil</option>
+            <option value="principal">Principal / Head Teacher</option>
           </select>
         </div>
         <div class="form-group">
@@ -454,7 +454,7 @@
         <div class="grid grid-2">
           <div class="form-group">
             <label>School Code (or Select Below) *</label>
-            <input type="text" id="pubSchoolCode" placeholder="e.g. CM-NW-GBHS-002" oninput="matchPublicSchoolCode(this.value)" />
+            <input type="text" id="pubSchoolCode" placeholder="e.g. CM-NW-GBHS-001" oninput="matchPublicSchoolCode(this.value)" />
           </div>
           <div class="form-group">
             <label>Select School *</label>
@@ -489,7 +489,7 @@
       <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
-        <p>CamEdu v5.0 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
+        <p>CamEdu v5.1 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
           <li><strong>Strict Role &amp; Tenant Locks:</strong> Once signed in, your School Code and Role are locked server-side via Supabase Row Level Security (RLS).</li>
@@ -563,7 +563,7 @@
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.0</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
+        <strong>CamEdu v5.1</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -612,7 +612,7 @@
   const store = (() => {
     const mem = {};
     let ok = false;
-    try { localStorage.setItem('__ce50p', '1'); localStorage.removeItem('__ce50p'); ok = true; } catch (e) {}
+    try { localStorage.setItem('__ce51p', '1'); localStorage.removeItem('__ce51p'); ok = true; } catch (e) {}
     return {
       ok,
       get: (k, fb) => {
@@ -642,43 +642,65 @@
     'Industrial / Vocational (ITVEE / ATVE / CAP / F-Series)': ['Electrical Power Systems (F3)', 'Electronics (F2)', 'Building Construction (F4)', 'Computer Engineering / Mechanics (F1)']
   };
 
-  let schools = store.get('ce50p_schools', [
-    {
-      id: 'SCH-001', code: 'CM-SW-GPS-001', name: 'GPS & Nursery Buea', type: 'primary', system: 'Anglophone',
-      ministry: 'MINEDUB — Regional Delegation South-West',
-      motto: 'Knowledge, Love & Integrity',
-      address: 'P.O. Box 112, Molyko, Buea, South-West Region',
-      phone: '+237 677 88 11 22',
-      primaryColor: '#047857', accentColor: '#d97706',
-      lhStyle: 'classic', logoType: 'crest', logoDataUrl: '', tuition: 45000
-    },
-    {
-      id: 'SCH-002', code: 'CM-NW-GBHS-002', name: 'GBHS Bamenda', type: 'secondary', system: 'Anglophone',
-      ministry: 'MINESEC — Regional Delegation North-West',
-      motto: 'Discipline, Hard Work & Excellence',
-      address: 'P.O. Box 204, Station Hill, Bamenda, NW Region',
-      phone: '+237 670 11 22 33',
-      primaryColor: '#1e3a8a', accentColor: '#991b1b',
-      lhStyle: 'split', logoType: 'shield', logoDataUrl: '', tuition: 150000
-    },
-    {
-      id: 'SCH-003', code: 'CM-LT-GTHS-003', name: 'GTHS Douala', type: 'secondary', system: 'Technical / Bilingual',
-      ministry: 'MINESEC — DESTP Littoral Region',
-      motto: 'Innovation, Skill & Precision',
-      address: 'P.O. Box 518, Akwa, Douala, Littoral Region',
-      phone: '+237 690 88 77 66',
-      primaryColor: '#334155', accentColor: '#ea580c',
-      lhStyle: 'grid', logoType: 'gear', logoDataUrl: '', tuition: 180000
-    }
-  ]);
+  // Live schools array populated from public.schools in Supabase (no hardcoded demo schools)
+  let schools = store.get('ce51p_schools', []);
 
-  let students = store.get('ce50p_students', []);
-  let admissions = store.get('ce50p_adm', []);
-  let attendance = store.get('ce50p_att', {});
-  let discipline = store.get('ce50p_disc', []);
-  let announcements = store.get('ce50p_ann', []);
-  let ledger = store.get('ce50p_ledger', []);
-  let ttConfig = store.get('ce50p_ttcfg', {
+  // Normalize a row from public.schools into the internal app shape
+  function normalizeSchoolRow(row) {
+    const type = (row.school_type || row.type || 'secondary').toLowerCase() === 'primary' ? 'primary' : 'secondary';
+    return {
+      id: row.id,
+      code: row.school_code || row.code || row.id,
+      name: row.name || 'Unnamed School',
+      type,
+      system: row.subsystem || row.system || 'Bilingual',
+      ministry: row.ministry_header || row.ministry || (type === 'primary' ? 'MINEDUB' : 'MINESEC'),
+      motto: row.motto || 'Discipline, Hard Work & Excellence',
+      address: row.address || '',
+      phone: row.phone || '',
+      primaryColor: row.primary_color || row.primaryColor || (type === 'primary' ? '#047857' : '#1e3a8a'),
+      accentColor: row.accent_color || row.accentColor || '#d97706',
+      lhStyle: row.lh_style || row.lhStyle || (type === 'primary' ? 'classic' : 'split'),
+      logoType: row.logo_type || row.logoType || (type === 'primary' ? 'crest' : 'shield'),
+      logoDataUrl: row.logo_data_url || row.logoDataUrl || '',
+      tuition: Number(row.default_tuition || row.tuition || 45000)
+    };
+  }
+
+  // Fetch live schools from public.schools on startup
+  async function loadSchoolsFromSupabase() {
+    if (!sb) {
+      syncSchoolDropdowns();
+      return [];
+    }
+    const { data, error } = await sb
+      .from('schools')
+      .select('*')
+      .order('name', { ascending: true });
+
+    if (error) {
+      console.warn('Could not load schools from Supabase Data API:', error.message);
+      syncSchoolDropdowns();
+      return [];
+    }
+
+    if (Array.isArray(data) && data.length) {
+      schools = data.map(normalizeSchoolRow);
+      store.set('ce51p_schools', schools);
+    } else {
+      schools = [];
+    }
+    syncSchoolDropdowns();
+    return schools;
+  }
+
+  let students = store.get('ce51p_students', []);
+  let admissions = store.get('ce51p_adm', []);
+  let attendance = store.get('ce51p_att', {});
+  let discipline = store.get('ce51p_disc', []);
+  let announcements = store.get('ce51p_ann', []);
+  let ledger = store.get('ce51p_ledger', []);
+  let ttConfig = store.get('ce51p_ttcfg', {
     preset: 'secondary',
     startTime: '07:30',
     endTime: '17:30',
@@ -689,17 +711,17 @@
     blockWedExtra: true,
     published: false
   });
-  let ttSlots = store.get('ce50p_ttslots', []);
-  let ttAbsences = store.get('ce50p_ttabs', []);
-  let library = store.get('ce50p_lib', []);
-  let marksLocked = store.get('ce50p_locks', {});
+  let ttSlots = store.get('ce51p_ttslots', []);
+  let ttAbsences = store.get('ce51p_ttabs', []);
+  let library = store.get('ce51p_lib', []);
+  let marksLocked = store.get('ce51p_locks', {});
 
   let currentUser = null;
   let currentProfile = null;
   let currentSchool = null;
 
   const state = {
-    schoolId: 'SCH-002', role: 'principal', page: 'dashboard',
+    schoolId: '', role: '', page: 'dashboard',
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
     admTab: 'queue',
     admFilter: 'ALL',
@@ -708,7 +730,7 @@
     rollDate: new Date().toISOString().slice(0,10), rollClass: 'ALL',
     rcSortCat: 'ALL', rcSortLvl: 'ALL',
     libFilter: 'ALL', manualFee: false, pendingVoid: null,
-    admSchoolChoice: 'SCH-002', admCustomSchool: '', profSchoolChoice: 'SCH-002',
+    admSchoolChoice: '', admCustomSchool: '', profSchoolChoice: '',
     ttViewMode: 'school',
     ttFilterClass: '',
     ttFilterTeacher: '',
@@ -718,7 +740,29 @@
     }
   };
 
-  function getSchool(id = state.schoolId) { return schools.find(s => s.id === id) || schools[0]; }
+  function getSchool(id = state.schoolId) {
+    if (currentSchool && currentSchool.id === id) return currentSchool;
+    const found = schools.find(s => s.id === id);
+    if (found) return found;
+    if (currentSchool) return currentSchool;
+    return schools[0] || {
+      id: id || 'UNASSIGNED',
+      code: 'PENDING',
+      name: 'School Not Loaded',
+      type: 'secondary',
+      system: 'Bilingual',
+      ministry: 'MINESEC',
+      motto: 'Discipline, Hard Work & Excellence',
+      address: '',
+      phone: '',
+      primaryColor: '#0f3d5e',
+      accentColor: '#d97706',
+      lhStyle: 'classic',
+      logoType: 'shield',
+      logoDataUrl: '',
+      tuition: 45000
+    };
+  }
   function isPrimary(sch = getSchool()) { return sch.type === 'primary'; }
   function leaderTitle(sch = getSchool()) { return isPrimary(sch) ? 'Head Teacher' : 'Principal'; }
   function learnerTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupil' : 'Student'; }
@@ -779,10 +823,10 @@
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacyModal').classList.add('open'); }
   function saveAll() {
-    store.set('ce50p_schools', schools); store.set('ce50p_students', students); store.set('ce50p_adm', admissions);
-    store.set('ce50p_att', attendance); store.set('ce50p_disc', discipline); store.set('ce50p_ann', announcements);
-    store.set('ce50p_ledger', ledger); store.set('ce50p_ttcfg', ttConfig); store.set('ce50p_ttslots', ttSlots);
-    store.set('ce50p_ttabs', ttAbsences); store.set('ce50p_lib', library); store.set('ce50p_locks', marksLocked);
+    store.set('ce51p_schools', schools); store.set('ce51p_students', students); store.set('ce51p_adm', admissions);
+    store.set('ce51p_att', attendance); store.set('ce51p_disc', discipline); store.set('ce51p_ann', announcements);
+    store.set('ce51p_ledger', ledger); store.set('ce51p_ttcfg', ttConfig); store.set('ce51p_ttslots', ttSlots);
+    store.set('ce51p_ttabs', ttAbsences); store.set('ce51p_lib', library); store.set('ce51p_locks', marksLocked);
   }
 
   function getTTConflicts() {
@@ -1012,25 +1056,67 @@
     document.getElementById('authScreen').style.display = 'flex';
   }
 
+  // ===== HARDENED SESSION & REAL UUID TENANT BINDING (NO 'principal' FALLBACK) =====
   async function onSessionReady(user) {
     const meta = user.user_metadata || {};
     let profile = null;
+
     if (sb) {
       const { data, error } = await sb
         .from('profiles')
         .select('role, school_id, full_name, status')
         .eq('id', user.id)
         .single();
-      if (!error && data) {
-        profile = data;
-        currentProfile = data;
+
+      if (error || !data || !data.role) {
+        await sb.auth.signOut();
+        document.getElementById('appShell').style.display = 'none';
+        document.getElementById('authScreen').style.display = 'flex';
+        const reason = error ? error.message : 'No active role found in your profile.';
+        showAuthMsg(
+          `Access blocked: Could not load your user profile from Supabase (${reason}). ` +
+          `Please ensure Data API access is enabled for public.profiles and your account has a valid role assigned.`
+        );
+        return;
       }
+      profile = data;
+      currentProfile = data;
     }
 
-    const resolvedRole = (profile && profile.role) || meta.role || 'principal';
+    const resolvedRole = (profile && profile.role) || meta.role;
+    if (!resolvedRole) {
+      if (sb) await sb.auth.signOut();
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+      showAuthMsg('Access blocked: Your account does not have a valid role assigned. Contact your school administrator or info@camedu.app.');
+      return;
+    }
+
     const resolvedName = (profile && profile.full_name) || meta.full_name || user.email.split('@')[0];
-    const rawSchoolId = (profile && profile.school_id) || meta.school_id;
-    const matchedSchool = schools.find(s => s.id === rawSchoolId);
+    const resolvedSchoolId = (profile && profile.school_id) || meta.school_id || '';
+
+    // Refresh live school list if needed, and bind the real Supabase school UUID
+    if (sb && resolvedSchoolId) {
+      const { data: schoolRow, error: schErr } = await sb
+        .from('schools')
+        .select('*')
+        .eq('id', resolvedSchoolId)
+        .single();
+
+      if (!schErr && schoolRow) {
+        currentSchool = normalizeSchoolRow(schoolRow);
+        const idx = schools.findIndex(s => s.id === currentSchool.id);
+        if (idx >= 0) schools[idx] = currentSchool;
+        else schools.unshift(currentSchool);
+        store.set('ce51p_schools', schools);
+        syncSchoolDropdowns();
+      } else {
+        console.warn('Could not fetch linked school row:', schErr?.message);
+        currentSchool = schools.find(s => s.id === resolvedSchoolId) || null;
+      }
+    } else {
+      currentSchool = schools.find(s => s.id === resolvedSchoolId) || null;
+    }
 
     currentUser = {
       id: user.id,
@@ -1038,7 +1124,7 @@
       name: resolvedName,
       phone: meta.phone || '',
       role: resolvedRole,
-      schoolId: matchedSchool ? matchedSchool.id : schools[0].id,
+      schoolId: resolvedSchoolId,
       customSchool: meta.custom_school || '',
       assignedClasses: Array.isArray(meta.assigned_classes)
         ? meta.assigned_classes
@@ -1046,9 +1132,9 @@
     };
 
     state.role = currentUser.role;
-    state.schoolId = currentUser.schoolId;
-    state.admSchoolChoice = currentUser.schoolId;
-    state.profSchoolChoice = rawSchoolId || currentUser.schoolId;
+    state.schoolId = resolvedSchoolId;
+    state.admSchoolChoice = resolvedSchoolId;
+    state.profSchoolChoice = resolvedSchoolId;
     state.page = 'dashboard';
     state.acadTab = 'classlists';
     state.admTab = 'queue';
@@ -1062,23 +1148,8 @@
     pill.textContent = isSupabaseConfigured ? 'Supabase Live (RLS Locked)' : 'Offline Cache';
     pill.className = 'conn-pill' + (isSupabaseConfigured ? '' : ' warn');
 
-    if (sb && rawSchoolId) {
-      const { data: school, error: schErr } = await sb
-        .from('schools')
-        .select('*')
-        .eq('id', rawSchoolId)
-        .single();
-      if (!schErr && school) {
-        currentSchool = school;
-        document.getElementById('lockedSchoolBadge').textContent = `${school.name} (${school.school_code || school.id})`;
-      } else {
-        const sch = getSchool();
-        document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
-      }
-    } else {
-      const sch = getSchool();
-      document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
-    }
+    const sch = getSchool();
+    document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
 
     render();
   }
@@ -1086,7 +1157,7 @@
   function renderSchoolLogoSVG(sch) {
     if (sch.logoDataUrl) return `<img class="lh-logo-img" src="${sch.logoDataUrl}" alt="${sch.name} logo" />`;
     const p = sch.primaryColor || '#0f3d5e', a = sch.accentColor || '#e67e22';
-    const ini = sch.name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const ini = (sch.name || 'CE').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
     if (sch.logoType === 'crest') return `<svg class="lh-logo-img" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="${p}" stroke="${a}" stroke-width="2.5"/><circle cx="24" cy="24" r="16" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2,2"/><text x="24" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${ini}</text></svg>`;
     if (sch.logoType === 'shield') return `<svg class="lh-logo-img" viewBox="0 0 48 48"><path d="M24 4L6 10v13c0 10.5 7.7 19.2 18 21 10.3-1.8 18-10.5 18-21V10L24 4z" fill="${p}" stroke="${a}" stroke-width="2.5"/><text x="24" y="28" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${ini}</text></svg>`;
     return `<svg class="lh-logo-img" viewBox="0 0 48 48"><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="${p}" stroke="${a}" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${ini}</text></svg>`;
@@ -1265,7 +1336,9 @@
   }
 
   function syncSchoolDropdowns() {
-    const opts = schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${s.type==='primary'?'Nursery & Primary':'Secondary / Tech'}</option>`).join('');
+    const opts = schools.length
+      ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${s.type==='primary'?'Nursery & Primary':'Secondary / Tech'}</option>`).join('')
+      : `<option value="">Loading schools from Supabase...</option>`;
     const reg = document.getElementById('regSchool');
     if (reg) reg.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
     const pub = document.getElementById('pubSchoolSel');
@@ -1352,9 +1425,7 @@
     document.getElementById('sidebarUserRole').textContent = rLabel;
     document.getElementById('sidebarInitials').textContent = currentUser.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
     document.getElementById('roleHeaderBadge').textContent = rLabel;
-    if (!currentSchool) {
-      document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
-    }
+    document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
 
     const menu = getMenu();
     if (!menu.find(m => m.id === state.page)) state.page = 'dashboard';
@@ -1746,7 +1817,7 @@
             <div class="form-group"><label>Display Name</label><input type="text" id="profName" value="${currentUser.name}" /></div>
             <div class="form-group"><label>Phone / WhatsApp</label><input type="tel" id="profPhone" value="${currentUser.phone}" /></div>
             <div class="form-group"><label>Email Address</label><input type="email" id="profEmail" value="${currentUser.email}" readonly style="background:#f8fafc;" /></div>
-            <div class="form-group"><label>Locked School &amp; Role</label><input type="text" value="${sch.name} — ${rLabel}" readonly style="background:#f8fafc;font-weight:700;" /></div>
+            <div class="form-group"><label>Locked School &amp; Role</label><input type="text" value="${sch.name} (${sch.code || sch.id}) — ${rLabel}" readonly style="background:#f8fafc;font-weight:700;" /></div>
             <button type="button" class="btn btn-emerald" onclick="saveProfile()">Save Profile</button>
           </div>
           ${canEditBrand() ? `<div class="card"><h3>School Letterhead Customizer (${sch.name})</h3>
@@ -1956,18 +2027,23 @@
     reader.readAsDataURL(file);
   }
 
-  // ===== BOOTSTRAP =====
-  syncSchoolDropdowns();
-  const urlApply = new URLSearchParams(window.location.search).get('apply');
-  if (urlApply) {
-    switchAuthTab('apply');
-    matchPublicSchoolCode(urlApply);
-  }
-  if (sb) {
-    sb.auth.getSession().then(({ data }) => {
-      if (data && data.session && data.session.user) onSessionReady(data.session.user);
-    });
-  }
+  // ===== BOOTSTRAP (LIVE SUPABASE SCHOOLS LOAD) =====
+  (async function bootstrap() {
+    syncSchoolDropdowns();
+    await loadSchoolsFromSupabase();
+
+    const urlApply = new URLSearchParams(window.location.search).get('apply');
+    if (urlApply) {
+      switchAuthTab('apply');
+      matchPublicSchoolCode(urlApply);
+    }
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && data.session.user) {
+        await onSessionReady(data.session.user);
+      }
+    }
+  })();
 </script>
 </body>
 </html>
