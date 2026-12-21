@@ -11,18 +11,25 @@
       --primary: #0f3d5e;
       --primary-light: #1a5c8a;
       --emerald: #0b5d44;
+      --emerald-light: #10b981;
       --accent: #e67e22;
       --accent-dark: #d35400;
       --gold: #d4a017;
-      --success: #1e8449;
-      --warning: #b7950b;
-      --danger: #b03a2e;
-      --bg: #f1f5f9;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --indigo: #4338ca;
+      --purple: #6d28d9;
+      --teal: #0f766e;
+      --rose: #be123c;
+      --sky: #0369a1;
+      --bg: #eef2f6;
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 2px 10px rgba(15, 61, 94, 0.06);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 61, 94, 0.08);
+      --shadow-hover: 0 8px 22px rgba(15, 61, 94, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
@@ -30,165 +37,258 @@
     /* ===== PRODUCTION LOGIN & PUBLIC ADMISSIONS PORTAL ===== */
     #authScreen {
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #0b5d44 0%, #0f3d5e 100%); padding: 18px;
+      background: linear-gradient(135deg, #064e3b 0%, #0f3d5e 52%, #1e3a8a 100%); padding: 20px;
     }
     .auth-card {
-      background: #fff; width: 100%; max-width: 600px; border-radius: 16px; padding: 26px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.28); margin-bottom: 14px; max-height: 94vh; overflow-y: auto;
+      background: #fff; width: 100%; max-width: 620px; border-radius: 18px; padding: 28px;
+      box-shadow: 0 28px 65px rgba(0,0,0,0.34); margin-bottom: 18px; max-height: 92vh; overflow-y: auto;
+      border-top: 5px solid #f59e0b;
     }
-    .auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
-    .auth-brand h1 { font-size: 1.85rem; color: var(--primary); }
+    .auth-brand { display: flex; align-items: center; justify-content: center; gap: 11px; margin-bottom: 4px; }
+    .auth-brand h1 { font-size: 2rem; color: var(--primary); letter-spacing: -0.5px; }
     .auth-brand h1 span { color: var(--accent); }
-    .auth-sub { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
-    .auth-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .auth-sub { text-align: center; font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; font-weight: 600; }
+
+    /* Color-Coded Auth Tabs */
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; flex-wrap: wrap; }
     .auth-tab {
-      flex: 1; min-width: 110px; padding: 9px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: #f8fafc;
-      color: var(--primary); font-size: 0.81rem; font-weight: 700; cursor: pointer;
+      flex: 1; min-width: 115px; padding: 10px 10px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
-    .auth-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .auth-tab.apply-tab.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-    .auth-error { background: #fdf2f2; border: 1px solid #f5b7b1; color: var(--danger); padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px; display: none; }
-    .auth-success { background: #f0fdf4; border: 1px solid #86efac; color: var(--emerald); padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px; display: none; }
-    .auth-link { background: none; border: none; color: var(--primary-light); font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .auth-tab:hover { transform: translateY(-1px); }
+    #tabSignIn { background: #eff6ff; color: #1d4ed8; border: 2px solid #93c5fd; }
+    #tabSignIn.active { background: #1d4ed8; color: #fff; border-color: #1e40af; box-shadow: 0 4px 12px rgba(29,78,216,0.35); }
+    #tabSignUp { background: #f5f3ff; color: #6d28d9; border: 2px solid #c4b5fd; }
+    #tabSignUp.active { background: #6d28d9; color: #fff; border-color: #5b21b6; box-shadow: 0 4px 12px rgba(109,40,217,0.35); }
+    #tabApply { background: #ecfdf5; color: #047857; border: 2px solid #6ee7b7; }
+    #tabApply.active { background: #047857; color: #fff; border-color: #065f46; box-shadow: 0 4px 12px rgba(4,120,87,0.35); }
+
+    .auth-error { background: #fef2f2; border: 1.5px solid #fca5a5; color: var(--danger); padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600; margin-bottom: 12px; display: none; }
+    .auth-success { background: #f0fdf4; border: 1.5px solid #86efac; color: var(--emerald); padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600; margin-bottom: 12px; display: none; }
+    .auth-link { background: none; border: none; color: var(--primary-light); font-size: 0.81rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .privacy-panel {
       background: #f0fdf4; border: 1.5px solid #86efac; border-left: 5px solid var(--emerald);
-      border-radius: 10px; padding: 11px 13px; margin-top: 14px; font-size: 0.77rem; line-height: 1.42; color: #1e293b;
+      border-radius: 10px; padding: 12px 14px; margin-top: 15px; font-size: 0.78rem; line-height: 1.45; color: #1e293b;
     }
-    .privacy-panel h4 { color: var(--emerald); font-size: 0.83rem; margin-bottom: 3px; }
+    .privacy-panel h4 { color: var(--emerald); font-size: 0.84rem; margin-bottom: 4px; }
     .privacy-panel ul { margin: 4px 0 0 18px; }
-    .auth-footer { color: rgba(255,255,255,0.92); font-size: 0.78rem; text-align: center; }
-    .auth-footer button { background: none; border: none; color: #fde68a; text-decoration: underline; cursor: pointer; font-size: 0.78rem; margin-left: 8px; }
+
+    /* ===== BOLD, HIGH-VISIBILITY AUTH FOOTER BRANDING ===== */
+    .auth-footer {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 12px;
+      padding: 12px 22px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(6px);
+    }
+    .auth-footer .brand-credit { color: #fde68a; }
+    .auth-footer button {
+      background: #f59e0b; color: #0f172a; border: none; border-radius: 6px;
+      padding: 4px 10px; font-weight: 800; font-size: 0.76rem; cursor: pointer; margin-left: 12px;
+      transition: background 0.15s ease;
+    }
+    .auth-footer button:hover { background: #fbbf24; }
 
     /* ===== APP SHELL ===== */
     #appShell { display: none; min-height: 100vh; flex: 1; }
-    .sidebar { width: 255px; background: linear-gradient(180deg, var(--primary) 0%, #092c46 100%); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
-    .brand { padding: 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); cursor: pointer; }
-    .brand-title { font-size: 1.25rem; font-weight: 800; }
-    .brand-title span { color: #f39c12; }
-    .user-mini { padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.16); cursor: pointer; }
+    .sidebar { width: 260px; background: linear-gradient(180deg, #0b2f49 0%, #071e30 100%); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 4px 0 16px rgba(0,0,0,0.12); }
+    .brand { padding: 17px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); cursor: pointer; }
+    .brand-title { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-title span { color: #fbbf24; }
+    .user-mini { padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.22); cursor: pointer; transition: background 0.15s; }
+    .user-mini:hover { background: rgba(255,255,255,0.08); }
     .mini-initials {
-      width: 38px; height: 38px; border-radius: 50%; border: 2px solid #f39c12; background: #fff;
-      color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fbbf24; background: #fff;
+      color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.86rem; flex-shrink: 0;
     }
-    .user-mini-name { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .user-mini-role { font-size: 0.7rem; color: rgba(255,255,255,0.82); }
-    .nav { padding: 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+    .user-mini-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-mini-role { font-size: 0.72rem; color: #fde68a; font-weight: 600; }
+    .nav { padding: 12px 9px; flex: 1; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; }
     .nav-btn {
       width: 100%; text-align: left; background: transparent; border: none;
-      color: rgba(255,255,255,0.9); padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 500;
+      color: rgba(255,255,255,0.88); padding: 10px 13px; border-radius: 9px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+      transition: all 0.18s ease;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.12); }
-    .nav-btn.active { background: rgba(255,255,255,0.22); color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 #f39c12; }
-    .sidebar-footer { padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .logout-btn { width: 100%; padding: 9px; background: rgba(255,255,255,0.15); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
-    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+    .nav-btn:hover { background: rgba(255,255,255,0.13); transform: translateX(2px); }
+    .nav-btn.active { background: linear-gradient(90deg, rgba(245,158,11,0.28) 0%, rgba(255,255,255,0.16) 100%); color: #fff; font-weight: 800; box-shadow: inset 4px 0 0 #fbbf24; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .logout-btn { width: 100%; padding: 10px; background: #dc2626; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.83rem; font-weight: 700; transition: background 0.15s; }
+    .logout-btn:hover { background: #b91c1c; }
 
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 11px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      position: sticky; top: 0; z-index: 40;
+      background: #ffffff; border-bottom: 2px solid #e2e8f0;
+      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .topbar-left { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.02rem; color: var(--primary); flex-wrap: wrap; }
-    .role-badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: #eaf2f8; color: var(--primary); font-weight: 700; }
-    .conn-pill { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: #e8f8f5; color: var(--emerald); font-weight: 700; }
-    .conn-pill.warn { background: #fef9e7; color: #9a7d0a; }
-    .locked-school-badge { font-size: 0.78rem; padding: 5px 11px; border-radius: 8px; background: #f1f5f9; border: 1px solid var(--border); color: var(--primary); font-weight: 700; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; color: var(--primary); flex-wrap: wrap; }
+    .role-badge { font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-weight: 800; }
+    .conn-pill { font-size: 0.73rem; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: #15803d; font-weight: 800; }
+    .conn-pill.warn { background: #fef3c7; color: #92400e; }
+    .locked-school-badge { font-size: 0.8rem; padding: 6px 13px; border-radius: 9px; background: #f1f5f9; border: 1.5px solid #cbd5e1; color: var(--primary); font-weight: 800; }
 
     /* ===== FORMS, BUTTONS, CARDS ===== */
-    select, input[type="text"], input[type="number"], input[type="date"], input[type="tel"], input[type="time"], input[type="email"], input[type="password"], textarea {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.84rem; background: #fff; color: var(--text);
+    select, input[type="text"], input[type="number"], input[type="date"], input[type="tel"], input[type="time"], input[type="email"], input[type="password"], input[type="url"], textarea {
+      padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    select:focus, input:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
-    .form-group { margin-bottom: 11px; }
-    .form-group label { display: block; font-size: 0.79rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .form-group input, .form-group select, .form-group textarea { width: 100%; }
 
-    .btn { padding: 8px 13px; border: none; border-radius: 7px; cursor: pointer; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
+    .btn {
+      padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.83rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+      transition: all 0.16s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-block { width: 100%; }
-    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-emerald { background: var(--emerald); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warning { background: var(--warning); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-sms { background: #0284c7; color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-block; }
-    .btn-wa { background: #16a34a; color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-block; }
+    .btn-sm { padding: 6px 11px; font-size: 0.76rem; }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8 0%, #0f3d5e 100%); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--primary); box-shadow: none; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sms { background: #0284c7; color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-block; }
+    .btn-wa { background: #16a34a; color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-decoration: none; display: inline-block; }
 
-    .content { padding: 16px 18px; max-width: 1360px; width: 100%; flex: 1; }
-    .grid { display: grid; gap: 12px; }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow); overflow-x: auto; }
-    .card h3 { color: var(--primary); font-size: 0.98rem; margin-bottom: 6px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
-    .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .content { padding: 18px 20px; max-width: 1380px; width: 100%; flex: 1; }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .card {
+      background: var(--card); border: 1px solid #cbd5e1; border-radius: 13px; padding: 16px 18px;
+      margin-bottom: 15px; box-shadow: var(--shadow); overflow-x: auto; transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: var(--shadow-hover); }
+    .card h3 { color: var(--primary); font-size: 1.02rem; margin-bottom: 7px; font-weight: 800; }
+
+    /* Stat Card Color Accents */
+    .stat-card-blue { border-top: 4px solid #2563eb; background: linear-gradient(180deg, #eff6ff 0%, #ffffff 38%); }
+    .stat-card-amber { border-top: 4px solid #d97706; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 38%); }
+    .stat-card-red { border-top: 4px solid #dc2626; background: linear-gradient(180deg, #fef2f2 0%, #ffffff 38%); }
+    .stat-card-green { border-top: 4px solid #059669; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%); }
+    .stat-label { font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-value { font-size: 1.55rem; font-weight: 900; color: var(--primary); }
+
     .section-divider {
-      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
-      color: var(--primary); background: #eaf2f8; padding: 6px 10px; border-radius: 6px; margin: 12px 0 8px 0;
+      font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+      color: var(--primary); background: #dbeafe; padding: 7px 11px; border-radius: 7px; margin: 12px 0 9px 0;
     }
 
     /* ===== UNIVERSAL SEARCH BAR ===== */
     .search-bar {
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
-      padding: 9px 11px; margin-bottom: 12px;
+      background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
-    .search-bar input[type="text"] { flex: 1; min-width: 190px; }
-    .search-meta { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-left: auto; }
+    .search-bar input[type="text"] { flex: 1; min-width: 195px; }
+    .search-meta { font-size: 0.77rem; color: var(--primary); font-weight: 700; margin-left: auto; background: #eff6ff; padding: 4px 10px; border-radius: 999px; }
 
-    /* ===== SUB-TABS & EXPORT BAR ===== */
-    .tab-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
-    .tab-btn { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--primary); }
-    .tab-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    /* ===== DISTINCT, COLOR-CODED TABS EVERYWHERE ===== */
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; border-bottom: 2px solid #cbd5e1; padding-bottom: 10px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 9px; border: 2px solid #cbd5e1; background: #f8fafc;
+      font-size: 0.81rem; font-weight: 700; cursor: pointer; color: #334155;
+      transition: all 0.18s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .tab-btn:hover { transform: translateY(-1px); }
+
+    /* Tab Color Palette Variants */
+    .tab-blue { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .tab-blue.active { background: #1d4ed8; color: #fff; border-color: #1e3a8a; box-shadow: 0 4px 10px rgba(29,78,216,0.3); }
+
+    .tab-emerald { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    .tab-emerald.active { background: #047857; color: #fff; border-color: #064e3b; box-shadow: 0 4px 10px rgba(4,120,87,0.3); }
+
+    .tab-purple { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+    .tab-purple.active { background: #6d28d9; color: #fff; border-color: #4c1d95; box-shadow: 0 4px 10px rgba(109,40,217,0.3); }
+
+    .tab-amber { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+    .tab-amber.active { background: #d97706; color: #fff; border-color: #92400e; box-shadow: 0 4px 10px rgba(217,119,6,0.3); }
+
+    .tab-rose { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    .tab-rose.active { background: #be123c; color: #fff; border-color: #881337; box-shadow: 0 4px 10px rgba(190,18,60,0.3); }
+
+    .tab-teal { background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
+    .tab-teal.active { background: #0f766e; color: #fff; border-color: #115e59; box-shadow: 0 4px 10px rgba(15,118,110,0.3); }
+
+    .tab-indigo { background: #eef2ff; color: #4338ca; border-color: #a5b4fc; }
+    .tab-indigo.active { background: #4338ca; color: #fff; border-color: #312e81; box-shadow: 0 4px 10px rgba(67,56,202,0.3); }
+
+    .tab-sky { background: #f0f9ff; color: #0369a1; border-color: #7dd3fc; }
+    .tab-sky.active { background: #0369a1; color: #fff; border-color: #0c4a6e; box-shadow: 0 4px 10px rgba(3,105,161,0.3); }
+
+    .tab-slate { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+    .tab-slate.active { background: #334155; color: #fff; border-color: #0f172a; box-shadow: 0 4px 10px rgba(51,65,85,0.3); }
+
+    /* Fallback active state */
+    .tab-btn.active { color: #fff; }
 
     .export-bar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 12px; padding: 9px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+      margin-bottom: 13px; padding: 10px 14px; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 5px solid var(--primary); border-radius: 10px;
     }
     .exp-dropdown { position: relative; display: inline-block; }
     .exp-menu {
-      display: none; position: absolute; right: 0; top: 108%; background: #fff; border: 1px solid var(--border);
-      border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.16); min-width: 225px; z-index: 80; overflow: hidden;
+      display: none; position: absolute; right: 0; top: 108%; background: #fff; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; box-shadow: 0 14px 32px rgba(0,0,0,0.18); min-width: 230px; z-index: 80; overflow: hidden;
     }
     .exp-menu.open { display: block; }
-    .exp-menu-head { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--muted); background: #f8fafc; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+    .exp-menu-head { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--primary); background: #eff6ff; padding: 7px 12px; border-bottom: 1px solid var(--border); }
     .exp-menu button, .exp-menu a {
       width: 100%; display: block; text-align: left; background: #fff; border: none; padding: 9px 12px;
-      font-size: 0.8rem; cursor: pointer; color: var(--text); text-decoration: none; border-bottom: 1px solid #f1f5f9;
+      font-size: 0.81rem; cursor: pointer; color: var(--text); text-decoration: none; border-bottom: 1px solid #f1f5f9;
     }
-    .exp-menu button:hover, .exp-menu a:hover { background: #eaf2f8; color: var(--primary); font-weight: 600; }
-    .exp-menu a.sms-item { color: #0284c7; font-weight: 600; }
-    .exp-menu a.wa-item { color: #16a34a; font-weight: 600; }
+    .exp-menu button:hover, .exp-menu a:hover { background: #eaf2f8; color: var(--primary); font-weight: 700; }
+    .exp-menu a.sms-item { color: #0284c7; font-weight: 700; }
+    .exp-menu a.wa-item { color: #16a34a; font-weight: 700; }
 
     /* ===== BADGES, TABLES, ATTENDANCE ===== */
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }
-    .badge-ok { background: #e8f8f5; color: var(--success); }
-    .badge-warn { background: #fef9e7; color: #9a7d0a; }
-    .badge-info { background: #eaf2f8; color: var(--primary); }
-    .badge-danger { background: #fdedec; color: var(--danger); }
-    .void-row { background: #fdf2f2; color: #991b1b; text-decoration: line-through; }
-    .notice-lock { background: #fef9e7; border: 1px solid #f7dc6f; color: #7d6608; padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px; }
-    .lock-banner { background: #fdedec; border: 1px solid #f5b7b1; color: #991b1b; padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.8rem; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .badge-ok { background: #dcfce7; color: #15803d; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; }
+    .void-row { background: #fef2f2; color: #991b1b; text-decoration: line-through; }
+    .notice-lock { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; }
+    .lock-banner { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; font-weight: 700; }
+    .policy-inline { background: #fffbeb; border-left: 5px solid var(--accent); padding: 8px 11px; border-radius: 6px; font-size: 0.79rem; color: #78350f; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    th { background: #f1f5f9; color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 0.73rem; letter-spacing: 0.3px; }
+    tbody tr:hover { background: #f8fafc; }
 
     .att-btn-row { display: inline-flex; gap: 5px; }
-    .att-btn { padding: 4px 10px; border: 1.5px solid var(--border); border-radius: 6px; background: #f8fafc; font-size: 0.75rem; font-weight: 700; color: var(--muted); cursor: pointer; }
-    .att-btn.active-P { background: #e8f8f5; border-color: var(--success); color: var(--success); }
-    .att-btn.active-A { background: #fdedec; border-color: var(--danger); color: var(--danger); }
-    .att-btn.active-L { background: #fef9e7; border-color: #b7950b; color: #9a7d0a; }
+    .att-btn { padding: 5px 11px; border: 1.5px solid var(--border); border-radius: 7px; background: #f8fafc; font-size: 0.76rem; font-weight: 800; color: var(--muted); cursor: pointer; }
+    .att-btn.active-P { background: #dcfce7; border-color: var(--success); color: var(--success); }
+    .att-btn.active-A { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
+    .att-btn.active-L { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
     /* ===== TIMETABLE ===== */
-    .day-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .day-checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; background: #f8fafc; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; }
+    .day-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; align-items: center; }
+    .day-checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; background: #f8fafc; border: 1.5px solid var(--border); padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; }
     .tt-wrap { overflow-x: auto; }
-    .tt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.76rem; }
-    .tt-table th { background: var(--primary); color: #fff; padding: 7px; text-align: center; border: 1px solid #cbd5e1; }
+    .tt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.77rem; }
+    .tt-table th { background: linear-gradient(180deg, #0f3d5e 0%, #0b2f49 100%); color: #fff; padding: 8px; text-align: center; border: 1px solid #cbd5e1; }
     .tt-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; }
-    .tt-slot { background: #eaf2f8; border-left: 3px solid var(--emerald); padding: 5px 6px; border-radius: 4px; margin-bottom: 4px; }
+    .tt-slot { background: #eff6ff; border-left: 4px solid var(--emerald); padding: 6px 7px; border-radius: 5px; margin-bottom: 4px; position: relative; }
+    .tt-slot.tt-conflict { background: #fef2f2; border-left-color: var(--danger); }
+    .tt-slot.tt-extra { background: #fffbeb; border-left-color: var(--gold); text-align: center; font-weight: 800; color: #92400e; }
+    .tt-slot.tt-span2 { border-left-width: 6px; }
+    .tt-slot.tt-span3 { border-left-width: 8px; }
+    .tt-del-btn { position: absolute; top: 3px; right: 5px; background: none; border: none; color: var(--danger); font-weight: 900; cursor: pointer; font-size: 0.82rem; }
 
     /* ===== COMPACT UNIQUE LETTERHEADS (SQUEEZED LINE SPACING) ===== */
     .doc-sheet { width: 100%; margin: 0 auto 12px auto; background: #fff; padding: 9px 11px; page-break-after: always; }
@@ -222,16 +322,33 @@
     .doc-table td { border: 1px solid #cbd5e1; padding: 3px 4.5px; }
     .sig-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 8.5px; }
     .sig-box { flex: 1; text-align: center; border-top: 1px solid #475569; padding-top: 3px; }
-    .doc-micro { font-size: 7px; text-align: center; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 3px; margin-top: 5px; line-height: 1.08; }
+    .doc-micro { font-size: 7.5px; font-weight: 700; text-align: center; color: #0f3d5e; border-top: 1px solid #cbd5e1; padding-top: 3px; margin-top: 5px; line-height: 1.12; }
 
-    /* ===== FOOTER, MODALS, TOAST ===== */
-    .app-footer { padding: 11px 18px; text-align: center; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); background: #fff; }
-    .app-footer button { background: none; border: none; color: var(--emerald); font-weight: 600; text-decoration: underline; cursor: pointer; font-size: 0.78rem; margin-left: 10px; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    /* ===== BOLD, HIGH-VISIBILITY MAIN APP FOOTER ===== */
+    .app-footer {
+      padding: 15px 22px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #0b2f49 0%, #0f3d5e 50%, #065f46 100%);
+      border-top: 3px solid #f59e0b;
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .app-footer .brand-credit { color: #fde68a; }
+    .app-footer button {
+      background: #f59e0b; color: #0f172a; border: none; border-radius: 6px;
+      padding: 4px 11px; font-weight: 800; font-size: 0.78rem; cursor: pointer; margin-left: 12px;
+      transition: background 0.15s ease;
+    }
+    .app-footer button:hover { background: #fbbf24; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); align-items: center; justify-content: center; padding: 14px; z-index: 100; }
     .modal-bg.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+    .modal-box { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
     .modal-box-sm { max-width: 480px; }
-    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; z-index: 200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0f3d5e 0%, #047857 100%); color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; z-index: 200; display: none; box-shadow: 0 10px 26px rgba(0,0,0,0.28); border-left: 4px solid #fbbf24; }
     .hidden { display: none !important; }
 
     @media (max-width: 768px) {
@@ -255,8 +372,8 @@
   <section id="authScreen">
     <div class="auth-card">
       <div class="auth-brand">
-        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-          <rect width="36" height="36" rx="8" fill="#f39c12"/>
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="8" fill="#f59e0b"/>
           <path d="M18 8L6 14L18 20L30 14L18 8Z" fill="#0f3d5e"/>
           <path d="M10 16.5V23.5C10 23.5 13.5 26 18 26C22.5 26 26 23.5 26 23.5V16.5" stroke="#0f3d5e" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
@@ -286,7 +403,7 @@
         <div style="text-align:right;margin:-4px 0 12px;">
           <button type="button" class="auth-link" onclick="handlePasswordReset()">Forgot password?</button>
         </div>
-        <button type="submit" class="btn btn-emerald btn-block" id="signInBtn">Sign In to CamEdu</button>
+        <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu</button>
       </form>
 
       <!-- SIGN UP FORM -->
@@ -369,7 +486,7 @@
         <button type="submit" class="btn btn-emerald btn-block" id="pubApplyBtn">Submit Admission Request</button>
       </form>
 
-      <!-- PRIVACY NOTICE (ON LOGIN SCREEN) -->
+      <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
         <p>CamEdu v5.0 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
@@ -381,7 +498,7 @@
       </div>
     </div>
     <div class="auth-footer">
-      Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu
+      <span class="brand-credit">Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
       <button type="button" onclick="openPrivacyModal()">Privacy Notice</button>
     </div>
   </section>
@@ -390,8 +507,8 @@
   <div id="appShell">
     <aside class="sidebar">
       <div class="brand" onclick="state.page='dashboard';render();">
-        <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
-          <rect width="36" height="36" rx="8" fill="#f39c12"/>
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+          <rect width="36" height="36" rx="8" fill="#f59e0b"/>
           <path d="M18 8L6 14L18 20L30 14L18 8Z" fill="#0f3d5e"/>
           <path d="M10 16.5V23.5C10 23.5 13.5 26 18 26C22.5 26 26 23.5 26 23.5V16.5" stroke="#0f3d5e" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
@@ -417,12 +534,11 @@
           <span class="role-badge" id="roleHeaderBadge">Role</span>
           <span class="conn-pill" id="connStatusPill">Supabase Live (RLS Locked)</span>
         </div>
-        <!-- NO ROLE OR SCHOOL SWITCHER IN PRODUCTION -->
         <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
       </header>
       <main class="content" id="appContent"></main>
       <footer class="app-footer no-print">
-        Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu
+        <span class="brand-credit">Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
         <button type="button" onclick="openPrivacyModal()">Privacy Notice</button>
       </footer>
     </div>
@@ -512,16 +628,20 @@
 
   const FOOTER_TEXT = 'Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu';
   const FEE_TYPES = ['Tuition', 'PTA', 'Registration', 'Exam Fee', 'Lab Fee'];
-  const LIB_SECTIONS = ['GCE Advanced Level', 'GCE Ordinary Level', 'Assignments'];
+  const LIB_SECTIONS = [
+    'Nursery / Primary (FSLC / CEP)',
+    'Secondary General (GCE O/A, BEPC)',
+    'Technical & Vocational (TVEE / CAP / Probatoire / Bac F & G)',
+    'Assignments'
+  ];
   const PRIMARY_CLASSES = ['Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
   const SECONDARY_LEVELS = ['Form 1', 'Form 2', 'Form 3', 'Form 4', 'Form 5', 'Lower Sixth', 'Upper Sixth'];
   const SECONDARY_CATS = {
-    'General Education': ['Science S1 (Chem/Phys/Math)', 'Science S2 (Chem/Phys/Bio)', 'Arts A1 (Lit/Hist/French)', 'Arts A2 (Geo/Econ/Hist)', 'Junior Forms 1–3'],
-    'Technical / Commercial': ['Accounting', 'Commerce', 'Marketing', 'Banking & Finance'],
-    'Industrial / Vocational': ['Electrical Power Systems', 'Electronics', 'Building Construction', 'Computer Engineering']
+    'General Education (GCE / BEPC)': ['Science S1 (Chem/Phys/Math)', 'Science S2 (Chem/Phys/Bio)', 'Arts A1 (Lit/Hist/French)', 'Arts A2 (Geo/Econ/Hist)', 'Junior Forms 1–3'],
+    'Technical / Commercial (TVEE / G-Series)': ['Accounting (G2)', 'Commerce / Secretariat (G1)', 'Marketing (G3)', 'Banking & Finance'],
+    'Industrial / Vocational (ITVEE / ATVE / CAP / F-Series)': ['Electrical Power Systems (F3)', 'Electronics (F2)', 'Building Construction (F4)', 'Computer Engineering / Mechanics (F1)']
   };
 
-  // ===== SCHOOLS & DATA STORES =====
   let schools = store.get('ce50p_schools', [
     {
       id: 'SCH-001', code: 'CM-SW-GPS-001', name: 'GPS & Nursery Buea', type: 'primary', system: 'Anglophone',
@@ -558,10 +678,20 @@
   let discipline = store.get('ce50p_disc', []);
   let announcements = store.get('ce50p_ann', []);
   let ledger = store.get('ce50p_ledger', []);
-  let ttConfig = store.get('ce50p_ttcfg', { startTime: '07:30', endTime: '14:40', duration: 50, breakTime: '09:30–10:00', lunchTime: '12:30–13:00', days: ['Mon','Tue','Wed','Thu','Fri'] });
+  let ttConfig = store.get('ce50p_ttcfg', {
+    preset: 'secondary',
+    startTime: '07:30',
+    endTime: '17:30',
+    duration: 50,
+    breakTime: '10:00–10:30',
+    lunchTime: '12:30–13:00',
+    days: ['Mon','Tue','Wed','Thu','Fri'],
+    blockWedExtra: true,
+    published: false
+  });
   let ttSlots = store.get('ce50p_ttslots', []);
+  let ttAbsences = store.get('ce50p_ttabs', []);
   let library = store.get('ce50p_lib', []);
-  // Rigid Marks Locking: maps "schoolId::level" -> boolean
   let marksLocked = store.get('ce50p_locks', {});
 
   let currentUser = null;
@@ -579,7 +709,9 @@
     rcSortCat: 'ALL', rcSortLvl: 'ALL',
     libFilter: 'ALL', manualFee: false, pendingVoid: null,
     admSchoolChoice: 'SCH-002', admCustomSchool: '', profSchoolChoice: 'SCH-002',
-    // UNIVERSAL SEARCH QUERIES FOR EVERY LIST
+    ttViewMode: 'school',
+    ttFilterClass: '',
+    ttFilterTeacher: '',
     search: {
       adm: '', cls: '', scores: '', rc: '', tr: '',
       roll: '', disc: '', fees: '', bal: '', lib: '', ann: ''
@@ -610,12 +742,10 @@
   function isTeacherAssignedTo(level) { return assignedClasses().includes(level); }
   function isStaff() { return state.role !== 'student'; }
 
-  // ===== STRICT PERMISSION SCOPING (super_admin has full access) =====
   function canAdmit() { return ['super_admin', 'principal', 'bursar', 'secretary'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'bursar'].includes(state.role); }
   function canLockMarks() { return ['super_admin', 'principal'].includes(state.role); }
   function canAccessTranscripts() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
-  function canIssueOfficialReports() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
   function canShareReportCard() { return ['super_admin', 'principal', 'secretary', 'teacher', 'student'].includes(state.role); }
   function canEditTT() { return ['super_admin', 'principal', 'secretary', 'bursar'].includes(state.role); }
   function canEditBrand() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
@@ -645,17 +775,71 @@
   }
   function cleanPhone(p) { return String(p || '').replace(/[^0-9+]/g, ''); }
   function waPhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
-  function toast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 2800); }
+  function toast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacyModal').classList.add('open'); }
   function saveAll() {
     store.set('ce50p_schools', schools); store.set('ce50p_students', students); store.set('ce50p_adm', admissions);
     store.set('ce50p_att', attendance); store.set('ce50p_disc', discipline); store.set('ce50p_ann', announcements);
     store.set('ce50p_ledger', ledger); store.set('ce50p_ttcfg', ttConfig); store.set('ce50p_ttslots', ttSlots);
-    store.set('ce50p_lib', library); store.set('ce50p_locks', marksLocked);
+    store.set('ce50p_ttabs', ttAbsences); store.set('ce50p_lib', library); store.set('ce50p_locks', marksLocked);
   }
 
-  // ===== UNIVERSAL SEARCH BAR HELPER =====
+  function getTTConflicts() {
+    const map = {};
+    const conflictIds = new Set();
+    ttSlots.forEach(s => {
+      const t = (s.teacher || '').trim().toLowerCase();
+      if (!t || t === 'staff') return;
+      const span = Number(s.span) || 1;
+      for (let i = 0; i < span; i++) {
+        const key = `${s.day}::${Number(s.period) + i}::${t}`;
+        if (!map[key]) map[key] = [];
+        map[key].push(s);
+      }
+    });
+    Object.values(map).forEach(arr => {
+      const distinctLevels = new Set(arr.map(x => x.level));
+      if (distinctLevels.size > 1) {
+        arr.forEach(x => conflictIds.add(x.id));
+      }
+    });
+    return conflictIds;
+  }
+
+  function getTeacherWorkload() {
+    const loads = {};
+    const durHours = (Number(ttConfig.duration) || 50) / 60;
+    ttSlots.forEach(s => {
+      const t = (s.teacher || 'Staff').trim();
+      if (!loads[t]) loads[t] = { periods: 0, byDay: {} };
+      const span = Number(s.span) || 1;
+      loads[t].periods += span;
+      loads[t].byDay[s.day] = (loads[t].byDay[s.day] || 0) + span;
+    });
+    return Object.entries(loads).map(([teacher, data]) => {
+      const weeklyHours = data.periods * durHours;
+      return { teacher, periods: data.periods, weeklyHours, termHours: weeklyHours * 12, byDay: data.byDay };
+    });
+  }
+
+  function getFreeTeachersFor(day, period, subject) {
+    const allTeachers = [...new Set(ttSlots.map(s => (s.teacher || '').trim()).filter(Boolean))];
+    const busy = new Set();
+    const subjMatch = new Set();
+    ttSlots.forEach(s => {
+      const t = (s.teacher || '').trim();
+      if (subject && (s.subject || '').toLowerCase() === subject.toLowerCase()) subjMatch.add(t);
+      const span = Number(s.span) || 1;
+      if (s.day === day && period >= Number(s.period) && period < Number(s.period) + span) {
+        busy.add(t);
+      }
+    });
+    const free = allTeachers.filter(t => !busy.has(t));
+    free.sort((a, b) => (subjMatch.has(b) ? 1 : 0) - (subjMatch.has(a) ? 1 : 0));
+    return free.map(t => ({ name: t, sameSubject: subjMatch.has(t) }));
+  }
+
   function matchQuery(query, fields) {
     const q = String(query || '').trim().toLowerCase();
     if (!q) return true;
@@ -680,7 +864,6 @@
     </div>`;
   }
 
-  // ===== AUTHENTICATION & PUBLIC ADMISSION HANDLERS =====
   function showAuthMsg(err, ok) {
     const e = document.getElementById('authError'), s = document.getElementById('authSuccess');
     e.style.display = err ? 'block' : 'none'; e.textContent = err || '';
@@ -772,7 +955,7 @@
 
   async function handleSignIn(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Supabase is not configured yet. Open index.html and set SUPABASE_URL and SUPABASE_ANON_KEY (your publishable key).');
+    if (!sb) return showAuthMsg('Supabase is not configured yet. Open index.html and set SUPABASE_URL and SUPABASE_ANON_KEY.');
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const btn = document.getElementById('signInBtn');
@@ -820,24 +1003,17 @@
     currentUser = null;
     currentProfile = null;
     currentSchool = null;
-
-    // Clear all login & sign-up credential inputs on sign out
     const signInForm = document.getElementById('signInForm');
     if (signInForm) signInForm.reset();
-    const loginEmail = document.getElementById('loginEmail');
-    const loginPassword = document.getElementById('loginPassword');
-    if (loginEmail) loginEmail.value = '';
-    if (loginPassword) loginPassword.value = '';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
     showAuthMsg('', '');
-
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
   }
 
   async function onSessionReady(user) {
     const meta = user.user_metadata || {};
-
-    // 1. Read role & school directly from public.profiles in Supabase
     let profile = null;
     if (sb) {
       const { data, error } = await sb
@@ -886,7 +1062,6 @@
     pill.textContent = isSupabaseConfigured ? 'Supabase Live (RLS Locked)' : 'Offline Cache';
     pill.className = 'conn-pill' + (isSupabaseConfigured ? '' : ' warn');
 
-    // Attempt to fetch live school record from Supabase schools table
     if (sb && rawSchoolId) {
       const { data: school, error: schErr } = await sb
         .from('schools')
@@ -908,7 +1083,6 @@
     render();
   }
 
-  // ===== UNIQUE SCHOOL SVG EMBLEMS & COMPACT LETTERHEAD BUILDER =====
   function renderSchoolLogoSVG(sch) {
     if (sch.logoDataUrl) return `<img class="lh-logo-img" src="${sch.logoDataUrl}" alt="${sch.name} logo" />`;
     const p = sch.primaryColor || '#0f3d5e', a = sch.accentColor || '#e67e22';
@@ -934,19 +1108,16 @@
     return `<div class="doc-sheet ${cls}" style="--lh-primary:${sch.primaryColor};--lh-accent:${sch.accentColor};">${buildLetterheadHTML(sch)}<div class="doc-banner"><span>${docTitle}</span><span>${new Date().toISOString().slice(0,10)}</span></div>${innerHTML}<div class="doc-micro">${FOOTER_TEXT}</div></div>`;
   }
 
-  // ===== UNIVERSAL EXPORT / SHARE MENU =====
   function renderExportMenu(docType, docTitle, recipientPhone, summaryText, extraId = '') {
     const id = 'exp_' + Math.random().toString(36).slice(2, 9);
     const enc = encodeURIComponent(summaryText || `${docTitle} — ${getSchool().name}`);
-    const smsHref = `sms:${cleanPhone(recipientPhone)}?body=${enc}`;
     const waHref = `https://wa.me/${waPhone(recipientPhone)}?text=${enc}`;
     const safeTitle = String(docTitle).replace(/'/g, "\\'");
-    return `<div class="exp-dropdown no-print"><button type="button" class="btn btn-emerald btn-sm" onclick="toggleExp(event,'${id}')">Export / Share ▾</button><div class="exp-menu" id="${id}"><div class="exp-menu-head">${docTitle}</div><button type="button" onclick="handleDocAction('${docType}','view','${safeTitle}','${extraId}')">👁 View</button><button type="button" onclick="handleDocAction('${docType}','pdf','${safeTitle}','${extraId}')">📄 Download PDF</button><button type="button" onclick="handleDocAction('${docType}','csv','${safeTitle}','${extraId}')">📊 Download Excel / CSV</button><button type="button" onclick="handleDocAction('${docType}','print','${safeTitle}','${extraId}')">🖨 Print</button><a class="sms-item" href="${smsHref}">💬 Send via SMS</a><a class="wa-item" href="${waHref}" target="_blank" rel="noopener">📱 Send via WhatsApp</a></div></div>`;
+    return `<div class="exp-dropdown no-print"><button type="button" class="btn btn-emerald btn-sm" onclick="toggleExp(event,'${id}')">Export / Share ▾</button><div class="exp-menu" id="${id}"><div class="exp-menu-head">${docTitle}</div><button type="button" onclick="handleDocAction('${docType}','view','${safeTitle}','${extraId}')">👁 View</button><button type="button" onclick="handleDocAction('${docType}','pdf','${safeTitle}','${extraId}')">📄 Download PDF / Image</button><button type="button" onclick="handleDocAction('${docType}','csv','${safeTitle}','${extraId}')">📊 Download Excel / CSV</button><button type="button" onclick="handleDocAction('${docType}','print','${safeTitle}','${extraId}')">🖨 Print</button><a class="wa-item" href="${waHref}" target="_blank" rel="noopener">📱 Share via WhatsApp</a></div></div>`;
   }
   function toggleExp(ev, id) { ev.stopPropagation(); const el = document.getElementById(id), open = el.classList.contains('open'); document.querySelectorAll('.exp-menu').forEach(m => m.classList.remove('open')); if (!open) el.classList.add('open'); }
   document.addEventListener('click', () => document.querySelectorAll('.exp-menu').forEach(m => m.classList.remove('open')));
 
-  // ===== FILTERED DATA HELPERS (STRICT ROLE SCOPING + SEARCH) =====
   function getFilteredAdmissions() {
     return admissions.filter(a => {
       if (state.admFilter !== 'ALL' && a.status !== state.admFilter) return false;
@@ -1013,7 +1184,7 @@
       return { cols: ['ID', lt, 'Level', 'Seq 1 (/20)', 'Seq 2 (/20)', 'Avg (/20)', 'Coef', 'Rank', 'Remark'], rows: target.map(r => [r.s.id, r.s.name, r.s.level, blank?'':r.s1, blank?'':r.s2, blank?'':r.avg.toFixed(1), r.coef, blank?'':r.rank, blank?'':r.remark]) };
     }
     if (docType === 'admissions') return { cols: ['Ref', lt, 'School', 'Level', 'Category / Series', 'Guardian', 'Phone', 'Status', 'Reason'], rows: getFilteredAdmissions().map(a=>[a.ref,a.name,a.schoolName||getSchool(a.schoolId).name,a.level,`${a.category} ${a.stream}`,a.guardian,a.phone,a.status,a.decisionReason||'']) };
-    if (docType === 'timetable') return { cols: ['Day', 'Period', 'Campus', 'Level', 'Subject', 'Teacher'], rows: ttSlots.map(t=>[t.day,'P'+t.period,t.campus,t.level,t.subject,t.teacher]) };
+    if (docType === 'timetable') return { cols: ['Day', 'Period', 'Span', 'Campus', 'Level', 'Subject', 'Teacher'], rows: ttSlots.map(t=>[t.day,'P'+t.period, (t.span||1)+'p', t.campus,t.level,t.subject,t.teacher]) };
     if (docType === 'attendance') {
       const recs = attendance[state.rollDate] || {};
       const shown = (state.rollClass === 'ALL' ? list : list.filter(s => s.level === state.rollClass))
@@ -1143,9 +1314,7 @@
         category: payload.category, stream: payload.stream, guardian_name: payload.guardian,
         guardian_phone: payload.phone, security_answers: payload.sec, status: payload.status
       }]);
-      if (error) {
-        console.warn('Supabase admissions insert warning:', error.message);
-      }
+      if (error) console.warn('Supabase admissions insert warning:', error.message);
     }
 
     admissions.unshift(payload);
@@ -1201,12 +1370,12 @@
       const visAnn = announcements.filter(a => state.role !== 'student' || a.audience === 'All');
       el.innerHTML = `
         <div class="grid grid-4">
-          <div class="card"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>
-          <div class="card"><div class="stat-label">Pending Admissions</div><div class="stat-value">${pendAdm}</div></div>
-          <div class="card"><div class="stat-label">Discipline &amp; Comments</div><div class="stat-value" style="color:var(--danger);">${discCount}</div></div>
+          <div class="card stat-card-blue"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>
+          <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${pendAdm}</div></div>
+          <div class="card stat-card-red"><div class="stat-label">Discipline &amp; Comments</div><div class="stat-value" style="color:var(--danger);">${discCount}</div></div>
           ${state.role !== 'teacher' && state.role !== 'student'
-            ? `<div class="card"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.15rem;">${totalFees.toLocaleString()} XAF</div></div>`
-            : `<div class="card"><div class="stat-label">Teaching Days</div><div class="stat-value">${ttConfig.days.length}d/wk</div></div>`}
+            ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#047857;">${totalFees.toLocaleString()} XAF</div></div>`
+            : `<div class="card stat-card-green"><div class="stat-label">Teaching Days</div><div class="stat-value" style="color:#047857;">${ttConfig.days.length}d/wk</div></div>`}
         </div>
         ${state.role === 'teacher' ? `<div class="notice-lock"><strong>Teacher View Policy:</strong> You have access to your assigned class(es) (<strong>${assignedClass()}</strong>) for Class Lists, Score Sheets, and Report Cards. You do not have access to other classes or Official Academic Transcripts.</div>` : ''}
         <div class="card">
@@ -1221,10 +1390,12 @@
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch);
       const filteredAdm = getFilteredAdmissions();
+      const firstCat = Object.keys(SECONDARY_CATS)[0];
+      const admFilterColors = { ALL: 'tab-slate', Pending: 'tab-amber', Admitted: 'tab-emerald', Rejected: 'tab-rose' };
       el.innerHTML = `
         <div class="tab-bar no-print">
-          <button type="button" class="tab-btn ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${admissions.length})</button>
-          <button type="button" class="tab-btn ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button>
+          <button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${admissions.length})</button>
+          <button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button>
         </div>
         ${state.admTab === 'new' ? `
         <div class="card">
@@ -1242,7 +1413,7 @@
                 <select id="stAdmCat" onchange="syncStaffAdmSeries()">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select>
               </div>
               <div class="form-group"><label>Series / Specialty *</label>
-                <select id="stAdmSeries">${SECONDARY_CATS['General Education'].map(x=>`<option>${x}</option>`).join('')}</select>
+                <select id="stAdmSeries">${SECONDARY_CATS[firstCat].map(x=>`<option>${x}</option>`).join('')}</select>
               </div>` : ''}
               <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="stAdmGuard" required placeholder="Guardian Name" /></div>
               <div class="form-group"><label>Guardian Phone (SMS &amp; WhatsApp) *</label><input type="tel" id="stAdmPhone" required placeholder="+2376XXXXXXXX" /></div>
@@ -1269,7 +1440,7 @@
         </div>
         ` : `
         <div class="export-bar">
-          <span style="font-size:0.84rem;font-weight:700;color:var(--primary);">Admissions Queue (Super Admin / Principal / Bursar / Secretary-IT Only)</span>
+          <span style="font-size:0.84rem;font-weight:800;color:var(--primary);">Admissions Queue (Super Admin / Principal / Bursar / Secretary-IT Only)</span>
           ${renderExportMenu('admissions', 'Consolidated Admissions Report', '', `Admissions list for ${sch.name}`)}
         </div>
         ${renderSearchBar('adm', 'Search by learner name, ref #, guardian name/phone, status, level, or track...', `${filteredAdm.length} shown`)}
@@ -1277,7 +1448,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">Consolidated Applicants List (${filteredAdm.length})</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${['ALL','Pending','Admitted','Rejected'].map(st=>`<button type="button" class="tab-btn ${state.admFilter===st?'active':''}" onclick="state.admFilter='${st}';render();">${st === 'ALL' ? 'All' : st}</button>`).join('')}
+              ${['ALL','Pending','Admitted','Rejected'].map(st=>`<button type="button" class="tab-btn ${admFilterColors[st]} ${state.admFilter===st?'active':''}" onclick="state.admFilter='${st}';render();">${st === 'ALL' ? 'All' : st}</button>`).join('')}
             </div>
           </div>
           <table><thead><tr><th>Ref</th><th>${lt}</th><th>School</th><th>Class / Track</th><th>Guardian</th><th>Status</th><th>Decision</th></tr></thead>
@@ -1293,12 +1464,12 @@
     } else if (state.page === 'academics') {
       if (state.acadTab === 'transcripts' && !canAccessTranscripts()) state.acadTab = 'classlists';
       el.innerHTML = `<div class="tab-bar no-print">
-        <button type="button" class="tab-btn ${state.acadTab==='classlists'?'active':''}" onclick="state.acadTab='classlists';render();">Class Lists</button>
-        <button type="button" class="tab-btn ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Sheets</button>
-        <button type="button" class="tab-btn ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
-        ${canAccessTranscripts() ? `<button type="button" class="tab-btn ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
-        <button type="button" class="tab-btn ${state.acadTab==='timetable'?'active':''}" onclick="state.acadTab='timetable';render();">Timetable</button>
-        <button type="button" class="tab-btn ${state.acadTab==='library'?'active':''}" onclick="state.acadTab='library';render();">Digital Library</button>
+        <button type="button" class="tab-btn tab-blue ${state.acadTab==='classlists'?'active':''}" onclick="state.acadTab='classlists';render();">Class Lists</button>
+        <button type="button" class="tab-btn tab-amber ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Sheets</button>
+        <button type="button" class="tab-btn tab-emerald ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
+        ${canAccessTranscripts() ? `<button type="button" class="tab-btn tab-purple ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
+        <button type="button" class="tab-btn tab-teal ${state.acadTab==='timetable'?'active':''}" onclick="state.acadTab='timetable';render();">Timetable</button>
+        <button type="button" class="tab-btn tab-rose ${state.acadTab==='library'?'active':''}" onclick="state.acadTab='library';render();">Digital Library</button>
       </div><div id="acadMount"></div>`;
       const m = document.getElementById('acadMount');
 
@@ -1308,7 +1479,7 @@
         const cats = [...new Set(list.map(s=>s.category).filter(Boolean))];
         m.innerHTML = `
           <div class="export-bar">
-            <span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Consolidated Class List (${rows.length} ${lts})${state.role==='bursar'?' — Bursar Fee View':''}${state.role==='teacher'?` — Scoped to ${assignedClass()}`:''}</span>
+            <span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Consolidated Class List (${rows.length} ${lts})${state.role==='bursar'?' — Bursar Fee View':''}${state.role==='teacher'?` — Scoped to ${assignedClass()}`:''}</span>
             ${renderExportMenu('classlist', 'Consolidated Class List', '', `Class List — ${sch.name}`)}
           </div>
           ${renderSearchBar('cls', `Search by ${lt.toLowerCase()} name, ID, guardian phone, level, series/specialty${state.role==='bursar'?', or fee status (Paid/Owing)':''}...`, `${rows.length} shown`)}
@@ -1328,7 +1499,7 @@
         const locked = isClassMarksLocked(activeLvl);
         m.innerHTML = `
           <div class="export-bar">
-            <span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Subject Score Sheet — ${state.scoreSubject} (${state.scoreMode==='blank'?'Blank Entry Sheet':'Filled Marks'})${state.role==='teacher'?` • Assigned: ${assignedClass()}`:''}</span>
+            <span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Subject Score Sheet — ${state.scoreSubject} (${state.scoreMode==='blank'?'Blank Entry Sheet':'Filled Marks'})${state.role==='teacher'?` • Assigned: ${assignedClass()}`:''}</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               ${canLockMarks() ? `<button type="button" class="btn ${locked?'btn-emerald':'btn-danger'} btn-sm" onclick="toggleMarksLock('${activeLvl}')">${locked?'🔓 Unlock Marks':'🔒 Lock Marks'}</button>` : ''}
               ${renderExportMenu('scoresheet', `Score Sheet — ${state.scoreSubject}`, '', `Score Sheet — ${sch.name} (${state.scoreSubject})`)}
@@ -1348,45 +1519,180 @@
 
       } else if (state.acadTab === 'reportcards') {
         const targets = getReportCardTargets();
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">${state.role==='teacher' ? `Report Cards (Assigned Class: ${assignedClass()})` : `Individual & Bulk Report Cards (${targets.length})`}</span>${canShareReportCard() ? renderExportMenu('reportcard', 'Bulk Report Cards', targets[0]?.guardianPhone || '', `Official Report Cards — ${sch.name}`) : `<span class="badge badge-warn">Restricted</span>`}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">${state.role==='teacher' ? `Report Cards (Assigned Class: ${assignedClass()})` : `Individual & Bulk Report Cards (${targets.length})`}</span>${canShareReportCard() ? renderExportMenu('reportcard', 'Bulk Report Cards', targets[0]?.guardianPhone || '', `Official Report Cards — ${sch.name}`) : `<span class="badge badge-warn">Restricted</span>`}</div>
           ${renderSearchBar('rc', `Search by ${lt.toLowerCase()} name, ID, class/level, or average/mention...`, `${targets.length} shown`)}
           ${state.role === 'teacher' ? `<div class="notice-lock">You can view, print, download, and share Report Cards for your assigned class(es): <strong>${assignedClass()}</strong>.</div>` : ''}
           <div class="card"><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Guardian</th><th>Avg (/20)</th><th>Action</th></tr></thead><tbody>${targets.map(s=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td><a class="btn-sms" href="sms:${cleanPhone(s.guardianPhone)}">SMS</a> <a class="btn-wa" href="https://wa.me/${waPhone(s.guardianPhone)}" target="_blank" rel="noopener">WhatsApp</a></td><td><strong>${avgOf(s).toFixed(2)}</strong></td><td>${canShareReportCard() ? renderExportMenu('reportcard', `${s.name} Report Card`, s.guardianPhone, `Report Card for ${s.name}`, s.id) : '<small>Locked</small>'}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No learners found.</td></tr>'}</tbody></table></div>`;
 
       } else if (state.acadTab === 'transcripts' && canAccessTranscripts()) {
         const targets = getTranscriptTargets();
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Official Academic Transcripts — Individual &amp; Bulk (${targets.length})</span>${renderExportMenu('transcript', 'Bulk Official Transcripts', '', `Official Transcripts — ${sch.name}`)}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Official Academic Transcripts — Individual &amp; Bulk (${targets.length})</span>${renderExportMenu('transcript', 'Bulk Official Transcripts', '', `Official Transcripts — ${sch.name}`)}</div>
           ${renderSearchBar('tr', `Search by ${lt.toLowerCase()} name, ID, class/level, or average/mention...`, `${targets.length} shown`)}
           <div class="card"><table><thead><tr><th>Matricule</th><th>${lt}</th><th>Level / Track</th><th>Cumulative Avg</th><th>GPA</th><th>Mention</th><th>Action</th></tr></thead><tbody>${targets.map(s=>{const a=avgOf(s),g=gpaOf(a);return`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level} ${s.stream||''}</td><td><strong>${a.toFixed(2)} / 20</strong></td><td>${g.gpa}</td><td>${g.mention}</td><td>${renderExportMenu('transcript', `${s.name} Transcript`, s.guardianPhone, `Official Transcript for ${s.name}`, s.id)}</td></tr>`;}).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No learners found.</td></tr>'}</tbody></table></div>`;
 
       } else if (state.acadTab === 'timetable') {
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Teaching Timetable (${ttConfig.startTime}–${ttConfig.endTime}, ${ttConfig.duration}m)</span>${renderExportMenu('timetable', 'Teaching Timetable', '', `Timetable for ${sch.name}`)}</div>
-          ${canEditTT() ? `<div class="card no-print"><h3>Configure Schedule &amp; Add Slot</h3><div class="grid grid-4" style="margin:8px 0;"><div class="form-group"><label>Start Time</label><input type="time" id="ttStart" value="${ttConfig.startTime}"/></div><div class="form-group"><label>End Time</label><input type="time" id="ttEnd" value="${ttConfig.endTime}"/></div><div class="form-group"><label>Duration (min)</label><input type="number" id="ttDur" value="${ttConfig.duration}" min="20" max="90"/></div><div class="form-group"><label>Break / Lunch</label><input type="text" id="ttBreak" value="${ttConfig.breakTime}"/></div></div><div class="day-checks">${['Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<label><input type="checkbox" class="ttDayChk" value="${d}" ${ttConfig.days.includes(d)?'checked':''}/> ${d}</label>`).join('')}<button type="button" class="btn btn-primary btn-sm" onclick="saveTTConfig()">Apply Schedule</button></div><div class="grid grid-3" style="margin-top:10px;"><select id="slotDay">${ttConfig.days.map(d=>`<option>${d}</option>`).join('')}</select><input type="number" id="slotP" value="1" min="1" max="10" placeholder="Period #"/><input type="text" id="slotCampus" value="Main Campus" placeholder="Campus"/><input type="text" id="slotLvl" value="${isPrimary()?'Class 6':'Form 5'}" placeholder="Class / Level"/><input type="text" id="slotSub" placeholder="Subject"/><input type="text" id="slotTch" placeholder="Teacher"/></div><button type="button" class="btn btn-emerald btn-sm" style="margin-top:8px;" onclick="addTTSlot()">+ Add Timetable Slot</button></div>` : ''}
-          <div class="card tt-wrap"><table class="tt-table"><thead><tr><th>Period</th>${ttConfig.days.map(d=>`<th>${d==='Sat'?'Saturday':d}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(p=>`<tr><td style="text-align:center;font-weight:700;">P${p}</td>${ttConfig.days.map(d=>{const sl=ttSlots.filter(x=>x.day===d&&x.period==p);return`<td>${sl.map(x=>`<div class="tt-slot"><strong>${x.subject}</strong> (${x.level})<br/><small>${x.teacher} • ${x.campus}</small></div>`).join('')||'<small style="color:var(--muted);">—</small>'}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
+        const conflicts = getTTConflicts();
+        const hasConflicts = conflicts.size > 0;
+        const allClasses = [...new Set(ttSlots.map(s => s.level))];
+        const allTeachers = [...new Set(ttSlots.map(s => s.teacher))];
+        const workloads = getTeacherWorkload();
+        const filteredSlots = ttSlots.filter(s => {
+          if (state.ttViewMode === 'class' && state.ttFilterClass) return s.level === state.ttFilterClass;
+          if (state.ttViewMode === 'teacher' && state.ttFilterTeacher) return s.teacher === state.ttFilterTeacher;
+          return true;
+        });
+
+        m.innerHTML = `
+          <div class="export-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Timetable (${ttConfig.startTime}–${ttConfig.endTime}, ${ttConfig.duration}m)</span>
+              <span class="badge ${ttConfig.published?'badge-ok':'badge-warn'}">${ttConfig.published?'Published':'Draft'}</span>
+              ${hasConflicts ? `<span class="badge badge-danger">${conflicts.size} Conflict(s)</span>` : `<span class="badge badge-ok">0 Conflicts</span>`}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              ${canEditTT() ? `<button type="button" class="btn ${hasConflicts?'btn-outline':'btn-emerald'} btn-sm" ${hasConflicts?'disabled':''} onclick="togglePublishTT()">${ttConfig.published?'Unpublish':'Publish Timetable'}</button>` : ''}
+              ${renderExportMenu('timetable', 'Teaching Timetable', '', `Timetable for ${sch.name} (${ttConfig.startTime}–${ttConfig.endTime})`)}
+            </div>
+          </div>
+
+          ${hasConflicts ? `<div class="lock-banner">⚠️ <strong>Publish Lock Active:</strong> Resolve the highlighted red teacher double-bookings below before publishing the timetable.</div>` : ''}
+
+          <div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:11px 15px;">
+            <strong style="font-size:0.82rem;color:var(--primary);">3-Way View:</strong>
+            <button type="button" class="tab-btn tab-indigo ${state.ttViewMode==='school'?'active':''}" onclick="state.ttViewMode='school';render();">School-Wide</button>
+            <button type="button" class="tab-btn tab-sky ${state.ttViewMode==='class'?'active':''}" onclick="state.ttViewMode='class';state.ttFilterClass='${allClasses[0]||''}';render();">Class View</button>
+            <button type="button" class="tab-btn tab-purple ${state.ttViewMode==='teacher'?'active':''}" onclick="state.ttViewMode='teacher';state.ttFilterTeacher='${allTeachers[0]||''}';render();">Teacher View</button>
+            ${state.ttViewMode==='class' ? `<select onchange="state.ttFilterClass=this.value;render();"><option value="">All Classes</option>${allClasses.map(c=>`<option ${state.ttFilterClass===c?'selected':''}>${c}</option>`).join('')}</select>` : ''}
+            ${state.ttViewMode==='teacher' ? `<select onchange="state.ttFilterTeacher=this.value;render();"><option value="">All Teachers</option>${allTeachers.map(t=>`<option ${state.ttFilterTeacher===t?'selected':''}>${t}</option>`).join('')}</select>` : ''}
+          </div>
+
+          ${canEditTT() ? `<div class="card no-print">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h3 style="margin:0;">Cameroon Presets &amp; Add Manual Slot</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('primary')">Preset: MINEDUB (7:30–13:30)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTTPreset('secondary')">Preset: MINESEC (7:30–17:30)</button>
+              </div>
+            </div>
+            <div class="day-checks" style="margin-bottom:10px;">
+              <label><input type="checkbox" id="ttWedExtra" ${ttConfig.blockWedExtra?'checked':''} onchange="toggleWedExtra(this.checked)"/> Block Wednesday 1–3 PM for Extracurriculars</label>
+            </div>
+            <div class="grid grid-3" style="margin-top:8px;">
+              <select id="slotDay">${ttConfig.days.map(d=>`<option>${d}</option>`).join('')}</select>
+              <input type="number" id="slotP" value="1" min="1" max="10" placeholder="Start Period #"/>
+              <select id="slotSpan">
+                <option value="1">Single Period (1)</option>
+                <option value="2">Double Practical / Lab (2)</option>
+                <option value="3">Triple Workshop / TVEE (3)</option>
+              </select>
+              <input type="text" id="slotLvl" value="${isPrimary()?'Class 6':'Form 5'}" placeholder="Class / Level"/>
+              <input type="text" id="slotSub" placeholder="Subject / Workshop"/>
+              <input type="text" id="slotTch" placeholder="${isPrimary()?'Class Teacher':'Teacher Name'}"/>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <input type="text" id="slotCampus" value="Main Campus" placeholder="Campus / Room" style="max-width:200px;"/>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="addTTSlot()">+ Add Timetable Slot</button>
+            </div>
+          </div>` : ''}
+
+          <div class="card tt-wrap">
+            <table class="tt-table">
+              <thead><tr><th>Period</th>${ttConfig.days.map(d=>`<th>${d==='Sat'?'Saturday':d}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${[1,2,3,4,5,6,7,8].map(p=>`<tr>
+                  <td style="text-align:center;font-weight:700;">P${p}</td>
+                  ${ttConfig.days.map(d=>{
+                    if (ttConfig.blockWedExtra && d === 'Wed' && (p === 5 || p === 6)) {
+                      return `<td><div class="tt-slot tt-extra">Extracurriculars<br/><small>Sports / Clubs (1–3 PM)</small></div></td>`;
+                    }
+                    const sl = filteredSlots.filter(x => x.day === d && p >= Number(x.period) && p < Number(x.period) + (Number(x.span)||1));
+                    return `<td>${sl.map(x => {
+                      const isConf = conflicts.has(x.id);
+                      const isFirst = Number(x.period) === p;
+                      const spanCls = (x.span==2?'tt-span2':x.span==3?'tt-span3':'');
+                      return `<div class="tt-slot ${isConf?'tt-conflict':''} ${spanCls}">
+                        ${canEditTT() && isFirst ? `<button type="button" class="tt-del-btn" title="Remove" onclick="removeTTSlot('${x.id}')">×</button>` : ''}
+                        <strong>${x.subject}</strong> ${x.span>1?`<span class="badge badge-info">${x.span}p</span>`:''} (${x.level})<br/>
+                        <small>${x.teacher} • ${x.campus}</small>
+                        ${isConf ? `<br/><small style="color:var(--danger);font-weight:700;">⚠ Double-booked</small>` : ''}
+                      </div>`;
+                    }).join('') || '<small style="color:var(--muted);">—</small>'}</td>`;
+                  }).join('')}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Teacher Weekly Workload Summary</h3>
+            <table>
+              <thead><tr><th>Teacher</th><th>Periods / Week</th><th>Hours / Week</th><th>Est. Term Total (12 wks)</th><th>Daily Breakdown</th></tr></thead>
+              <tbody>
+                ${workloads.map(w => `<tr>
+                  <td><strong>${w.teacher}</strong></td>
+                  <td>${w.periods}</td>
+                  <td><strong>${w.weeklyHours.toFixed(1)} hrs</strong></td>
+                  <td>${w.termHours.toFixed(0)} hrs</td>
+                  <td><small>${Object.entries(w.byDay).map(([d,c])=>`${d}: ${c}p`).join(' • ')}</small></td>
+                </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Add timetable slots to calculate weekly teacher hours.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          ${canEditTT() ? `<div class="card no-print">
+            <h3>Teacher Absence &amp; Replacement</h3>
+            <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Select an absent teacher's slot to find free teachers (subject specialists listed first, any free supervisor allowed).</p>
+            <div class="grid grid-4" style="margin-bottom:8px;">
+              <select id="absDay">${ttConfig.days.map(d=>`<option>${d}</option>`).join('')}</select>
+              <input type="number" id="absPeriod" value="1" min="1" max="8" placeholder="Period #"/>
+              <input type="text" id="absSubject" placeholder="Subject (optional)"/>
+              <input type="text" id="absTeacher" placeholder="Absent Teacher"/>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="findReplacements()">Find Free Teachers</button>
+            <div id="replacementResults" style="margin-top:10px;"></div>
+            ${ttAbsences.length ? `<table style="margin-top:10px;"><thead><tr><th>Day/P</th><th>Absent</th><th>Subject</th><th>Replacement</th><th>Notify</th></tr></thead>
+            <tbody>${ttAbsences.slice(0,5).map(a=>`<tr><td>${a.day} P${a.period}</td><td>${a.absent}</td><td>${a.subject}</td><td><strong>${a.replacement}</strong></td><td><a class="btn-wa" href="https://wa.me/?text=${encodeURIComponent(`CamEdu Alert: You are assigned to cover ${a.subject} on ${a.day} Period ${a.period} for ${a.absent}.`)}" target="_blank" rel="noopener">WhatsApp</a></td></tr>`).join('')}</tbody></table>` : ''}
+          </div>` : ''}
+        `;
       } else {
-        const shown = library.filter(r => (state.libFilter === 'ALL' || r.section === state.libFilter) && matchQuery(state.search.lib, [r.heading, r.section, r.fileName, r.by]));
-        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Upload to Digital Library (All Formats)</h3><div class="grid grid-3" style="margin:8px 0;"><input type="text" id="libHead" placeholder="Document Heading"/><select id="libSec">${LIB_SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select><input type="file" id="libFile" accept="*/*"/></div><button type="button" class="btn btn-emerald btn-sm" onclick="uploadLib()">Upload Document</button></div>` : ''}
+        const shown = library.filter(r => (state.libFilter === 'ALL' || r.section === state.libFilter) && matchQuery(state.search.lib, [r.heading, r.section, r.fileName, r.link, r.by]));
+        const libColors = ['tab-emerald', 'tab-blue', 'tab-purple', 'tab-amber'];
+        m.innerHTML = `${isStaff() ? `<div class="card no-print">
+          <h3>Upload to Digital Library (Teachers &amp; Admins Only)</h3>
+          <div class="policy-inline"><strong>Policy:</strong> Educational content only. Max 10 MB for documents (PDF/DOCX), images auto-compressed under 2–3 MB, no video uploads.</div>
+          <div class="grid grid-2" style="margin:8px 0;">
+            <input type="text" id="libHead" placeholder="Document / Resource Heading *"/>
+            <select id="libSec">${LIB_SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select>
+            <input type="file" id="libFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"/>
+            <input type="url" id="libLink" placeholder="Paste YouTube or Google Drive Link (optional)"/>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="uploadLib()">Upload / Save Resource</button>
+        </div>` : ''}
           ${renderSearchBar('lib', 'Search library by title/heading, section, file name, or author...', `${shown.length} shown`)}
-          <div class="card no-print" style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="tab-btn ${state.libFilter==='ALL'?'active':''}" onclick="state.libFilter='ALL';render();">All</button>${LIB_SECTIONS.map(s=>`<button type="button" class="tab-btn ${state.libFilter===s?'active':''}" onclick="state.libFilter='${s}';render();">${s}</button>`).join('')}</div>
-          <div class="grid grid-2">${shown.map(r=>`<div class="card"><span class="badge badge-info">${r.section}</span><h3 style="margin-top:6px;">${r.heading}</h3><small style="color:var(--muted);">${r.fileName} • By ${r.by} (${r.date})</small></div>`).join('') || '<p style="color:var(--muted);">No library documents found.</p>'}</div>`;
+          <div class="card no-print" style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="tab-btn tab-slate ${state.libFilter==='ALL'?'active':''}" onclick="state.libFilter='ALL';render();">All</button>${LIB_SECTIONS.map((s,i)=>`<button type="button" class="tab-btn ${libColors[i % libColors.length]} ${state.libFilter===s?'active':''}" onclick="state.libFilter='${s}';render();">${s}</button>`).join('')}</div>
+          <div class="grid grid-2">${shown.map(r=>`<div class="card"><span class="badge badge-info">${r.section}</span><h3 style="margin-top:6px;">${r.heading}</h3><small style="color:var(--muted);">${r.fileName}${r.sizeText?` (${r.sizeText})`:''} • By ${r.by} (${r.date})</small>${r.link?`<div style="margin-top:6px;"><a class="btn btn-outline btn-sm" href="${r.link}" target="_blank" rel="noopener">Open External Link ↗</a></div>`:''}</div>`).join('') || '<p style="color:var(--muted);">No library documents found.</p>'}</div>`;
       }
 
     } else if (state.page === 'ops') {
       if (state.role === 'student') state.opsTab = 'announcements';
-      el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print"><button type="button" class="tab-btn ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button><button type="button" class="tab-btn ${state.opsTab==='discipline'?'active':''}" onclick="state.opsTab='discipline';render();">Discipline &amp; Comments</button><button type="button" class="tab-btn ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button></div>` : ''}<div id="opsMount"></div>`;
+      el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print">
+        <button type="button" class="tab-btn tab-emerald ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button>
+        <button type="button" class="tab-btn tab-rose ${state.opsTab==='discipline'?'active':''}" onclick="state.opsTab='discipline';render();">Discipline &amp; Comments</button>
+        <button type="button" class="tab-btn tab-blue ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button>
+      </div>` : ''}<div id="opsMount"></div>`;
       const m = document.getElementById('opsMount');
       if (state.opsTab === 'rollcall') {
         const classes = [...new Set(list.map(s => s.level))];
         const dayRec = attendance[state.rollDate] || {};
         const shown = (state.rollClass === 'ALL' ? list : list.filter(s => s.level === state.rollClass))
           .filter(s => matchQuery(state.search.roll, [s.name, s.id, s.level, dayRec[s.id] || 'P']));
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Daily Roll Call — ${state.rollDate}</span>${renderExportMenu('attendance', 'Attendance Roll Call Sheet', '', `Attendance for ${sch.name} (${state.rollDate})`)}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Daily Roll Call — ${state.rollDate}</span>${renderExportMenu('attendance', 'Attendance Roll Call Sheet', '', `Attendance for ${sch.name} (${state.rollDate})`)}</div>
           ${renderSearchBar('roll', `Search by ${lt.toLowerCase()} name, ID, class/level, or status (P / A / L)...`, `${shown.length} shown`)}
           <div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;"><label>Date: <input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();"/></label><label>Filter Class: <select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c=>`<option ${state.rollClass===c?'selected':''}>${c}</option>`).join('')}</select></label></div>
           <div class="card"><table><thead><tr><th>${lt}</th><th>Class</th><th>Mark (Present / Absent / Late)</th></tr></thead><tbody>${shown.map(s=>{const st=dayRec[s.id]||'P';return`<tr><td><strong>${s.name}</strong></td><td>${s.level}</td><td><div class="att-btn-row"><button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="markAtt('${s.id}','P')">P</button><button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="markAtt('${s.id}','A')">A</button><button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="markAtt('${s.id}','L')">L</button></div></td></tr>`;}).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);">No learners found.</td></tr>'}</tbody></table></div>`;
       } else if (state.opsTab === 'discipline') {
         const recs = discipline.filter(d => d.schoolId === state.schoolId && matchQuery(state.search.disc, [d.name, d.level, d.type, d.note, d.by]));
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Discipline &amp; Staff Comments</span>${renderExportMenu('discipline', 'Discipline Log', '', `Discipline Log — ${sch.name}`)}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Discipline &amp; Staff Comments</span>${renderExportMenu('discipline', 'Discipline Log', '', `Discipline Log — ${sch.name}`)}</div>
           ${renderSearchBar('disc', `Search by ${lt.toLowerCase()} name, class, incident type, note, or staff member...`, `${recs.length} shown`)}
           <div class="card no-print"><h3>Log Discipline Note / Comment</h3><div class="grid grid-3" style="margin:8px 0;"><select id="dStu">${list.map(s=>`<option value="${s.id}">${s.name} (${s.level})</option>`).join('')}</select><select id="dType"><option>Positive Comment</option><option>1st Warning</option><option>2nd Warning</option><option>Suspension</option></select><input type="text" id="dNote" placeholder="Details / remarks"/></div><button type="button" class="btn btn-danger btn-sm" onclick="addDisc()">Save Record</button></div>
           <div class="card"><table><thead><tr><th>Date</th><th>${lt}</th><th>Class</th><th>Type</th><th>Note</th><th>By</th></tr></thead><tbody>${recs.map(d=>`<tr><td>${d.date}</td><td><strong>${d.name}</strong></td><td>${d.level}</td><td><span class="badge ${d.type==='Positive Comment'?'badge-ok':'badge-danger'}">${d.type}</span></td><td>${d.note}</td><td><small>${d.by}</small></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No discipline records found.</td></tr>'}</tbody></table></div>`;
@@ -1400,7 +1706,11 @@
     } else if (state.page === 'fees') {
       if (!canCollectFees() && state.feesTab === 'collect') state.feesTab = 'receipts';
       if (state.role === 'student') state.feesTab = 'receipts';
-      el.innerHTML = `<div class="tab-bar no-print">${canCollectFees() ? `<button type="button" class="tab-btn ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect / Record Payment</button>` : ''}<button type="button" class="tab-btn ${state.feesTab==='receipts'?'active':''}" onclick="state.feesTab='receipts';render();">Receipts &amp; Register</button>${isStaff() ? `<button type="button" class="tab-btn ${state.feesTab==='balances'?'active':''}" onclick="state.feesTab='balances';render();">Fee Balances</button>` : ''}</div><div id="feesMount"></div>`;
+      el.innerHTML = `<div class="tab-bar no-print">
+        ${canCollectFees() ? `<button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect / Record Payment</button>` : ''}
+        <button type="button" class="tab-btn tab-indigo ${state.feesTab==='receipts'?'active':''}" onclick="state.feesTab='receipts';render();">Receipts &amp; Register</button>
+        ${isStaff() ? `<button type="button" class="tab-btn tab-amber ${state.feesTab==='balances'?'active':''}" onclick="state.feesTab='balances';render();">Fee Balances</button>` : ''}
+      </div><div id="feesMount"></div>`;
       const m = document.getElementById('feesMount');
       if (state.feesTab === 'collect' && canCollectFees()) {
         m.innerHTML = `<div class="card"><h3>Collect Fee &amp; Issue Receipt (Locked Financial Entry)</h3>
@@ -1415,14 +1725,14 @@
         let recs = ledger.filter(r => r.schoolId === state.schoolId);
         if (state.role === 'student') recs = recs.filter(r => r.name === currentUser.name);
         recs = recs.filter(r => matchQuery(state.search.fees, [r.name, r.receiptNo, r.level, r.feeType, r.method, r.receivedBy, r.status]));
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Fee Receipts Register (${recs.length})</span>${renderExportMenu('fees', 'Fee Receipts Register', '', `Fee Receipts — ${sch.name}`)}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Fee Receipts Register (${recs.length})</span>${renderExportMenu('fees', 'Fee Receipts Register', '', `Fee Receipts — ${sch.name}`)}</div>
           ${renderSearchBar('fees', `Search by ${lt.toLowerCase()} name, receipt #, class, fee type, method, received by, or status (Active/Voided)...`, `${recs.length} shown`)}
           <div class="card"><table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Class</th><th>Fee Type</th><th>Amount</th><th>Received By</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>${recs.map(r=>`<tr class="${r.status==='Voided'?'void-row':''}"><td>${r.receiptNo}</td><td>${r.date}</td><td><strong>${r.name}</strong></td><td>${r.level}</td><td>${r.feeType}</td><td>${Number(r.amount).toLocaleString()} XAF</td><td><small>${r.receivedBy}</small></td><td><span class="badge ${r.status==='Active'?'badge-ok':'badge-danger'}">${r.status}</span></td>
           <td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" onclick="viewSingleReceipt('${r.receiptNo}')">View</button> ${canCollectFees()&&r.status==='Active'?`<button type="button" class="btn btn-danger btn-sm" onclick="openVoid('${r.receiptNo}')">Void</button>`:''}</td></tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">No receipts found.</td></tr>'}</tbody></table></div>`;
       } else {
         const rows = list.filter(s => matchQuery(state.search.bal, [s.name, s.id, s.level, feeStatusOf(s)]));
-        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:700;color:var(--primary);">Fee Balances Register</span>${renderExportMenu('balances', 'Fee Balances Register', '', `Fee Balances — ${sch.name}`)}</div>
+        m.innerHTML = `<div class="export-bar"><span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Fee Balances Register</span>${renderExportMenu('balances', 'Fee Balances Register', '', `Fee Balances — ${sch.name}`)}</div>
           ${renderSearchBar('bal', `Search by ${lt.toLowerCase()} name, ID, class, or status (Paid / Part Paid / Owing)...`, `${rows.length} shown`)}
           <div class="card"><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Expected</th><th>Paid</th><th>Balance Owing</th><th>Status</th></tr></thead>
           <tbody>${rows.map(s=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td>${Number(s.expectedFee).toLocaleString()}</td><td>${paidOf(s.id).toLocaleString()}</td><td><strong>${balOf(s).toLocaleString()} XAF</strong></td><td><span class="badge ${feeStatusOf(s)==='Paid'?'badge-ok':feeStatusOf(s)==='Part Paid'?'badge-warn':'badge-danger'}">${feeStatusOf(s)}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No learners found.</td></tr>'}</tbody></table></div>`;
@@ -1458,7 +1768,6 @@
     }
   }
 
-  // ===== ACTIONS =====
   function toggleMarksLock(level) {
     if (!canLockMarks()) return toast(`Only the ${leaderTitle()} can lock/unlock marks.`);
     const key = `${state.schoolId}::${level}`;
@@ -1477,22 +1786,122 @@
     }
     saveAll(); toast(`${a.name} marked as ${status}.`); render();
   }
-  function saveTTConfig() {
-    const days = [...document.querySelectorAll('.ttDayChk:checked')].map(c => c.value); if (!days.length) return toast('Select at least one day.');
-    ttConfig = { startTime: document.getElementById('ttStart').value, endTime: document.getElementById('ttEnd').value, duration: Number(document.getElementById('ttDur').value)||50, breakTime: document.getElementById('ttBreak').value, lunchTime: ttConfig.lunchTime, days };
-    saveAll(); toast('Timetable schedule updated!'); render();
+
+  function applyTTPreset(type) {
+    if (type === 'primary') {
+      ttConfig = { ...ttConfig, preset: 'primary', startTime: '07:30', endTime: '13:30', duration: 40, days: ['Mon','Tue','Wed','Thu','Fri'], blockWedExtra: false };
+      toast('Applied MINEDUB Nursery & Primary preset (07:30–13:30).');
+    } else {
+      ttConfig = { ...ttConfig, preset: 'secondary', startTime: '07:30', endTime: '17:30', duration: 50, days: ['Mon','Tue','Wed','Thu','Fri'], blockWedExtra: true };
+      toast('Applied MINESEC Secondary preset (07:30–17:30, Wed 1–3 PM blocked).');
+    }
+    saveAll(); render();
+  }
+  function toggleWedExtra(checked) {
+    ttConfig.blockWedExtra = checked;
+    saveAll(); render();
+  }
+  function togglePublishTT() {
+    if (!ttConfig.published && getTTConflicts().size > 0) {
+      return toast('Resolve all teacher double-bookings before publishing!');
+    }
+    ttConfig.published = !ttConfig.published;
+    saveAll();
+    toast(ttConfig.published ? 'Timetable PUBLISHED and synced across all views!' : 'Timetable reverted to Draft.');
+    render();
   }
   function addTTSlot() {
-    const sub = document.getElementById('slotSub').value.trim(); if (!sub) return toast('Enter a subject.');
-    ttSlots.push({ id: 'T' + Date.now(), day: document.getElementById('slotDay').value, period: Number(document.getElementById('slotP').value)||1, campus: document.getElementById('slotCampus').value, level: document.getElementById('slotLvl').value, subject: sub, teacher: document.getElementById('slotTch').value || 'Staff' });
-    saveAll(); toast('Timetable slot added.'); render();
+    const sub = document.getElementById('slotSub').value.trim();
+    if (!sub) return toast('Enter a subject or workshop name.');
+    const day = document.getElementById('slotDay').value;
+    const period = Number(document.getElementById('slotP').value) || 1;
+    const span = Number(document.getElementById('slotSpan').value) || 1;
+    if (ttConfig.blockWedExtra && day === 'Wed' && (period === 5 || period === 6)) {
+      return toast('Wednesday Periods 5–6 (1–3 PM) are blocked for Extracurriculars.');
+    }
+    ttSlots.push({
+      id: 'T' + Date.now(), day, period, span,
+      campus: document.getElementById('slotCampus').value || 'Main Campus',
+      level: document.getElementById('slotLvl').value || 'Form 5',
+      subject: sub,
+      teacher: document.getElementById('slotTch').value.trim() || 'Staff'
+    });
+    ttConfig.published = false;
+    saveAll();
+    const conf = getTTConflicts().size;
+    toast(conf ? `Slot added — ⚠️ ${conf} teacher conflict(s) detected!` : 'Timetable slot added.');
+    render();
   }
+  function removeTTSlot(id) {
+    ttSlots = ttSlots.filter(x => x.id !== id);
+    saveAll(); toast('Slot removed.'); render();
+  }
+  function findReplacements() {
+    const day = document.getElementById('absDay').value;
+    const period = Number(document.getElementById('absPeriod').value) || 1;
+    const subject = document.getElementById('absSubject').value.trim();
+    const absent = document.getElementById('absTeacher').value.trim() || 'Teacher';
+    const free = getFreeTeachersFor(day, period, subject);
+    const mount = document.getElementById('replacementResults');
+    if (!free.length) {
+      mount.innerHTML = `<div class="notice-lock">No free teachers found for ${day} P${period}. You can still manually assign a supervisor.</div>`;
+      return;
+    }
+    mount.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <strong style="font-size:0.78rem;">Free Teachers:</strong>
+      ${free.map(f => `<button type="button" class="btn ${f.sameSubject?'btn-emerald':'btn-outline'} btn-sm" onclick="assignReplacement('${day}',${period},'${subject.replace(/'/g,"\\'")}','${absent.replace(/'/g,"\\'")}','${f.name.replace(/'/g,"\\'")}')">${f.name} ${f.sameSubject?'★':'(Supervisor)'}</button>`).join('')}
+    </div>`;
+  }
+  function assignReplacement(day, period, subject, absent, replacement) {
+    ttAbsences.unshift({ day, period, subject: subject || 'Supervision', absent, replacement, date: new Date().toISOString().slice(0,10) });
+    saveAll(); toast(`${replacement} assigned to cover ${absent} (${day} P${period}).`); render();
+  }
+
   function uploadLib() {
-    const h = document.getElementById('libHead').value.trim(); if (!h) return toast('Enter document heading.');
+    if (!isStaff()) return toast('Only Teachers and Admins can upload resources.');
+    const h = document.getElementById('libHead').value.trim();
+    if (!h) return toast('Enter document / resource heading.');
     const f = document.getElementById('libFile').files[0];
-    library.unshift({ id: 'L' + Date.now(), heading: h, section: document.getElementById('libSec').value, fileName: f ? f.name : 'uploaded_resource.pdf', by: currentUser.name, date: new Date().toISOString().slice(0,10) });
-    saveAll(); toast('Document uploaded!'); render();
+    const link = document.getElementById('libLink').value.trim();
+    if (!f && !link) return toast('Please attach a file or paste a YouTube / Google Drive link.');
+
+    const saveEntry = (fileName, sizeText) => {
+      library.unshift({
+        id: 'L' + Date.now(), heading: h,
+        section: document.getElementById('libSec').value,
+        fileName: fileName || 'External Link', sizeText: sizeText || '',
+        link, by: currentUser.name, date: new Date().toISOString().slice(0,10)
+      });
+      saveAll(); toast('Resource added to Digital Library!'); render();
+    };
+
+    if (!f) return saveEntry('External Link', '');
+    if (f.type.startsWith('video/')) return toast('Direct video uploads are disabled. Paste a YouTube or Google Drive link instead.');
+    const maxDocBytes = 10 * 1024 * 1024;
+    if (f.size > maxDocBytes) return toast('File exceeds the 10 MB limit. Compress it or use a Google Drive link.');
+    if (f.type.startsWith('image/') && f.size > 2 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1400 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => {
+            const mb = (blob.size / (1024*1024)).toFixed(1);
+            saveEntry(f.name, `Compressed ${mb} MB`);
+          }, 'image/jpeg', 0.72);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+      return;
+    }
+    saveEntry(f.name, `${(f.size / (1024*1024)).toFixed(2)} MB`);
   }
+
   function markAtt(id, st) { attendance[state.rollDate] = attendance[state.rollDate] || {}; attendance[state.rollDate][id] = st; saveAll(); render(); }
   function addDisc() {
     const s = students.find(x => x.id === document.getElementById('dStu').value);
@@ -1547,126 +1956,7 @@
     reader.readAsDataURL(file);
   }
 
-  // =========================================================================
-  // 2. LIVE SUPABASE MULTI-SCHOOL HELPERS (Enforced by RLS)
-  // =========================================================================
-  async function camEduSignIn(email, password) {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    currentUser = data.user;
-    await loadUserContext();
-    return { user: currentUser, profile: currentProfile, school: currentSchool };
-  }
-
-  async function camEduSignOut() {
-    await sb.auth.signOut();
-    currentUser = null;
-    currentProfile = null;
-    currentSchool = null;
-  }
-
-  async function loadUserContext() {
-    if (!sb) return null;
-    const { data: { user } } = await sb.auth.getUser();
-    if (!user) return null;
-
-    const { data: profile, error: profErr } = await sb
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    if (profErr) {
-      console.error('Profile load error:', profErr.message);
-      return null;
-    }
-    currentProfile = profile;
-    if (profile.role) state.role = profile.role;
-
-    if (profile.school_id) {
-      const { data: school, error: schErr } = await sb
-        .from('schools')
-        .select('*')
-        .eq('id', profile.school_id)
-        .single();
-
-      if (!schErr && school) {
-        currentSchool = school;
-        document.getElementById('lockedSchoolBadge').textContent = `${school.name} (${school.school_code || school.id})`;
-      }
-    }
-
-    return { user, profile: currentProfile, school: currentSchool };
-  }
-
-  async function createSchool(schoolPayload) {
-    const { data, error } = await sb.from('schools').insert([schoolPayload]).select().single();
-    if (error) throw error;
-    return data;
-  }
-
-  async function fetchClasses() {
-    const { data, error } = await sb.from('classes').select('*').order('name');
-    if (error) throw error;
-    return data;
-  }
-
-  async function fetchStudents() {
-    const { data, error } = await sb.from('students').select('*, classes(name, series, specialty)').order('full_name');
-    if (error) throw error;
-    return data;
-  }
-
-  async function submitAdmission(admissionPayload) {
-    const { data, error } = await sb.from('admissions').insert([admissionPayload]).select().single();
-    if (error) throw error;
-    return data;
-  }
-
-  async function saveScore({ school_id, student_id, class_id, subject, term, mark, coef }) {
-    const { data, error } = await sb
-      .from('scores')
-      .upsert(
-        [{
-          school_id,
-          student_id,
-          class_id,
-          subject,
-          term,
-          mark,
-          coef: coef || 1,
-          teacher_id: currentUser?.id
-        }],
-        { onConflict: 'student_id,subject,term' }
-      )
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-
-  async function recordFeePayment(feePayload) {
-    const { data, error } = await sb
-      .from('fee_ledger')
-      .insert([{ ...feePayload, recorded_by: currentUser?.id, status: 'valid' }])
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-
-  async function voidFeeReceipt(receiptId, reason) {
-    const { data, error } = await sb
-      .from('fee_ledger')
-      .update({ status: 'voided', void_reason: reason })
-      .eq('id', receiptId)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-
-  // ===== BOOTSTRAP (SUPPORTS DIRECT ?apply=SCHOOL_CODE LINK) =====
+  // ===== BOOTSTRAP =====
   syncSchoolDropdowns();
   const urlApply = new URLSearchParams(window.location.search).get('apply');
   if (urlApply) {
