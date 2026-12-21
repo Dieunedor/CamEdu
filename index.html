@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu v5.1 — Cameroon School Management System</title>
+  <title>CamEdu v5.2 — Cameroon School Management System</title>
   <!-- Supabase JS Client v2 (Production) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -81,6 +81,11 @@
     }
     .invite-code-box label { color: #5b21b6 !important; }
     .invite-code-hint { display: block; font-size: 0.74rem; color: #4c1d95; margin-top: 4px; line-height: 1.35; }
+    .code-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800; letter-spacing: 0.7px; background: #f1f5f9;
+      padding: 3px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #0f172a;
+    }
 
     /* ===== BOLD, HIGH-VISIBILITY AUTH FOOTER BRANDING ===== */
     .auth-footer {
@@ -213,7 +218,6 @@
     }
     .tab-btn:hover { transform: translateY(-1px); }
 
-    /* Tab Color Palette Variants */
     .tab-blue { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
     .tab-blue.active { background: #1d4ed8; color: #fff; border-color: #1e3a8a; box-shadow: 0 4px 10px rgba(29,78,216,0.3); }
 
@@ -241,7 +245,6 @@
     .tab-slate { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
     .tab-slate.active { background: #334155; color: #fff; border-color: #0f172a; box-shadow: 0 4px 10px rgba(51,65,85,0.3); }
 
-    /* Fallback active state */
     .tab-btn.active { color: #fff; }
 
     .export-bar {
@@ -298,7 +301,7 @@
     .tt-slot.tt-span3 { border-left-width: 8px; }
     .tt-del-btn { position: absolute; top: 3px; right: 5px; background: none; border: none; color: var(--danger); font-weight: 900; cursor: pointer; font-size: 0.82rem; }
 
-    /* ===== COMPACT UNIQUE LETTERHEADS (SQUEEZED LINE SPACING) ===== */
+    /* ===== COMPACT UNIQUE LETTERHEADS ===== */
     .doc-sheet { width: 100%; margin: 0 auto 12px auto; background: #fff; padding: 9px 11px; page-break-after: always; }
     .doc-sheet:last-child { page-break-after: auto; }
     .lh-box { margin-bottom: 6px; line-height: 1.12; font-size: 10px; color: #1e293b; }
@@ -387,7 +390,7 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v5.1 Production</p>
+      <p class="auth-sub">Cameroon School Management System • v5.2 Production</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
@@ -506,7 +509,7 @@
       <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
-        <p>CamEdu v5.1 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
+        <p>CamEdu v5.2 protects learner, guardian, and staff records under Cameroon data-confidentiality standards.</p>
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
           <li><strong>Strict Role &amp; Tenant Locks:</strong> Once signed in, your School Code and Role are locked server-side via Supabase Row Level Security (RLS).</li>
@@ -580,7 +583,7 @@
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.1</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
+        <strong>CamEdu v5.2</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped via authenticated sessions and Supabase Row Level Security.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -658,15 +661,15 @@
     lbl.textContent = rule.label;
     inp.placeholder = rule.example;
     hint.textContent = rule.prefix
-      ? `Enter the one-time code issued by your school or CamEdu admin (must start with "${rule.prefix}", e.g., ${rule.example}).`
-      : `Enter the one-time staff identification code issued by your school or CamEdu admin.`;
+      ? `Enter the one-time code issued by your school or CamEdu admin (starts with "${rule.prefix}", case-insensitive).`
+      : `Enter the one-time staff identification code issued by your school or CamEdu admin (case-insensitive).`;
   }
 
   // ===== SAFE LOCAL CACHE =====
   const store = (() => {
     const mem = {};
     let ok = false;
-    try { localStorage.setItem('__ce51p', '1'); localStorage.removeItem('__ce51p'); ok = true; } catch (e) {}
+    try { localStorage.setItem('__ce52p', '1'); localStorage.removeItem('__ce52p'); ok = true; } catch (e) {}
     return {
       ok,
       get: (k, fb) => {
@@ -696,10 +699,8 @@
     'Industrial / Vocational (ITVEE / ATVE / CAP / F-Series)': ['Electrical Power Systems (F3)', 'Electronics (F2)', 'Building Construction (F4)', 'Computer Engineering / Mechanics (F1)']
   };
 
-  // Live schools array populated from public.schools in Supabase (no hardcoded demo schools)
-  let schools = store.get('ce51p_schools', []);
+  let schools = store.get('ce52p_schools', []);
 
-  // Normalize a row from public.schools into the internal app shape
   function normalizeSchoolRow(row) {
     const type = (row.school_type || row.type || 'secondary').toLowerCase() === 'primary' ? 'primary' : 'secondary';
     return {
@@ -721,26 +722,16 @@
     };
   }
 
-  // Fetch live schools from public.schools on startup
   async function loadSchoolsFromSupabase() {
-    if (!sb) {
-      syncSchoolDropdowns();
-      return [];
-    }
-    const { data, error } = await sb
-      .from('schools')
-      .select('*')
-      .order('name', { ascending: true });
-
+    if (!sb) { syncSchoolDropdowns(); return []; }
+    const { data, error } = await sb.from('schools').select('*').order('name', { ascending: true });
     if (error) {
       console.warn('Could not load schools from Supabase Data API:', error.message);
-      syncSchoolDropdowns();
-      return [];
+      syncSchoolDropdowns(); return [];
     }
-
     if (Array.isArray(data) && data.length) {
       schools = data.map(normalizeSchoolRow);
-      store.set('ce51p_schools', schools);
+      store.set('ce52p_schools', schools);
     } else {
       schools = [];
     }
@@ -748,13 +739,17 @@
     return schools;
   }
 
-  let students = store.get('ce51p_students', []);
-  let admissions = store.get('ce51p_adm', []);
-  let attendance = store.get('ce51p_att', {});
-  let discipline = store.get('ce51p_disc', []);
-  let announcements = store.get('ce51p_ann', []);
-  let ledger = store.get('ce51p_ledger', []);
-  let ttConfig = store.get('ce51p_ttcfg', {
+  let students = store.get('ce52p_students', []);
+  let admissions = store.get('ce52p_adm', []);
+  let attendance = store.get('ce52p_att', {});
+  let discipline = store.get('ce52p_disc', []);
+  let announcements = store.get('ce52p_ann', []);
+  let ledger = store.get('ce52p_ledger', []);
+  let inviteCodes = [];
+  let inviteCodesLoading = false;
+  let inviteCodesError = '';
+  let lastGeneratedBatch = [];
+  let ttConfig = store.get('ce52p_ttcfg', {
     preset: 'secondary',
     startTime: '07:30',
     endTime: '17:30',
@@ -765,10 +760,10 @@
     blockWedExtra: true,
     published: false
   });
-  let ttSlots = store.get('ce51p_ttslots', []);
-  let ttAbsences = store.get('ce51p_ttabs', []);
-  let library = store.get('ce51p_lib', []);
-  let marksLocked = store.get('ce51p_locks', {});
+  let ttSlots = store.get('ce52p_ttslots', []);
+  let ttAbsences = store.get('ce52p_ttabs', []);
+  let library = store.get('ce52p_lib', []);
+  let marksLocked = store.get('ce52p_locks', {});
 
   let currentUser = null;
   let currentProfile = null;
@@ -779,6 +774,7 @@
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
     admTab: 'queue',
     admFilter: 'ALL',
+    invFilter: 'ALL',
     clsFilterLvl: 'ALL', clsFilterCat: 'ALL', clsFilterStream: 'ALL',
     scoreClass: 'ALL', scoreSubject: 'Mathematics', scoreMode: 'filled',
     rollDate: new Date().toISOString().slice(0,10), rollClass: 'ALL',
@@ -790,7 +786,7 @@
     ttFilterTeacher: '',
     search: {
       adm: '', cls: '', scores: '', rc: '', tr: '',
-      roll: '', disc: '', fees: '', bal: '', lib: '', ann: ''
+      roll: '', disc: '', fees: '', bal: '', lib: '', ann: '', inv: ''
     }
   };
 
@@ -800,21 +796,11 @@
     if (found) return found;
     if (currentSchool) return currentSchool;
     return schools[0] || {
-      id: id || 'UNASSIGNED',
-      code: 'PENDING',
-      name: 'School Not Loaded',
-      type: 'secondary',
-      system: 'Bilingual',
-      ministry: 'MINESEC',
-      motto: 'Discipline, Hard Work & Excellence',
-      address: '',
-      phone: '',
-      primaryColor: '#0f3d5e',
-      accentColor: '#d97706',
-      lhStyle: 'classic',
-      logoType: 'shield',
-      logoDataUrl: '',
-      tuition: 45000
+      id: id || 'UNASSIGNED', code: 'PENDING', name: 'School Not Loaded',
+      type: 'secondary', system: 'Bilingual', ministry: 'MINESEC',
+      motto: 'Discipline, Hard Work & Excellence', address: '', phone: '',
+      primaryColor: '#0f3d5e', accentColor: '#d97706', lhStyle: 'classic',
+      logoType: 'shield', logoDataUrl: '', tuition: 45000
     };
   }
   function isPrimary(sch = getSchool()) { return sch.type === 'primary'; }
@@ -825,6 +811,7 @@
     return {
       super_admin: 'Super Admin',
       principal: leaderTitle(sch),
+      head_teacher: 'Head Teacher',
       secretary: 'Secretary / IT',
       bursar: 'Bursar',
       discipline: 'Discipline Master',
@@ -840,15 +827,155 @@
   function isTeacherAssignedTo(level) { return assignedClasses().includes(level); }
   function isStaff() { return state.role !== 'student'; }
 
-  function canAdmit() { return ['super_admin', 'principal', 'bursar', 'secretary'].includes(state.role); }
-  function canCollectFees() { return ['super_admin', 'principal', 'bursar'].includes(state.role); }
-  function canLockMarks() { return ['super_admin', 'principal'].includes(state.role); }
-  function canAccessTranscripts() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
-  function canShareReportCard() { return ['super_admin', 'principal', 'secretary', 'teacher', 'student'].includes(state.role); }
-  function canEditTT() { return ['super_admin', 'principal', 'secretary', 'bursar'].includes(state.role); }
-  function canEditBrand() { return ['super_admin', 'principal', 'secretary'].includes(state.role); }
+  function canAdmit() { return ['super_admin', 'principal', 'head_teacher', 'bursar', 'secretary'].includes(state.role); }
+  function canManageInvites() { return ['super_admin', 'principal', 'head_teacher'].includes(state.role); }
+  function canCollectFees() { return ['super_admin', 'principal', 'head_teacher', 'bursar'].includes(state.role); }
+  function canLockMarks() { return ['super_admin', 'principal', 'head_teacher'].includes(state.role); }
+  function canAccessTranscripts() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
+  function canShareReportCard() { return ['super_admin', 'principal', 'head_teacher', 'secretary', 'teacher', 'student'].includes(state.role); }
+  function canEditTT() { return ['super_admin', 'principal', 'head_teacher', 'secretary', 'bursar'].includes(state.role); }
+  function canEditBrand() { return ['super_admin', 'principal', 'head_teacher', 'secretary'].includes(state.role); }
   function isClassMarksLocked(level) { return !!marksLocked[`${state.schoolId}::${level}`]; }
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
+
+  // ===== INVITE CODES HELPERS =====
+  function inviteStatusOf(c) {
+    if (c.revoked_at) return 'Revoked';
+    if (c.used_at) return 'Used';
+    if (c.expires_at && new Date(c.expires_at).getTime() <= Date.now()) return 'Expired';
+    return 'Active';
+  }
+  function inviteStatusBadge(st) {
+    if (st === 'Active') return 'badge-ok';
+    if (st === 'Used') return 'badge-info';
+    if (st === 'Expired') return 'badge-warn';
+    return 'badge-danger';
+  }
+  async function loadInviteCodes() {
+    if (!canManageInvites()) return;
+    inviteCodesError = '';
+    if (!sb) {
+      inviteCodes = store.get('ce52p_invites', []);
+      return;
+    }
+    inviteCodesLoading = true;
+    let query = sb.from('invite_codes').select('*').order('created_at', { ascending: false }).limit(500);
+    if (state.role !== 'super_admin' && state.schoolId) {
+      query = query.eq('school_id', state.schoolId);
+    }
+    const { data, error } = await query;
+    inviteCodesLoading = false;
+    if (error) {
+      inviteCodesError = error.message;
+      console.warn('Could not load invite_codes:', error.message);
+      return;
+    }
+    inviteCodes = Array.isArray(data) ? data : [];
+  }
+  async function handleGenerateInvites(e) {
+    e.preventDefault();
+    if (!canManageInvites()) return toast('Access denied.');
+    const selVal = document.getElementById('invRoleSel').value;
+    const [prefix, role] = selVal.split('|');
+    const qty = Math.max(1, Math.min(500, Number(document.getElementById('invQty').value) || 1));
+    const targetSchoolId = (state.role === 'super_admin' && document.getElementById('invSchoolSel'))
+      ? document.getElementById('invSchoolSel').value
+      : state.schoolId;
+    if (!targetSchoolId) return toast('Please select a valid school first.');
+
+    const btn = document.getElementById('invGenBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
+
+    if (sb) {
+      const { data, error } = await sb.rpc('generate_invite_codes', {
+        p_school_id: targetSchoolId,
+        p_prefix: prefix,
+        p_role: role,
+        p_quantity: qty
+      });
+      if (btn) { btn.disabled = false; btn.textContent = 'Generate Codes'; }
+      if (error) {
+        toast('Error generating codes: ' + error.message);
+        return;
+      }
+      lastGeneratedBatch = Array.isArray(data) ? data : [];
+      toast(`Generated ${lastGeneratedBatch.length || qty} code(s) for ${role}!`);
+      await loadInviteCodes();
+      render();
+    } else {
+      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const batch = [];
+      for (let i = 0; i < qty; i++) {
+        let suf = '';
+        for (let j = 0; j < 6; j++) suf += chars[Math.floor(Math.random() * chars.length)];
+        const row = {
+          code: `${prefix}-${suf}`, school_id: targetSchoolId, role,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 210 * 86400000).toISOString(),
+          used_at: null, revoked_at: null
+        };
+        inviteCodes.unshift(row);
+        batch.push(row);
+      }
+      lastGeneratedBatch = batch;
+      store.set('ce52p_invites', inviteCodes);
+      if (btn) { btn.disabled = false; btn.textContent = 'Generate Codes'; }
+      toast(`Generated ${batch.length} local code(s).`);
+      render();
+    }
+  }
+  async function handleRevokeInvite(code) {
+    if (!canManageInvites()) return;
+    if (!confirm(`Revoke unused code ${code}? Once revoked, nobody can sign up with it.`)) return;
+    if (sb) {
+      const { error } = await sb.rpc('revoke_invite_code', { p_code: code });
+      if (error) return toast('Revoke failed: ' + error.message);
+      toast(`Code ${code} revoked.`);
+      await loadInviteCodes();
+      render();
+    } else {
+      const row = inviteCodes.find(c => c.code === code && !c.used_at);
+      if (row) { row.revoked_at = new Date().toISOString(); store.set('ce52p_invites', inviteCodes); }
+      toast(`Code ${code} revoked.`);
+      render();
+    }
+  }
+  function copyInviteCode(code) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => toast(`Copied ${code}!`)).catch(() => fallbackCopy(code));
+    } else fallbackCopy(code);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(`Copied ${text}!`); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function exportInvitesCSV() {
+    const rows = getFilteredInvites();
+    const cols = ['Code', 'Role', 'Status', 'School', 'Created', 'Expires (Unused)'];
+    const csvRows = rows.map(c => {
+      const schName = (schools.find(s => s.id === c.school_id) || {}).name || c.school_id;
+      return [
+        c.code, c.role, inviteStatusOf(c), schName,
+        (c.created_at || '').slice(0, 10), (c.expires_at || '').slice(0, 10)
+      ];
+    });
+    const csv = [cols, ...csvRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `CamEdu_Invite_Codes.csv`;
+    a.click();
+    toast(`Exported ${rows.length} invite code(s) to CSV.`);
+  }
+  function getFilteredInvites() {
+    return inviteCodes.filter(c => {
+      const st = inviteStatusOf(c);
+      if (state.invFilter !== 'ALL' && st !== state.invFilter) return false;
+      const schName = (schools.find(s => s.id === c.school_id) || {}).name || '';
+      return matchQuery(state.search.inv, [c.code, c.role, st, schName]);
+    });
+  }
 
   function avgOf(s) {
     if (!s.subjects || !s.subjects.length) return 0;
@@ -877,10 +1004,10 @@
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacyModal').classList.add('open'); }
   function saveAll() {
-    store.set('ce51p_schools', schools); store.set('ce51p_students', students); store.set('ce51p_adm', admissions);
-    store.set('ce51p_att', attendance); store.set('ce51p_disc', discipline); store.set('ce51p_ann', announcements);
-    store.set('ce51p_ledger', ledger); store.set('ce51p_ttcfg', ttConfig); store.set('ce51p_ttslots', ttSlots);
-    store.set('ce51p_ttabs', ttAbsences); store.set('ce51p_lib', library); store.set('ce51p_locks', marksLocked);
+    store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
+    store.set('ce52p_att', attendance); store.set('ce52p_disc', discipline); store.set('ce52p_ann', announcements);
+    store.set('ce52p_ledger', ledger); store.set('ce52p_ttcfg', ttConfig); store.set('ce52p_ttslots', ttSlots);
+    store.set('ce52p_ttabs', ttAbsences); store.set('ce52p_lib', library); store.set('ce52p_locks', marksLocked);
   }
 
   function getTTConflicts() {
@@ -1121,6 +1248,7 @@
     currentUser = null;
     currentProfile = null;
     currentSchool = null;
+    inviteCodes = [];
     const signInForm = document.getElementById('signInForm');
     if (signInForm) signInForm.reset();
     document.getElementById('loginEmail').value = '';
@@ -1130,7 +1258,6 @@
     document.getElementById('authScreen').style.display = 'flex';
   }
 
-  // ===== HARDENED SESSION & REAL UUID TENANT BINDING (NO 'principal' FALLBACK) =====
   async function onSessionReady(user) {
     const meta = user.user_metadata || {};
     let profile = null;
@@ -1169,7 +1296,6 @@
     const resolvedName = (profile && profile.full_name) || meta.full_name || user.email.split('@')[0];
     const resolvedSchoolId = (profile && profile.school_id) || meta.school_id || '';
 
-    // Refresh live school list if needed, and bind the real Supabase school UUID
     if (sb && resolvedSchoolId) {
       const { data: schoolRow, error: schErr } = await sb
         .from('schools')
@@ -1182,7 +1308,7 @@
         const idx = schools.findIndex(s => s.id === currentSchool.id);
         if (idx >= 0) schools[idx] = currentSchool;
         else schools.unshift(currentSchool);
-        store.set('ce51p_schools', schools);
+        store.set('ce52p_schools', schools);
         syncSchoolDropdowns();
       } else {
         console.warn('Could not fetch linked school row:', schErr?.message);
@@ -1224,6 +1350,10 @@
 
     const sch = getSchool();
     document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+
+    if (canManageInvites()) {
+      loadInviteCodes().then(() => { if (state.page === 'invites') render(); });
+    }
 
     render();
   }
@@ -1486,10 +1616,17 @@
     items.push(
       { id: 'academics', label: 'Academics & Library' },
       { id: 'ops', label: state.role === 'student' ? 'Announcements' : 'Daily Ops & Discipline' },
-      { id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' },
-      { id: 'profile', label: 'User Profile' }
+      { id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' }
     );
+    if (canManageInvites()) items.push({ id: 'invites', label: 'Invite Codes' });
+    items.push({ id: 'profile', label: 'User Profile' });
     return items;
+  }
+
+  function openInvitesPage() {
+    state.page = 'invites';
+    render();
+    loadInviteCodes().then(() => { if (state.page === 'invites') render(); });
   }
 
   function render() {
@@ -1503,7 +1640,7 @@
 
     const menu = getMenu();
     if (!menu.find(m => m.id === state.page)) state.page = 'dashboard';
-    document.getElementById('sidebarNav').innerHTML = menu.map(m => `<button type="button" class="nav-btn ${state.page===m.id?'active':''}" onclick="state.page='${m.id}';render();">${m.label}</button>`).join('');
+    document.getElementById('sidebarNav').innerHTML = menu.map(m => `<button type="button" class="nav-btn ${state.page===m.id?'active':''}" onclick="${m.id==='invites'?'openInvitesPage()':`state.page='${m.id}';render();`}">${m.label}</button>`).join('');
     document.getElementById('pageTitle').textContent = menu.find(m => m.id === state.page).label;
 
     const el = document.getElementById('appContent'), list = schoolStudents();
@@ -1530,6 +1667,100 @@
         <div class="card">
           <h3>Recent Announcements</h3>
           ${visAnn.length ? visAnn.slice(0,3).map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <small>(${a.role})</small> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${a.date}</small><p style="margin-top:3px;font-size:0.84rem;">${a.text}</p></div>`).join('') : '<p style="font-size:0.84rem;color:var(--muted);">No announcements yet.</p>'}
+        </div>`;
+
+    } else if (state.page === 'invites' && canManageInvites()) {
+      const filteredInv = getFilteredInvites();
+      const invFilterColors = { ALL: 'tab-slate', Active: 'tab-emerald', Used: 'tab-blue', Expired: 'tab-amber', Revoked: 'tab-rose' };
+      el.innerHTML = `
+        <div class="card no-print">
+          <h3>Generate Unique Identification Codes</h3>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+            Codes are <strong>case-insensitive</strong>, <strong>one-time-use</strong>, expire automatically after <strong>7 months if unused</strong>, and once redeemed the user's account lasts forever unless revoked.
+          </p>
+          <form onsubmit="handleGenerateInvites(event)">
+            <div class="grid grid-3" style="align-items:end;">
+              ${state.role === 'super_admin' ? `
+              <div class="form-group" style="margin:0;">
+                <label>Target School *</label>
+                <select id="invSchoolSel">
+                  ${schools.map(s => `<option value="${s.id}" ${s.id===state.schoolId?'selected':''}>${s.name} (${s.code || s.id})</option>`).join('')}
+                </select>
+              </div>` : ''}
+              <div class="form-group" style="margin:0;">
+                <label>Role / Prefix *</label>
+                <select id="invRoleSel">
+                  <option value="TCHR|teacher">Teacher (TCHR-XXXXXX)</option>
+                  <option value="PUPL|student">Pupil — Primary (PUPL-XXXXXX)</option>
+                  <option value="STDT|student">Student — Secondary/Tech (STDT-XXXXXX)</option>
+                  <option value="PCL|principal">Principal (PCL-XXXXXX)</option>
+                  <option value="HTCR|head_teacher">Head Teacher (HTCR-XXXXXX)</option>
+                  <option value="SEC|secretary">Secretary / IT (SEC-XXXXXX)</option>
+                  <option value="BRS|bursar">Bursar (BRS-XXXXXX)</option>
+                  <option value="DSC|discipline">Discipline Master (DSC-XXXXXX)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Quantity (1 – 500) *</label>
+                <input type="number" id="invQty" value="1" min="1" max="500" required />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <button type="submit" class="btn btn-emerald btn-block" id="invGenBtn">Generate Codes</button>
+              </div>
+            </div>
+          </form>
+          ${lastGeneratedBatch.length ? `
+          <div style="margin-top:12px;padding:10px 12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:9px;">
+            <strong style="color:#065f46;font-size:0.82rem;">Just Generated (${lastGeneratedBatch.length}):</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              ${lastGeneratedBatch.slice(0,20).map(b => `<button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${b.code}')">📋 ${b.code}</button>`).join('')}
+              ${lastGeneratedBatch.length > 20 ? `<span class="badge badge-ok">+${lastGeneratedBatch.length - 20} more in table below</span>` : ''}
+            </div>
+          </div>` : ''}
+        </div>
+
+        <div class="export-bar">
+          <span style="font-size:0.83rem;font-weight:800;color:var(--primary);">Invite Codes Directory (${inviteCodes.length} total)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadInviteCodes().then(()=>render())">↻ Refresh</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="exportInvitesCSV()">📊 Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print</button>
+          </div>
+        </div>
+
+        ${inviteCodesError ? `<div class="lock-banner">Supabase note: ${inviteCodesError}. If RLS is enabled on <code>public.invite_codes</code>, add a SELECT policy for admins or run via Supabase SQL Editor.</div>` : ''}
+
+        ${renderSearchBar('inv', 'Search by code, role, status (Active/Used/Expired/Revoked), or school...', `${filteredInv.length} shown`)}
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h3 style="margin:0;">Issued Identification Codes (${filteredInv.length})</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${['ALL','Active','Used','Expired','Revoked'].map(st=>`<button type="button" class="tab-btn ${invFilterColors[st]} ${state.invFilter===st?'active':''}" onclick="state.invFilter='${st}';render();">${st === 'ALL' ? 'All' : st}</button>`).join('')}
+            </div>
+          </div>
+          ${inviteCodesLoading ? '<p style="color:var(--muted);padding:10px 0;">Loading invite codes...</p>' : `
+          <table>
+            <thead><tr><th>Code</th><th>Role</th><th>School</th><th>Status</th><th>Created</th><th>Expires (Unused)</th><th class="no-print">Actions</th></tr></thead>
+            <tbody>
+              ${filteredInv.map(c => {
+                const st = inviteStatusOf(c);
+                const schName = (schools.find(s => s.id === c.school_id) || {}).name || (c.school_id ? c.school_id.slice(0,8) + '…' : '—');
+                return `<tr>
+                  <td><span class="code-mono">${c.code}</span></td>
+                  <td>${c.role}</td>
+                  <td><small>${schName}</small></td>
+                  <td><span class="badge ${inviteStatusBadge(st)}">${st}</span></td>
+                  <td><small>${(c.created_at || '').slice(0,10)}</small></td>
+                  <td><small>${(c.expires_at || '').slice(0,10)}</small></td>
+                  <td class="no-print" style="white-space:nowrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${c.code}')">Copy</button>
+                    ${st === 'Active' ? `<button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${c.code}')">Revoke</button>` : ''}
+                  </td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No invite codes match this filter yet.</td></tr>'}
+            </tbody>
+          </table>`}
         </div>`;
 
     } else if (state.page === 'admissions') {
@@ -2101,7 +2332,7 @@
     reader.readAsDataURL(file);
   }
 
-  // ===== BOOTSTRAP (LIVE SUPABASE SCHOOLS LOAD) =====
+  // ===== BOOTSTRAP =====
   (async function bootstrap() {
     syncSchoolDropdowns();
     await loadSchoolsFromSupabase();
