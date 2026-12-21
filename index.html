@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CamEdu v5.2 — Cameroon School Management System</title>
+  <meta name="description" content="CamEdu is a school management system for Cameroon nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, report cards, transcripts, and fee receipts." />
+  <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
+  <meta name="author" content="Dieunedor Nkwelle" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="CamEdu — Cameroon School Management System" />
+  <meta property="og:description" content="Manage admissions, attendance, timetables, report cards, transcripts, and fee receipts for Cameroon schools." />
+  <meta property="og:type" content="website" />
   <!-- Supabase JS Client v2 (Production) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -47,7 +54,8 @@
     .auth-brand { display: flex; align-items: center; justify-content: center; gap: 11px; margin-bottom: 4px; }
     .auth-brand h1 { font-size: 2rem; color: var(--primary); letter-spacing: -0.5px; }
     .auth-brand h1 span { color: var(--accent); }
-    .auth-sub { text-align: center; font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; font-weight: 600; }
+    .auth-sub { text-align: center; font-size: 0.86rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .auth-tagline { text-align: center; font-size: 0.79rem; color: #334155; margin-bottom: 16px; line-height: 1.4; }
 
     /* Color-Coded Auth Tabs */
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; flex-wrap: wrap; }
@@ -391,6 +399,7 @@
         <h1>Cam<span>Edu</span></h1>
       </div>
       <p class="auth-sub">Cameroon School Management System • v5.2 Production</p>
+      <p class="auth-tagline">Admissions, attendance, timetables, report cards, and fee management for Cameroon schools.</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
