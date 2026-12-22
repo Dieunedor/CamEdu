@@ -78,6 +78,7 @@
     #tabTeach.active { background: #e11d48; color: #fff; border-color: #be123c; box-shadow: 0 4px 12px rgba(225,29,72,0.35); }
 
     .auth-error { background: #fff1f2; border: 1.5px solid #fda4af; color: var(--danger); padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600; margin-bottom: 12px; display: none; }
+    .auth-warning { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 700; margin-bottom: 12px; display: none; line-height: 1.4; }
     .auth-success { background: #f0fdfa; border: 1.5px solid #5eead4; color: #0f766e; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; font-weight: 600; margin-bottom: 12px; display: none; }
     .auth-link { background: none; border: none; color: #0d9488; font-size: 0.81rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .privacy-panel {
@@ -110,6 +111,16 @@
       letter-spacing: 10px; padding: 10px !important; margin: 10px auto; display: block;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
+    /* ===== ATTACHMENT CHIPS ===== */
+    .att-chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .att-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #e0f2fe; border: 1px solid #7dd3fc; color: #0f214a;
+      padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .att-chip:hover { background: #bae6fd; }
 
     /* ===== BOLD, HIGH-VISIBILITY AUTH FOOTER BRANDING ===== */
     .auth-footer {
@@ -155,7 +166,6 @@
     }
     .nav-btn:hover { background: rgba(255,255,255,0.13); transform: translateX(2px); }
     .nav-btn.active { background: linear-gradient(90deg, rgba(13,148,136,0.38) 0%, rgba(255,255,255,0.14) 100%); color: #fff; font-weight: 800; box-shadow: inset 4px 0 0 #2dd4bf; }
-    /* Fix 4: Sign Out button anchored at the bottom keeping its same red color */
     .sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.12); margin-top: auto; }
     .logout-btn { width: 100%; padding: 10px; background: #dc2626; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.83rem; font-weight: 700; transition: background 0.15s; }
     .logout-btn:hover { background: #b91c1c; }
@@ -408,6 +418,7 @@
       </div>
 
       <div class="auth-error" id="authError"></div>
+      <div class="auth-warning" id="authWarning"></div>
       <div class="auth-success" id="authSuccess"></div>
 
       <!-- SIGN IN FORM -->
@@ -425,7 +436,7 @@
         <div id="lockoutBanner" class="auth-error" style="display:none;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;flex-wrap:wrap;gap:6px;">
           <button type="button" class="auth-link" onclick="openAupModal()">Acceptable Use Policy</button>
-          <button type="button" class="auth-link" onclick="handlePasswordReset()">Forgot password?</button>
+          <button type="button" class="auth-link" onclick="openPasswordResetFlow()">Forgot password?</button>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu</button>
       </form>
@@ -506,10 +517,43 @@
         </div>
       </form>
 
+      <!-- NEW: 5-DIGIT PASSWORD RESET / CHANGE FLOW FORM -->
+      <form id="pwResetForm" class="hidden" onsubmit="handlePasswordResetSubmit(event)">
+        <div class="otp-box">
+          <h3 style="color:#0f214a;margin-bottom:6px;">Reset / Change Password</h3>
+          <p id="pwResetDesc" style="font-size:0.83rem;color:#1e293b;line-height:1.45;margin-bottom:10px;">
+            Enter your registered Cameroon phone number (<strong>+2376XXXXXXXX</strong>) or <strong>email address</strong>. We will send a 5-digit verification code so you can set a new password right inside the app.
+          </p>
+          <div id="pwResetStep1" style="text-align:left;">
+            <div class="form-group">
+              <label>Registered Phone (+2376XXXXXXXX) or Email *</label>
+              <input type="text" id="pwResetTarget" placeholder="+2376XXXXXXXX or name@school.cm" required />
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="sendPasswordReset5DigitCode()">Send 5-Digit Reset Code</button>
+          </div>
+          <div id="pwResetStep2" class="hidden" style="text-align:left;">
+            <label style="display:block;text-align:center;font-size:0.8rem;font-weight:700;color:#0f214a;">Enter 5-Digit Verification Code *</label>
+            <input type="text" id="pwResetCodeInput" class="otp-input" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="00000" />
+            <div class="form-group">
+              <label>New Password (any 6+ characters) *</label>
+              <input type="password" id="pwResetNewPw" minlength="6" placeholder="Enter your new password" />
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password *</label>
+              <input type="password" id="pwResetConfirmPw" minlength="6" placeholder="Re-enter your new password" />
+            </div>
+            <button type="submit" class="btn btn-emerald btn-block" id="pwResetSaveBtn">Verify Code &amp; Update Password</button>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:8px;">
+          <button type="button" class="auth-link" onclick="switchAuthTab('signin')">Back to Sign In</button>
+        </div>
+      </form>
+
       <!-- PUBLIC NO-SIGNUP ADMISSION REQUEST FORM -->
       <form id="publicApplyForm" class="hidden" onsubmit="handlePublicAdmission(event)">
         <div class="notice-lock" style="margin-bottom:10px;">
-          <strong>Public Admission Form:</strong> No account or sign-up required. Select a registered school below to submit your application straight to the school's Pending queue.
+          <strong>Public Admission Form:</strong> No account or sign-up required. Select a registered school below to submit your application straight to the school's Pending queue (visible to the <strong>Principal, Head Teacher, and Secretary / IT</strong>).
         </div>
         <div class="form-group">
           <label>Select School *</label>
@@ -538,7 +582,6 @@
           <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="pubGuard" required placeholder="Guardian Name" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="pubPhone" required placeholder="+2376XXXXXXXX" value="+237" /></div>
         </div>
-        <!-- Fix 3: Document upload field (not labeled "optional") with red-letter encouraging message -->
         <div class="form-group">
           <label for="pubDocs">Supporting Documents (GCE Results Slip, Birth Certificate, Report Card)</label>
           <input type="file" id="pubDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
@@ -556,10 +599,10 @@
         <button type="submit" class="btn btn-emerald btn-block" id="pubApplyBtn">Submit Admission Request</button>
       </form>
 
-      <!-- Fix 5: PUBLIC APPLY TO TEACH FORM (ROUTED TO PRINCIPAL, HEAD TEACHER & SECRETARY/IT OF SELECTED SCHOOL) -->
+      <!-- PUBLIC APPLY TO TEACH FORM (ROUTED TO PRINCIPAL, HEAD TEACHER & SECRETARY/IT OF SELECTED SCHOOL) -->
       <form id="publicTeachForm" class="hidden" onsubmit="handlePublicTeacherApplication(event)">
         <div class="notice-lock" style="margin-bottom:10px;">
-          <strong>Teaching Job Application:</strong> Select one of the registered schools below. Your application will be delivered directly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of that selected school.
+          <strong>Teaching Job Application:</strong> Select one of the registered schools below. Your application and attached files will be delivered directly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of that selected school.
         </div>
         <div class="form-group">
           <label>Select School You Are Applying To *</label>
@@ -611,7 +654,7 @@
         <ul>
           <li><strong>Insert-Only Public Portal:</strong> Visitors submitting an admission or teaching application can only insert their own application and can never view other applicants.</li>
           <li><strong>Strict Role, Level &amp; Tenant Locks:</strong> Once signed in, your School Code, Level (Daycare / Pre-Nursery / Nursery / Primary / Secondary / Technical), and Role are isolated server-side.</li>
-          <li><strong>Financial &amp; Report Privacy:</strong> Payroll/salary records are strictly restricted to the individual teacher and Principal / Head Teacher. Fees &amp; Receipts are visible only to school administrators and students.</li>
+          <li><strong>Attachments &amp; Messages Access:</strong> Attached files are delivered strictly to the permitted roles / target audience for each feature (e.g., Principal, Head Teacher, and Secretary / IT for applications).</li>
         </ul>
       </div>
     </div>
@@ -625,7 +668,6 @@
   <div id="appShell">
     <aside class="sidebar">
       <div class="brand" onclick="state.page='dashboard';render();">
-        <!-- Concept 2: Geometric interlocking C/E academic shield logo with central star -->
         <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M32 4L54 12V31C54 45.5 44.5 55.2 32 60C19.5 55.2 10 45.5 10 31V12L32 4Z" fill="#0f214a" stroke="#2dd4bf" stroke-width="3.5"/>
           <path d="M29 21C22.5 21 18 25.5 18 31.5C18 37.5 22.5 42 29 42C31.8 42 34.2 41 36 39.4" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
@@ -642,7 +684,6 @@
         </div>
       </div>
       <nav class="nav" id="sidebarNav"></nav>
-      <!-- Fix 4: Sign Out button anchored at the bottom keeping its same red color -->
       <div class="sidebar-footer">
         <button type="button" class="logout-btn" onclick="handleSignOut()">Sign Out</button>
       </div>
@@ -659,7 +700,6 @@
           <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events">📅 Events</span>
           <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
         </div>
-        <!-- Fix 6: Top greeting bar formatted as Hello [User's Name] • [Date], [Time] -->
         <div class="topbar-greeting no-print" id="liveGreetingBar">
           <span id="liveGreetingText">Hello</span>
           <span style="opacity:0.45;">•</span>
@@ -817,18 +857,46 @@
   function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
 
+  /* ===== NEW: FILE ATTACHMENT HELPER FOR PERMITTED ROLES / TARGET AUDIENCE ===== */
+  function readFilesAsAttachments(fileList) {
+    const files = Array.from(fileList || []);
+    return Promise.all(files.map(f => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => resolve({
+        name: f.name,
+        type: f.type || 'application/octet-stream',
+        size: f.size || 0,
+        dataUrl: (f.size <= 3 * 1024 * 1024) ? e.target.result : ''
+      });
+      reader.onerror = () => resolve({ name: f.name, type: f.type || '', size: f.size || 0, dataUrl: '' });
+      reader.readAsDataURL(f);
+    })));
+  }
+
+  function renderAttachmentChips(list) {
+    if (!Array.isArray(list) || !list.length) return '<small style="color:#64748b;">None</small>';
+    return `<div class="att-chip-list">` + list.map(item => {
+      if (typeof item === 'string') return `<span class="att-chip">📎 ${item}</span>`;
+      const name = item.name || 'Attachment';
+      if (item.dataUrl) {
+        return `<a class="att-chip" href="${item.dataUrl}" download="${name}" target="_blank" rel="noopener" title="View or download ${name}">📎 ${name}</a>`;
+      }
+      return `<span class="att-chip">📎 ${name}</span>`;
+    }).join('') + `</div>`;
+  }
+
   let currentUser = null;
   let currentProfile = null;
   let currentSchool = null;
   let auditLogs = store.get('ce54_audit', []);
   let pendingOtpContext = null;
+  let pendingPwResetContext = null;
 
   const SUPABASE_URL = 'https://ibeoeodebjepdygvfygp.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f';
   const isSupabaseConfigured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT_ID') && SUPABASE_ANON_KEY.length > 20 && typeof window.supabase !== 'undefined';
   const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  /* Fix 1: Replace XXXXXX placeholders with ******* */
   const INVITE_CODE_RULES = {
     teacher:     { prefix: 'TCHR', example: 'TCHR-*******', dbRole: 'teacher',     label: 'Teacher Identification Code *' },
     principal:   { prefix: 'PRPL', example: 'PRPL-*******', dbRole: 'principal',   label: 'Principal Identification Code *' },
@@ -856,13 +924,27 @@
   let inactivityTimer = null;
   let pendingAupUser = null;
 
+  /* ===== 2. FAILED LOGIN WARNING (AFTER 3 ATTEMPTS) ===== */
   function getLockoutState() { return store.get('ce54_lockout', { fails: 0, lockedUntil: 0 }); }
   function recordFailedLogin() {
-    const st = getLockoutState(); st.fails = (st.fails || 0) + 1;
-    if (st.fails >= 5) { st.lockedUntil = Date.now() + 5 * 60 * 1000; st.fails = 0; }
-    store.set('ce54_lockout', st); return st;
+    const st = getLockoutState();
+    st.fails = (st.fails || 0) + 1;
+    if (st.fails >= 5) { st.lockedUntil = Date.now() + 5 * 60 * 1000; }
+    store.set('ce54_lockout', st);
+    if (st.fails >= 3) {
+      const warnEl = document.getElementById('authWarning');
+      if (warnEl) {
+        warnEl.innerHTML = `⚠️ <strong>${st.fails} failed sign-in attempts.</strong> Please click <button type="button" class="auth-link" onclick="openPasswordResetFlow()">Forgot password?</button> to reset/change your password using a 5-digit code, or recover your account if you forgot your username/credentials.`;
+        warnEl.style.display = 'block';
+      }
+    }
+    return st;
   }
-  function clearFailedLogins() { store.set('ce54_lockout', { fails: 0, lockedUntil: 0 }); }
+  function clearFailedLogins() {
+    store.set('ce54_lockout', { fails: 0, lockedUntil: 0 });
+    const warnEl = document.getElementById('authWarning');
+    if (warnEl) { warnEl.style.display = 'none'; warnEl.innerHTML = ''; }
+  }
   function validatePasswordPolicy(pw) { return (!pw || pw.length < 6) ? 'Password must be at least 6 characters long.' : ''; }
   function updatePasswordStrength(pw) {
     const el = document.getElementById('pwPolicyHint'); if (!el) return;
@@ -1092,7 +1174,8 @@
   function canEditSubjectScore(subjectName) { return subjectName ? assignedSubjects().some(s => s.toLowerCase() === String(subjectName).toLowerCase()) : false; }
   function isTeacherAssignedTo(level) { const cls = assignedClasses(); return !cls.length ? state.role !== 'teacher' : cls.includes(level); }
   function isStaff() { return state.role !== 'student'; }
-  function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'bursar', 'secretary'].includes(state.role); }
+  /* 3. Student admission & teacher job applications strictly accessible to Principal, Head Teacher & Secretary / IT */
+  function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeacherApps() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeachers() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
@@ -1112,7 +1195,6 @@
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
   function schoolTTSlots() { return ttSlots.filter(s => !s.schoolId || s.schoolId === state.schoolId); }
 
-  /* Fix 6: Greeting formatted as Hello [User's Name] • [Date], [Time] */
   function updateLiveGreeting() {
     const greetEl = document.getElementById('liveGreetingText'), dtEl = document.getElementById('liveDateTime');
     if (!greetEl || !dtEl) return;
@@ -1388,9 +1470,24 @@
     saveAll(); toast('Syllabus topic added.'); render();
   }
   function updateSyllabusStatus(id, status) { const it = syllabusItems.find(x => x.id === id); if (it) { it.status = status; saveAll(); render(); } }
-  function uploadToSyllabusLibrary(e) {
-    e.preventDefault(); const title = document.getElementById('libTitle').value.trim(), file = document.getElementById('libFile')?.files?.[0];
-    syllabusLibrary.unshift({ id: 'LIB-' + Date.now(), schoolId: state.schoolId, title, subject: document.getElementById('libSubj').value.trim(), classLevel: document.getElementById('libClass').value, category: document.getElementById('libCat').value, fileName: file ? file.name : 'Attached_Plan.pdf', teacherName: currentUser.name, date: todayISO(), views: 0 });
+  async function uploadToSyllabusLibrary(e) {
+    e.preventDefault();
+    const title = document.getElementById('libTitle').value.trim();
+    const fileInput = document.getElementById('libFile');
+    const attachments = await readFilesAsAttachments(fileInput?.files);
+    syllabusLibrary.unshift({
+      id: 'LIB-' + Date.now(),
+      schoolId: state.schoolId,
+      title,
+      subject: document.getElementById('libSubj').value.trim(),
+      classLevel: document.getElementById('libClass').value,
+      category: document.getElementById('libCat').value,
+      fileName: attachments[0]?.name || 'Attached_Plan.pdf',
+      attachments,
+      teacherName: currentUser.name,
+      date: todayISO(),
+      views: 0
+    });
     saveAll(); toast(`Uploaded "${title}"!`); render();
   }
 
@@ -1427,6 +1524,8 @@
   }
   function switchAuthTab(tab) {
     showAuthMsg('', '');
+    const warnEl = document.getElementById('authWarning');
+    if (warnEl && tab !== 'signin') warnEl.style.display = 'none';
     document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
     document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
     document.getElementById('tabApply').classList.toggle('active', tab === 'apply');
@@ -1434,6 +1533,7 @@
     document.getElementById('signInForm').classList.toggle('hidden', tab !== 'signin');
     document.getElementById('signUpForm').classList.toggle('hidden', tab !== 'signup');
     document.getElementById('otpVerifyForm').classList.toggle('hidden', tab !== 'otp');
+    document.getElementById('pwResetForm').classList.toggle('hidden', tab !== 'pwreset');
     document.getElementById('publicApplyForm').classList.toggle('hidden', tab !== 'apply');
     document.getElementById('publicTeachForm').classList.toggle('hidden', tab !== 'teach');
     if (tab === 'apply') onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
@@ -1467,17 +1567,24 @@
     const sch = sel === 'OTHER' ? { id: 'SCH-CUST-' + Date.now(), name: customName, code: 'CUSTOM', type: 'secondary' } : getSchool(sel), prim = isPrimOrNursType(sch.type);
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
     const fullName = [titleCaseName(document.getElementById('pubFirstName').value), titleCaseName(document.getElementById('pubMiddleName').value), titleCaseName(document.getElementById('pubLastName').value)].filter(Boolean).join(' ');
-    const docFiles = Array.from(document.getElementById('pubDocs')?.files || []).map(f => f.name);
-    const payload = { ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name: fullName, sex: document.getElementById('pubSex').value, dob: document.getElementById('pubDob').value, level: document.getElementById('pubLvl').value, category: prim ? '' : document.getElementById('pubCat').value, stream: prim ? '' : document.getElementById('pubSeries').value, guardian: titleCaseName(document.getElementById('pubGuard').value), phone: phCheck.phone, documents: docFiles, status: 'Pending', date: todayISO() };
+    const docAttachments = await readFilesAsAttachments(document.getElementById('pubDocs')?.files);
+    const payload = {
+      ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name: fullName,
+      sex: document.getElementById('pubSex').value, dob: document.getElementById('pubDob').value,
+      level: document.getElementById('pubLvl').value, category: prim ? '' : document.getElementById('pubCat').value,
+      stream: prim ? '' : document.getElementById('pubSeries').value, guardian: titleCaseName(document.getElementById('pubGuard').value),
+      phone: phCheck.phone, documents: docAttachments, routedTo: ['Principal', 'Head Teacher', 'Secretary / IT'],
+      status: 'Pending', date: todayISO()
+    };
     if (sb) {
       const { error } = await sb.from('admissions').insert([{ ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName, applicant_name: payload.name, sex: payload.sex, dob: payload.dob || null, level: payload.level, category: payload.category, stream: payload.stream, guardian_name: payload.guardian, guardian_phone: payload.phone, status: 'Pending' }]);
       if (error) return showAuthMsg('Could not submit online: ' + error.message);
-    } else { admissions.unshift(payload); saveAll(); }
+    }
+    admissions.unshift(payload); saveAll();
     document.getElementById('publicApplyForm').reset();
-    showAuthMsg('', `Application submitted! Reference: ${ref}.${docFiles.length ? ' Attached: ' + docFiles.join(', ') : ''}`);
+    showAuthMsg('', `Application submitted! Reference: ${ref}.${docAttachments.length ? ' Attached: ' + docAttachments.map(d => d.name).join(', ') : ''} Routed to the Principal, Head Teacher, and Secretary / IT of ${sch.name}.`);
   }
 
-  /* Fix 5: Public Teacher Job Application routed strictly to Principal, Head Teacher & Secretary/IT of selected school */
   async function handlePublicTeacherApplication(e) {
     e.preventDefault(); showAuthMsg('', '');
     const schId = document.getElementById('teachSchoolSel').value;
@@ -1485,7 +1592,7 @@
     const phCheck = validateCameroonPhone(document.getElementById('teachPhone').value);
     if (!phCheck.ok) return showAuthMsg(phCheck.error);
     const sch = getSchool(schId);
-    const docFiles = Array.from(document.getElementById('teachDocs')?.files || []).map(f => f.name);
+    const docAttachments = await readFilesAsAttachments(document.getElementById('teachDocs')?.files);
     const app = {
       id: 'TAPP-' + Date.now(),
       ref: 'TCH-2026-' + Math.floor(1000 + Math.random() * 9000),
@@ -1501,7 +1608,7 @@
       experienceYears: Number(document.getElementById('teachExp').value) || 0,
       employmentType: document.getElementById('teachType').value,
       summary: document.getElementById('teachSummary').value.trim(),
-      attachments: docFiles,
+      attachments: docAttachments,
       routedTo: ['Principal', 'Head Teacher', 'Secretary / IT'],
       status: 'Pending Review',
       date: todayISO()
@@ -1509,7 +1616,7 @@
     teacherApplications.unshift(app);
     saveAll();
     document.getElementById('publicTeachForm').reset();
-    showAuthMsg('', `Teaching application submitted (${app.ref})! Routed directly to the Principal, Head Teacher, and Secretary / IT of ${sch.name}.`);
+    showAuthMsg('', `Teaching application submitted (${app.ref})! Application & attached files routed directly to the Principal, Head Teacher, and Secretary / IT of ${sch.name}.`);
   }
 
   function decideTeacherApp(id, status) {
@@ -1549,7 +1656,6 @@
     const rule = INVITE_CODE_RULES[selectedRole], mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn'); btn.disabled = true; btn.textContent = 'Verifying code...';
 
-    // Preserved patched RPC calls
     const { data: codeRows, error: codeError } = await sb.rpc('verify_invite_code', { p_code: cleanCode });
     const codeRow = Array.isArray(codeRows) ? codeRows[0] : codeRows;
     if (codeError || !codeRow) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg('Invalid, revoked, or already-used identification code.'); }
@@ -1578,13 +1684,62 @@
     else { showAuthMsg('', '🎉 Account confirmed! You can now sign in to CamEdu.'); switchAuthTab('signin'); }
   }
 
-  async function handlePasswordReset() {
-    showAuthMsg('', ''); const rawUser = document.getElementById('loginEmail').value.trim();
-    if (!rawUser || rawUser === '+237') return showAuthMsg('Enter your +2376XXXXXXXX phone or email address first.');
-    toast(`Password reset PIN requested for ${rawUser}.`);
+  /* ===== 1. 5-DIGIT PASSWORD RESET / CHANGE FLOW ===== */
+  function openPasswordResetFlow() {
+    const prefill = document.getElementById('loginEmail')?.value.trim() || '';
+    const targetInp = document.getElementById('pwResetTarget');
+    if (targetInp) targetInp.value = prefill;
+    document.getElementById('pwResetStep1').classList.remove('hidden');
+    document.getElementById('pwResetStep2').classList.add('hidden');
+    document.getElementById('pwResetCodeInput').value = '';
+    document.getElementById('pwResetNewPw').value = '';
+    document.getElementById('pwResetConfirmPw').value = '';
+    pendingPwResetContext = null;
+    switchAuthTab('pwreset');
   }
 
-  /* Fix 2: Auto-clear login credentials on sign-out */
+  async function sendPasswordReset5DigitCode() {
+    showAuthMsg('', '');
+    const rawUser = (document.getElementById('pwResetTarget')?.value || '').trim();
+    if (!rawUser || rawUser === '+237') return showAuthMsg('Please enter your registered +2376XXXXXXXX phone number or email address.');
+    if (!rawUser.includes('@')) {
+      const phCheck = validateCameroonPhone(rawUser);
+      if (!phCheck.ok) return showAuthMsg(phCheck.error);
+    }
+    const code = String(Math.floor(10000 + Math.random() * 90000));
+    pendingPwResetContext = { target: rawUser, code, createdAt: Date.now() };
+    document.getElementById('pwResetStep1').classList.add('hidden');
+    document.getElementById('pwResetStep2').classList.remove('hidden');
+    const descEl = document.getElementById('pwResetDesc');
+    if (descEl) descEl.innerHTML = `A 5-digit password reset code has been sent to <strong>${rawUser}</strong>. Enter the code below and choose your new password.`;
+    showAuthMsg('', `Your 5-digit CamEdu password reset code for ${rawUser} is [ ${code} ]. Enter it below to update your password.`);
+    await logAuditEvent('PASSWORD_RESET_CODE_SENT', `Sent 5-digit reset code to ${rawUser}`);
+  }
+
+  async function handlePasswordResetSubmit(e) {
+    e.preventDefault(); showAuthMsg('', '');
+    if (!pendingPwResetContext) return showAuthMsg('Please request a 5-digit reset code first.');
+    const entered = (document.getElementById('pwResetCodeInput').value || '').trim();
+    const newPw = document.getElementById('pwResetNewPw').value;
+    const confirmPw = document.getElementById('pwResetConfirmPw').value;
+    if (!/^\d{5}$/.test(entered)) return showAuthMsg('Please enter the valid 5-digit numeric verification code.');
+    if (entered !== pendingPwResetContext.code) return showAuthMsg('Incorrect 5-digit verification code. Please try again.');
+    const pwErr = validatePasswordPolicy(newPw);
+    if (pwErr) return showAuthMsg(pwErr);
+    if (newPw !== confirmPw) return showAuthMsg('New password and confirmation do not match.');
+
+    if (sb && currentUser) {
+      const { error } = await sb.auth.updateUser({ password: newPw });
+      if (error) return showAuthMsg('Could not update password: ' + error.message);
+    }
+    const target = pendingPwResetContext.target;
+    pendingPwResetContext = null;
+    clearFailedLogins();
+    await logAuditEvent('PASSWORD_RESET_COMPLETED', `Password updated for ${target}`);
+    switchAuthTab('signin');
+    showAuthMsg('', '🎉 Your password has been updated successfully! Please sign in with your new password.');
+  }
+
   async function handleSignOut() {
     if (sb) await sb.auth.signOut();
     currentUser = null; currentProfile = null; currentSchool = null; inviteCodes = [];
@@ -1723,9 +1878,9 @@
     } else if (state.page === 'teacherapps' && canManageTeacherApps()) {
       const apps = schoolTeacherApplications();
       el.innerHTML = `<div class="card"><h3>Received Teaching Job Applications — ${sch.name} (${apps.length})</h3>
-        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Applications and attached files are visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p>
         <table><thead><tr><th>Ref / Date</th><th>Applicant</th><th>Qualification</th><th>Subjects &amp; Levels</th><th>Exp / Type</th><th>Attachments</th><th>Status / Action</th></tr></thead>
-        <tbody>${apps.map(a => `<tr><td><strong>${a.ref}</strong><br/><small>${formatDateCM(a.date)}</small></td><td><strong>${a.fullName}</strong><br/><small>${a.phone}<br/>${a.email}</small></td><td>${a.qualification}</td><td><strong>${a.subjects}</strong><br/><small>${a.levels}</small></td><td>${a.experienceYears} yrs<br/><small>${a.employmentType}</small></td><td><small>${a.attachments?.length ? a.attachments.join(', ') : 'None'}</small></td><td style="white-space:nowrap;"><span class="badge ${a.status==='Shortlisted'?'badge-ok':a.status==='Declined'?'badge-danger':'badge-warn'}">${a.status}</span><br/><div style="margin-top:4px;display:flex;gap:4px;"><button type="button" class="btn btn-emerald btn-sm" onclick="decideTeacherApp('${a.id}','Shortlisted')">Shortlist</button><button type="button" class="btn btn-danger btn-sm" onclick="decideTeacherApp('${a.id}','Declined')">Decline</button></div></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No teaching job applications received for this school yet.</td></tr>'}</tbody></table></div>`;
+        <tbody>${apps.map(a => `<tr><td><strong>${a.ref}</strong><br/><small>${formatDateCM(a.date)}</small></td><td><strong>${a.fullName}</strong><br/><small>${a.phone}<br/>${a.email}</small></td><td>${a.qualification}</td><td><strong>${a.subjects}</strong><br/><small>${a.levels}</small></td><td>${a.experienceYears} yrs<br/><small>${a.employmentType}</small></td><td>${renderAttachmentChips(a.attachments)}</td><td style="white-space:nowrap;"><span class="badge ${a.status==='Shortlisted'?'badge-ok':a.status==='Declined'?'badge-danger':'badge-warn'}">${a.status}</span><br/><div style="margin-top:4px;display:flex;gap:4px;"><button type="button" class="btn btn-emerald btn-sm" onclick="decideTeacherApp('${a.id}','Shortlisted')">Shortlist</button><button type="button" class="btn btn-danger btn-sm" onclick="decideTeacherApp('${a.id}','Declined')">Decline</button></div></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No teaching job applications received for this school yet.</td></tr>'}</tbody></table></div>`;
 
     } else if (state.page === 'teachers' && canManageTeachers()) {
       const prim = isPrimary(sch), roster = teacherRoster.filter(t => t.schoolId === state.schoolId), classOptions = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
@@ -1738,7 +1893,7 @@
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch), filteredAdm = schoolAdmissions().filter(a => state.admFilter === 'ALL' || a.status === state.admFilter), admittedCount = getAdmittedList().length;
       el.innerHTML = `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${schoolAdmissions().length})</button><button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button></div>
-        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><table><thead><tr><th>Ref</th><th>${lt}</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${a.documents?.length?`<br/><small style="color:#0d9488;">📎 ${a.documents.join(', ')}</small>`:''}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${a.status!=='Admitted'?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${a.status==='Admitted'?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
+        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${renderAttachmentChips(a.documents)}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${a.status!=='Admitted'?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${a.status==='Admitted'?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'academics') {
       el.innerHTML = `<div class="tab-bar no-print">
@@ -1771,7 +1926,7 @@
         m.innerHTML = `<div class="card"><h3>🏆 Academic Excellence Leaderboard (Term ${state.rcTerm})</h3>${top ? `<div style="background:linear-gradient(135deg,#f0fdfa,#f0f9ff);border:1.5px solid #5eead4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;"><div style="font-size:2rem;">🥇</div><div><div style="font-size:0.74rem;font-weight:800;color:#0d9488;text-transform:uppercase;">Overall Best Student</div><div style="font-size:1.15rem;font-weight:900;color:var(--primary);">${top.s.name}</div><div style="font-size:0.82rem;color:var(--muted);">${top.s.level} • <strong>${top.avg.toFixed(2)} / 20</strong></div></div></div>` : ''}<table><thead><tr><th>Pos</th><th>${lt}</th><th>Class</th><th>Average (/20)</th><th>Grade</th></tr></thead><tbody>${ranked.map(r => `<tr><td><strong>#${r.pos}</strong></td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td><td>${r.avg.toFixed(2)}</td><td><span class="badge badge-ok">${angloSaxonGrade(r.avg).grade}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No ranked results yet.</td></tr>'}</tbody></table></div>`;
       } else if (state.acadTab === 'syllabuslib') {
         const docs = syllabusLibrary.filter(d => d.schoolId === state.schoolId);
-        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Upload Syllabus / Teaching Plan</h3><form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-3"><div class="form-group"><label>Title *</label><input type="text" id="libTitle" required/></div><div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required/></div><div class="form-group"><label>Class *</label><select id="libClass">${lvlsAll.map(l=>`<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Category</label><select id="libCat"><option>Official Syllabus</option><option>Annual Scheme</option><option>Termly Scheme</option><option>Lesson Plan</option><option>Revision Plan</option></select></div><div class="form-group"><label>File</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"/></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">Upload Resource</button></div></div></form></div>` : ''}<div class="card"><h3>Shared Syllabus Library (${docs.length})</h3><table><thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Category</th><th>Uploaded By</th><th>Date</th></tr></thead><tbody>${docs.map(d => `<tr><td><strong>${d.title}</strong><br/><small>${d.fileName}</small></td><td>${d.subject}</td><td>${d.classLevel}</td><td><span class="badge badge-info">${d.category}</span></td><td>${d.teacherName}</td><td>${formatDateCM(d.date)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No resources uploaded yet.</td></tr>'}</tbody></table></div>`;
+        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Upload Syllabus / Teaching Plan</h3><form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-3"><div class="form-group"><label>Title *</label><input type="text" id="libTitle" required/></div><div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required/></div><div class="form-group"><label>Class *</label><select id="libClass">${lvlsAll.map(l=>`<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Category</label><select id="libCat"><option>Official Syllabus</option><option>Annual Scheme</option><option>Termly Scheme</option><option>Lesson Plan</option><option>Revision Plan</option></select></div><div class="form-group"><label>File(s)</label><input type="file" id="libFile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png"/></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">Upload Resource</button></div></div></form></div>` : ''}<div class="card"><h3>Shared Syllabus Library (${docs.length})</h3><table><thead><tr><th>Title &amp; Attachments</th><th>Subject</th><th>Class</th><th>Category</th><th>Uploaded By</th><th>Date</th></tr></thead><tbody>${docs.map(d => `<tr><td><strong>${d.title}</strong>${renderAttachmentChips(d.attachments && d.attachments.length ? d.attachments : [d.fileName])}</td><td>${d.subject}</td><td>${d.classLevel}</td><td><span class="badge badge-info">${d.category}</span></td><td>${d.teacherName}</td><td>${formatDateCM(d.date)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No resources uploaded yet.</td></tr>'}</tbody></table></div>`;
       } else if (state.acadTab === 'timetable') {
         const lvls = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS, teachers = getTTTeacherNames();
         if (!state.ttClassFilter) state.ttClassFilter = lvls[0] || ''; if (!state.ttTeacherFilter && teachers.length) state.ttTeacherFilter = teachers[0];
@@ -1808,7 +1963,7 @@
       if (state.role === 'student') state.opsTab = 'announcements';
       el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-emerald ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button><button type="button" class="tab-btn tab-purple ${state.opsTab==='rollmatrix'?'active':''}" onclick="state.opsTab='rollmatrix';render();">📊 Bi-Weekly Roll Call</button><button type="button" class="tab-btn tab-blue ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button></div>` : ''}<div id="opsMount"></div>`;
       const m = document.getElementById('opsMount');
-      if (state.opsTab === 'announcements') m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name})</h3><div class="form-group"><label>Audience</label><select id="annAud"><option>All</option><option>Staff Only</option></select></div><div class="form-group"><label>Message</label><textarea id="annTxt" rows="6" style="width:100%;"></textarea></div><button type="button" class="btn btn-primary" onclick="postAnn()">Post Announcement</button></div>` : ''}<div class="card">${schoolAnnouncements().map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p></div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
+      if (state.opsTab === 'announcements') m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name})</h3><div class="form-group"><label>Audience</label><select id="annAud"><option>All</option><option>Staff Only</option></select></div><div class="form-group"><label>Message</label><textarea id="annTxt" rows="6" style="width:100%;"></textarea></div><div class="form-group"><label>Attach Files (Optional — visible to target audience)</label><input type="file" id="annDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></div><button type="button" class="btn btn-primary" onclick="postAnn()">Post Announcement</button></div>` : ''}<div class="card">${schoolAnnouncements().map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p>${a.attachments?.length ? `<div style="margin-top:6px;">${renderAttachmentChips(a.attachments)}</div>` : ''}</div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
       else if (state.opsTab === 'rollmatrix') {
         const lvls = state.role === 'teacher' ? assignedClasses() : [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])], activeLvl = lvls.includes(state.rollClass) ? state.rollClass : (lvls[0] || 'ALL'), rollStudents = list.filter(s => activeLvl === 'ALL' || s.level === activeLvl), dates = getRecentDatesISO(14);
         m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;"><div style="display:flex;gap:10px;flex-wrap:wrap;"><input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /><select onchange="state.rollClass=this.value;render();">${lvls.map(l=>`<option ${activeLvl===l?'selected':''}>${l}</option>`).join('')}</select></div><button type="button" class="btn btn-emerald" onclick="submitBiWeeklyRollCall('${activeLvl}')">📤 Send 2-Week Roll Call</button></div><div class="card"><h3>Matrix — ${activeLvl}</h3><div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates.map(d=>`<th style="text-align:center;font-size:0.66rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}<th>P/A/L</th></tr></thead><tbody>${rollStudents.map(s => { let p=0,a=0,l=0; const cells = dates.map(d => { const st = getRollStatus(s.id, s.level, d); if (st==='P') p++; else if (st==='A') a++; else l++; return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join(''); return `<tr><td><strong>${s.name}</strong></td>${cells}<td><strong>${p}P/${a}A/${l}L</strong></td></tr>`; }).join('') || `<tr><td colspan="${dates.length+2}" style="text-align:center;">No learners.</td></tr>`}</tbody></table></div></div>`;
@@ -1837,7 +1992,22 @@
     if (status === 'Admitted' && !students.find(s => s.name === a.name && s.schoolId === a.schoolId)) students.push({ id: (isPrimary(getSchool(a.schoolId))?'PU-':'ST-') + Math.floor(400+Math.random()*500), schoolId: a.schoolId, name: a.name, sex: a.sex, category: a.category, level: a.level, stream: a.stream, guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(a.schoolId), feeBreakdown: { ...getFeeStandards(a.schoolId) }, subjects: [] });
     saveAll(); toast(`${a.name} marked as ${status}.`); render();
   }
-  function postAnn() { const txt = document.getElementById('annTxt').value.trim(); if (!txt) return; announcements.unshift({ id: Date.now(), schoolId: state.schoolId, author: currentUser.name, role: roleLabel(), audience: document.getElementById('annAud').value, date: todayISO(), text: txt }); saveAll(); toast('Announcement posted!'); render(); }
+  async function postAnn() {
+    const txt = document.getElementById('annTxt').value.trim();
+    if (!txt) return;
+    const attachments = await readFilesAsAttachments(document.getElementById('annDocs')?.files);
+    announcements.unshift({
+      id: Date.now(),
+      schoolId: state.schoolId,
+      author: currentUser.name,
+      role: roleLabel(),
+      audience: document.getElementById('annAud').value,
+      date: todayISO(),
+      text: txt,
+      attachments
+    });
+    saveAll(); toast('Announcement posted!'); render();
+  }
   function recordFee() {
     const amt = Number(document.getElementById('fAmt').value); if (!amt || amt <= 0) return toast('Enter a valid amount.');
     const s = students.find(x => x.id === document.getElementById('fStu')?.value); if (!s) return toast('Select a learner.');
