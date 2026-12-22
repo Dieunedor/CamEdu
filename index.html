@@ -2147,21 +2147,17 @@
     const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn'); btn.disabled = true; btn.textContent = 'Verifying code...';
 
-    const { data: codeRow, error: codeError } = await sb
-      .from('invite_codes')
-      .select('code, role, school_id, used_at, revoked_at, expires_at')
-      .eq('code', cleanCode)
-      .is('used_at', null)
-      .is('revoked_at', null)
-      .maybeSingle();
+    const { data: codeRows, error: codeError } = await sb
+      .rpc('verify_invite_code', { p_code: cleanCode });
 
+    const codeRow = Array.isArray(codeRows) ? codeRows[0] : codeRows;
     if (codeError || !codeRow) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg('Invalid, revoked, or already-used identification code.'); }
     const { data: authData, error: signUpError } = await sb.auth.signUp({
       email, password,
       options: { data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, phone, username: rawUsername } }
     });
     if (signUpError) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg(signUpError.message); }
-    if (authData.user) await sb.from('invite_codes').update({ used_at: new Date().toISOString() }).eq('code', codeRow.code);
+    if (authData.user) await sb.rpc('consume_invite_code', { p_code: codeRow.code, p_user_id: authData.user.id });
     btn.disabled = false; btn.textContent = 'Create Account';
     if (authData.session && authData.user) { pendingAupUser = authData.user; openAupModal(true); }
     else { showAuthMsg('', '🎉 Account created! Please sign in.'); switchAuthTab('signin'); }
