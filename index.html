@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamEdu v5.4 — Cameroon School Management System</title>
-  <meta name="description" content="CamEdu is a school management system for Cameroon nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, report cards, transcripts, and fee receipts." />
+  <title>CamEdu v5.5 — Cameroon School Management System</title>
+  <meta name="description" content="CamEdu is a school management system for Cameroon daycare, pre-nursery, nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, private lesson reports, payroll, grading, leaderboards, report cards, transcripts, and fee receipts." />
   <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
   <meta name="author" content="Dieunedor Nkwelle" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="google0b8b4e950ed89d51" />
   <meta property="og:title" content="CamEdu — Cameroon School Management System" />
-  <meta property="og:description" content="Manage admissions, attendance, timetables, report cards, transcripts, and fee receipts for Cameroon schools." />
+  <meta property="og:description" content="Manage admissions, attendance, timetables, lesson reports, payroll, report cards, transcripts, and fee receipts for Cameroon schools." />
   <meta property="og:type" content="website" />
   <!-- Supabase JS Client v2 (Production) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -126,9 +126,9 @@
     .brand-title span { color: #fbbf24; }
     .user-mini { padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.22); cursor: pointer; transition: background 0.15s; }
     .user-mini:hover { background: rgba(255,255,255,0.08); }
-    .mini-initials {
+    .mini-initials, .avatar-img {
       width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fbbf24; background: #fff;
-      color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.86rem; flex-shrink: 0;
+      color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.86rem; flex-shrink: 0; object-fit: cover;
     }
     .user-mini-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-mini-role { font-size: 0.72rem; color: #fde68a; font-weight: 600; }
@@ -147,10 +147,20 @@
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       background: #ffffff; border-bottom: 2px solid #e2e8f0;
-      padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; color: var(--primary); flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-greeting {
+      width: 100%; font-size: 0.76rem; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 4px; border-top: 1px dashed #e2e8f0;
+    }
+    .topbar-greeting strong { color: var(--primary); font-weight: 800; }
+    .event-pill {
+      display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #92400e;
+      border: 1.5px solid #fcd34d; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
     .role-badge { font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-weight: 800; }
     .conn-pill { font-size: 0.73rem; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: #15803d; font-weight: 800; }
     .conn-pill.warn { background: #fef3c7; color: #92400e; }
@@ -267,6 +277,7 @@
     .badge-warn { background: #fef3c7; color: #92400e; }
     .badge-info { background: #dbeafe; color: #1e40af; }
     .badge-danger { background: #fee2e2; color: #b91c1c; }
+    .badge-purple { background: #f3e8ff; color: #6d28d9; }
     .notice-lock { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; }
     .lock-banner { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; font-weight: 700; }
     .policy-inline { background: #fffbeb; border-left: 5px solid var(--accent); padding: 8px 11px; border-radius: 6px; font-size: 0.79rem; color: #78350f; margin-bottom: 10px; }
@@ -274,6 +285,9 @@
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     th { background: #f1f5f9; color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 0.73rem; letter-spacing: 0.3px; }
     tbody tr:hover { background: #f8fafc; }
+
+    .progress-bar-wrap { width: 100%; background: #e2e8f0; border-radius: 999px; height: 11px; overflow: hidden; margin: 6px 0; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #059669, #10b981); border-radius: 999px; transition: width 0.3s ease; }
 
     .att-btn-row { display: inline-flex; gap: 5px; }
     .att-btn { padding: 5px 11px; border: 1.5px solid var(--border); border-radius: 7px; background: #f8fafc; font-size: 0.76rem; font-weight: 800; color: var(--muted); cursor: pointer; }
@@ -288,6 +302,7 @@
     .tt-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; min-width: 110px; }
     .tt-period-col { background: #f8fafc; font-weight: 800; color: var(--primary); text-align: center; white-space: nowrap; }
     .tt-slot { background: #eff6ff; border-left: 4px solid var(--emerald); padding: 6px 7px; border-radius: 6px; margin-bottom: 5px; position: relative; line-height: 1.28; }
+    .tt-slot.tt-practical { background: #f5f3ff; border-left-color: #6d28d9; }
     .tt-slot.tt-conflict { background: #fef2f2; border-left-color: var(--danger); color: #7f1d1d; }
     .tt-slot.tt-extra { background: #fffbeb; border-left-color: var(--gold); text-align: center; font-weight: 800; color: #92400e; padding: 10px 6px; }
     .tt-slot-del { position: absolute; top: 3px; right: 3px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 4px; width: 18px; height: 18px; font-size: 11px; font-weight: 800; cursor: pointer; line-height: 18px; text-align: center; }
@@ -428,8 +443,8 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub">Cameroon School Management System • v5.4 Production (Strict Level Isolation)</p>
-      <p class="auth-tagline">Admissions, attendance, timetables, report cards, and fee management for Cameroon schools.</p>
+      <p class="auth-sub">Cameroon School Management System • v5.5 Production (Full Integrated Suite)</p>
+      <p class="auth-tagline">Admissions, attendance, timetables, private lesson reports, payroll, grading, leaderboards, report cards, and fee management for Cameroon schools.</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
@@ -572,11 +587,11 @@
       <!-- PRIVACY NOTICE -->
       <div class="privacy-panel">
         <h4>🔒 Privacy Notice &amp; Data Protection</h4>
-        <p>CamEdu v5.4 protects learner, guardian, and staff records under Cameroon data-confidentiality standards. Questions? Contact <strong>info@camEdu.app</strong>.</p>
+        <p>CamEdu v5.5 protects learner, guardian, and staff records under Cameroon data-confidentiality standards. Questions? Contact <strong>info@camEdu.app</strong>.</p>
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
-          <li><strong>Strict Role, Level &amp; Tenant Locks:</strong> Once signed in, your School Code, Level (Nursery / Primary / Secondary / Technical), and Role are isolated server-side.</li>
-          <li><strong>Guardian Contact Usage:</strong> Phone numbers are used solely to launch direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications.</li>
+          <li><strong>Strict Role, Level &amp; Tenant Locks:</strong> Once signed in, your School Code, Level (Daycare / Pre-Nursery / Nursery / Primary / Secondary / Technical), and Role are isolated server-side.</li>
+          <li><strong>Financial &amp; Report Privacy:</strong> Private lesson reports and payroll/salary records are strictly restricted to the individual teacher and Principal / Head Teacher.</li>
         </ul>
       </div>
     </div>
@@ -598,7 +613,7 @@
         <div class="brand-title">Cam<span>Edu</span></div>
       </div>
       <div class="user-mini" onclick="state.page='profile';render();" title="Open User Profile">
-        <div class="mini-initials" id="sidebarInitials">CE</div>
+        <div id="sidebarAvatarWrap"><div class="mini-initials" id="sidebarInitials">CE</div></div>
         <div style="min-width:0;">
           <div class="user-mini-name" id="sidebarUserName">User</div>
           <div class="user-mini-role" id="sidebarUserRole">Role</div>
@@ -617,7 +632,16 @@
           <span class="role-badge" id="roleHeaderBadge">Role</span>
           <span class="conn-pill" id="connStatusPill">Live • Secure Session</span>
         </div>
-        <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
+        <div class="topbar-right">
+          <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events">📅 Events</span>
+          <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
+        </div>
+        <!-- GLOBAL DISCREET GREETING + LIVE DATE/TIME BAR -->
+        <div class="topbar-greeting no-print" id="liveGreetingBar">
+          <span id="liveGreetingText">Hello, welcome to CamEdu</span>
+          <span style="opacity:0.45;">•</span>
+          <span id="liveDateTime"></span>
+        </div>
       </header>
       <main class="content" id="appContent"></main>
       <footer class="app-footer no-print">
@@ -653,12 +677,23 @@
     </div>
   </div>
 
+  <!-- SCHOOL EVENTS MODAL -->
+  <div class="modal-bg" id="eventModal">
+    <div class="modal-box modal-box-sm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:var(--primary);margin:0;">School Events &amp; Calendar</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">✕</button>
+      </div>
+      <div id="eventModalBody"></div>
+    </div>
+  </div>
+
   <!-- PRIVACY NOTICE MODAL -->
   <div class="modal-bg" id="privacyModal">
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.4</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, and fee receipts are strictly role-scoped and level-isolated.
+        <strong>CamEdu v5.5</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, private lesson reports, payroll records, and fee receipts are strictly role-scoped and level-isolated.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -675,7 +710,7 @@
         <strong>🎉 Congratulations!</strong> Your CamEdu account has been created successfully. Please review and accept our Acceptable Use Policy below to enter your dashboard automatically.
       </div>
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:0.8rem;line-height:1.5;max-height:260px;overflow-y:auto;margin-bottom:12px;">
-        <p style="margin-bottom:8px;"><strong>1. Authorized Educational Use:</strong> CamEdu is strictly for authorized school administration, teaching, admissions, attendance, grading, and fee management.</p>
+        <p style="margin-bottom:8px;"><strong>1. Authorized Educational Use:</strong> CamEdu is strictly for authorized school administration, teaching, admissions, attendance, grading, payroll, and fee management.</p>
         <p style="margin-bottom:8px;"><strong>2. Account Security &amp; Confidentiality:</strong> Do not share your login credentials or identification codes. Passwords must be any combination of at least 6 characters. Sessions automatically lock after 1 hour of inactivity.</p>
         <p style="margin-bottom:8px;"><strong>3. Data Protection &amp; Privacy:</strong> Student, pupil, parent, and staff records are confidential and protected under Cameroon education data-protection standards.</p>
         <p style="margin-bottom:8px;"><strong>4. Audit Logging &amp; Compliance:</strong> Sensitive actions are logged for institutional accountability.</p>
@@ -939,12 +974,12 @@
   }
 
   // =========================================================================
-  // 2. CONSTANTS — PRE-NURSERY, CUSTOM SUBJECTS, CAMEROON ANGLO-SAXON MATRIX
+  // 2. CONSTANTS — DAYCARE, PRE-NURSERY, CUSTOM SUBJECTS, ANGLO-SAXON MATRIX
   // =========================================================================
   const FOOTER_TEXT = 'Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu';
   const FEE_TYPES = ['Tuition', 'PTA', 'Registration', 'Exam Fee', 'Lab Fee'];
 
-  const PRIMARY_CLASSES = ['Pre-Nursery', 'Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
+  const PRIMARY_CLASSES = ['Daycare', 'Pre-Nursery', 'Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
   const PRIMARY_ALL_SUBJECTS = [
     'English Language', 'Mathematics', 'French', 'Science & Technology',
     'Social Studies', 'Moral & Civic Education', 'Creative Arts & Drawing',
@@ -1003,19 +1038,32 @@
   }
   function termAvgForSubject(sub, term) {
     const keys = termSequences(term);
-    const vals = keys.map(k => Number(sub[k] || 0));
-    return vals.reduce((a, b) => a + b, 0) / vals.length;
+    const valid = keys.map(k => sub[k]).filter(v => v !== null && v !== undefined && v !== '');
+    if (!valid.length) return null; // Missing marks NOT treated as zero
+    return valid.reduce((a, b) => a + Number(b), 0) / valid.length;
   }
   function studentTermAverage(s, term) {
     const subs = s.subjects || [];
     if (!subs.length) return 0;
     let totalW = 0, totalC = 0;
     subs.forEach(sub => {
+      const a = termAvgForSubject(sub, term);
+      if (a === null) return;
       const coef = Number(sub.coef || 1);
-      totalW += termAvgForSubject(sub, term) * coef;
+      totalW += a * coef;
       totalC += coef;
     });
     return totalC ? totalW / totalC : 0;
+  }
+  function computeRankings(list, term = state.rcTerm) {
+    const scored = list.map(s => ({ s, avg: studentTermAverage(s, term) }));
+    scored.sort((a, b) => b.avg - a.avg);
+    let pos = 1;
+    scored.forEach((item, idx) => {
+      if (idx > 0 && Math.abs(item.avg - scored[idx - 1].avg) > 0.0001) pos = idx + 1;
+      item.pos = pos;
+    });
+    return scored;
   }
 
   let schools = store.get('ce52p_schools', []);
@@ -1023,6 +1071,16 @@
   let teacherRoster = store.get('ce54_teacher_roster', []);
   let customSeries = store.get('ce54_custom_series', {});
   let customSubjects = store.get('ce54_custom_subjects', {});
+
+  // v5.5 NEW STORES (all strictly school_id isolated)
+  let lessonSessions = store.get('ce55_lesson_sessions', []);
+  let lessonReports = store.get('ce55_lesson_reports', []);
+  let syllabusItems = store.get('ce55_syllabus_items', []);
+  let syllabusLibrary = store.get('ce55_syllabus_lib', []);
+  let teacherSalaries = store.get('ce55_teacher_salaries', {});
+  let payrollRecords = store.get('ce55_payroll_records', []);
+  let schoolEvents = store.get('ce55_events', []);
+  let userAvatars = store.get('ce55_avatars', {});
 
   function getAllSchoolSubjects(schId = state.schoolId) {
     const base = isPrimary(getSchool(schId)) ? PRIMARY_ALL_SUBJECTS : SECONDARY_DEFAULT_SUBJECTS;
@@ -1052,7 +1110,7 @@
 
   function normalizeSchoolRow(row) {
     const rawType = (row.school_type || row.type || 'secondary').toLowerCase();
-    const type = rawType.includes('nursery') ? 'nursery' : rawType.includes('primary') ? 'primary' : rawType.includes('tech') ? 'technical' : 'secondary';
+    const type = rawType.includes('daycare') ? 'daycare' : rawType.includes('nursery') ? 'nursery' : rawType.includes('primary') ? 'primary' : rawType.includes('tech') ? 'technical' : 'secondary';
     return {
       id: row.id, code: row.school_code || row.code || row.id, name: row.name || 'Unnamed School',
       type, system: row.subsystem || row.system || 'Bilingual',
@@ -1066,7 +1124,7 @@
       tuition: Number(row.default_tuition || row.tuition || 45000)
     };
   }
-  function isPrimOrNursType(t) { return t === 'primary' || t === 'nursery'; }
+  function isPrimOrNursType(t) { return t === 'primary' || t === 'nursery' || t === 'daycare'; }
 
   async function loadSchoolsFromSupabase() {
     if (!sb) { syncSchoolDropdowns(); return []; }
@@ -1122,7 +1180,8 @@
     schoolId: '', role: '', page: 'dashboard',
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
     admTab: 'queue', admFilter: 'ALL', invFilter: 'ALL',
-    clsFilterLvl: 'ALL', scoreClass: 'ALL', scoreSubject: '', scoreSeq: '1',
+    lessonsTab: 'signin', payrollTab: 'hours',
+    clsFilterLvl: 'ALL', scoreClass: 'ALL', scoreSubject: '', scoreSeq: '1', scoreMax: 20,
     rcTerm: '1', rcClass: 'ALL',
     trTerm: '3', trClass: 'ALL',
     rollDate: todayISO(), rollClass: 'ALL',
@@ -1190,17 +1249,99 @@
   }
   function isStaff() { return state.role !== 'student'; }
 
+  // STRICT ROLE PERMISSION GATES (bursar removed from timetable edit; HOD removed)
   function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'bursar', 'secretary'].includes(state.role); }
   function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeachers() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'headteacher', 'bursar'].includes(state.role); }
   function canAccessTranscripts() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
-  function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'bursar'].includes(state.role); }
+  function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
+  function canManagePayroll() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
+  function canViewPayrollTab() { return canManagePayroll() || state.role === 'teacher'; }
+  function canManageLessons() { return canManagePayroll() || state.role === 'teacher'; }
+  function canManageEvents() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
 
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
   function schoolAdmissions() { return admissions.filter(a => a.schoolId === state.schoolId); }
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
   function schoolTTSlots() { return ttSlots.filter(s => !s.schoolId || s.schoolId === state.schoolId); }
+
+  // ===== GLOBAL UX: LIVE DATE/TIME, DISCREET GREETING, AVATARS & EVENTS =====
+  function updateLiveGreeting() {
+    const greetEl = document.getElementById('liveGreetingText');
+    const dtEl = document.getElementById('liveDateTime');
+    if (!greetEl || !dtEl) return;
+    const firstName = (currentUser && currentUser.name) ? currentUser.name.split(' ')[0] : 'there';
+    const menu = typeof getMenu === 'function' ? getMenu() : [];
+    const active = menu.find(m => m.id === state.page);
+    const pageLabel = active ? active.label : 'CamEdu';
+    greetEl.innerHTML = `Hello <strong>${firstName}</strong>, welcome to <strong>${pageLabel}</strong>`;
+    const now = new Date();
+    const dStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    dtEl.textContent = `${dStr}, ${tStr}`;
+  }
+  setInterval(updateLiveGreeting, 30000);
+
+  function renderUserAvatar(userId, name, size = 40) {
+    const src = userAvatars[userId];
+    if (src) return `<img class="avatar-img" src="${src}" alt="${name}" style="width:${size}px;height:${size}px;" />`;
+    const ini = String(name || 'CE').split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+    return `<div class="mini-initials" style="width:${size}px;height:${size}px;">${ini}</div>`;
+  }
+  function handleAvatarUpload(input) {
+    const file = input.files?.[0]; if (!file || !currentUser) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return toast('Use JPEG, PNG, or WebP image.');
+    if (file.size > 2 * 1024 * 1024) return toast('Image must be under 2 MB.');
+    const reader = new FileReader();
+    reader.onload = e => { userAvatars[currentUser.id] = e.target.result; saveAll(); toast('Profile picture updated!'); render(); };
+    reader.readAsDataURL(file);
+  }
+  function removeUserAvatar() {
+    if (!currentUser) return;
+    delete userAvatars[currentUser.id];
+    saveAll(); toast('Profile picture removed.'); render();
+  }
+
+  function updateGlobalEventPill() {
+    const pill = document.getElementById('globalEventPill'); if (!pill) return;
+    const evs = schoolEvents.filter(e => e.schoolId === state.schoolId);
+    if (!evs.length) { pill.textContent = '📅 Events'; return; }
+    const active = evs[0];
+    pill.textContent = `${active.symbol || '🎉'} ${active.title}`;
+  }
+  function openEventModal() {
+    const evs = schoolEvents.filter(e => e.schoolId === state.schoolId);
+    const formHtml = canManageEvents() ? `
+      <form onsubmit="addSchoolEvent(event)" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;">
+        <div class="grid grid-2">
+          <div class="form-group"><label>Event Title *</label><input type="text" id="evTitle" required placeholder="e.g. Mock Exams / Youth Day" /></div>
+          <div class="form-group"><label>Symbol</label><select id="evSym"><option>🎉</option><option>📝</option><option>🏆</option><option>🎄</option><option>🇨🇲</option><option>🎓</option><option>🍎</option><option>🎒</option><option>🎭</option><option>🎆</option></select></div>
+          <div class="form-group"><label>Date *</label><input type="date" id="evDate" value="${todayISO()}" required /></div>
+          <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Event</button></div>
+        </div>
+      </form>` : '';
+    document.getElementById('eventModalBody').innerHTML = formHtml + (evs.map(e => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+        <div><strong style="font-size:0.9rem;">${e.symbol} ${e.title}</strong><br/><small style="color:var(--muted);">${formatDateCM(e.date)}</small></div>
+        ${canManageEvents() ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSchoolEvent('${e.id}')">Remove</button>` : ''}
+      </div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No upcoming events posted yet.</p>');
+    document.getElementById('eventModal').classList.add('open');
+  }
+  function addSchoolEvent(e) {
+    e.preventDefault();
+    schoolEvents.unshift({
+      id: 'EV-' + Date.now(), schoolId: state.schoolId,
+      title: document.getElementById('evTitle').value.trim(),
+      symbol: document.getElementById('evSym').value,
+      date: document.getElementById('evDate').value
+    });
+    saveAll(); updateGlobalEventPill(); openEventModal(); toast('Event added!');
+  }
+  function deleteSchoolEvent(id) {
+    schoolEvents = schoolEvents.filter(e => e.id !== id);
+    saveAll(); updateGlobalEventPill(); openEventModal();
+  }
 
   // FIXED FEE STANDARDS & CATEGORY BALANCE AUTO-CALCULATION
   function getFeeStandards(schId = state.schoolId) {
@@ -1353,6 +1494,10 @@
     store.set('ce52p_ttabs', ttAbsences); store.set('ce52p_locks', marksLocked);
     store.set('ce54_fee_standards', feeStandards); store.set('ce54_teacher_roster', teacherRoster);
     store.set('ce54_custom_series', customSeries); store.set('ce54_custom_subjects', customSubjects);
+    store.set('ce55_lesson_sessions', lessonSessions); store.set('ce55_lesson_reports', lessonReports);
+    store.set('ce55_syllabus_items', syllabusItems); store.set('ce55_syllabus_lib', syllabusLibrary);
+    store.set('ce55_teacher_salaries', teacherSalaries); store.set('ce55_payroll_records', payrollRecords);
+    store.set('ce55_events', schoolEvents); store.set('ce55_avatars', userAvatars);
   }
 
   // ===== CENTERED MOBILE-SAFE SHARE MODAL HELPER =====
@@ -1425,13 +1570,14 @@
     const info = angloSaxonGrade(avg20);
     const rowsHtml = subs.map(sub => {
       const a = termAvgForSubject(sub, term);
-      const g = angloSaxonGrade(a);
+      const aVal = a === null ? 0 : a;
+      const g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(aVal);
       const coef = Number(sub.coef || 1);
       return `<tr>
         <td><strong>${sub.name}</strong></td>
         <td style="text-align:center;">${coef}</td>
-        <td style="text-align:center;">${a.toFixed(1)} / 20</td>
-        <td style="text-align:center;">${(a * coef).toFixed(1)}</td>
+        <td style="text-align:center;">${a === null ? 'Missing' : aVal.toFixed(1) + ' / 20'}</td>
+        <td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td>
         <td style="text-align:center;"><strong>${g.grade}</strong></td>
         <td>${g.remark}</td>
       </tr>`;
@@ -1484,8 +1630,8 @@
       <table class="doc-table">
         <thead><tr><th>Subject</th><th>Coef</th><th>Score (/20)</th><th>Grade</th><th>Remark</th></tr></thead>
         <tbody>${(s.subjects || []).map(sub => {
-          const a = termAvgForSubject(sub, term), g = angloSaxonGrade(a);
-          return `<tr><td><strong>${sub.name}</strong></td><td style="text-align:center;">${sub.coef || 1}</td><td style="text-align:center;">${a.toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`;
+          const a = termAvgForSubject(sub, term), g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(a);
+          return `<tr><td><strong>${sub.name}</strong></td><td style="text-align:center;">${sub.coef || 1}</td><td style="text-align:center;">${a === null ? '—' : a.toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`;
         }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No subject scores recorded.</td></tr>'}</tbody>
       </table>
       <div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;margin-top:6px;">
@@ -1544,20 +1690,28 @@
     return attendance[`${state.schoolId}::${state.rollDate}::${level}::${studentId}`] || 'P';
   }
 
-  // ===== HIGHLY CUSTOMIZABLE TIMETABLE LOGIC (GENERAL / CLASS / TEACHER) =====
+  // ===== HIGHLY CUSTOMIZABLE TIMETABLE LOGIC (GENERAL / CLASS / TEACHER + PRACTICALS + ROOM CONFLICTS) =====
   function getTTConflicts() {
-    const map = {}; const conflictIds = new Set();
+    const tMap = {}, rMap = {}, conflictIds = new Set();
     schoolTTSlots().forEach(s => {
       const t = (s.teacher || '').trim().toLowerCase();
-      if (!t || t === 'staff') return;
+      const r = (s.room || '').trim().toLowerCase();
       const span = Number(s.span) || 1;
       for (let i = 0; i < span; i++) {
-        const key = `${s.day}::${Number(s.period) + i}::${t}`;
-        if (!map[key]) map[key] = [];
-        map[key].push(s);
+        if (t && t !== 'staff') {
+          const tk = `${s.day}::${Number(s.period) + i}::${t}`;
+          if (!tMap[tk]) tMap[tk] = [];
+          tMap[tk].push(s);
+        }
+        if (r) {
+          const rk = `${s.day}::${Number(s.period) + i}::${r}`;
+          if (!rMap[rk]) rMap[rk] = [];
+          rMap[rk].push(s);
+        }
       }
     });
-    Object.values(map).forEach(arr => { if (new Set(arr.map(x => x.level)).size > 1) arr.forEach(x => conflictIds.add(x.id)); });
+    Object.values(tMap).forEach(arr => { if (new Set(arr.map(x => x.level)).size > 1) arr.forEach(x => conflictIds.add(x.id)); });
+    Object.values(rMap).forEach(arr => { if (arr.length > 1) arr.forEach(x => conflictIds.add(x.id)); });
     return conflictIds;
   }
 
@@ -1595,6 +1749,7 @@
 
   function saveTTConfig(e) {
     e.preventDefault();
+    if (!canEditTT()) return toast('Only Head Teacher, Principal, or Secretary/IT can modify timetables.');
     const cfg = getTTConfig();
     const checkedDays = ALL_DAYS.filter(d => document.getElementById('ttDay_' + d)?.checked);
     if (!checkedDays.length) return toast('Please select at least one school day.');
@@ -1615,7 +1770,7 @@
 
   function addTTSlot(e) {
     e.preventDefault();
-    const cfg = getTTConfig();
+    if (!canEditTT()) return toast('Only Head Teacher, Principal, or Secretary/IT can edit timetables.');
     const level = document.getElementById('ttSlotClass').value;
     const day = document.getElementById('ttSlotDay').value;
     const period = Math.max(1, Number(document.getElementById('ttSlotPeriod').value) || 1);
@@ -1623,20 +1778,23 @@
     const subject = titleCaseName(document.getElementById('ttSlotSubject').value);
     const teacher = titleCaseName(document.getElementById('ttSlotTeacher').value);
     const room = (document.getElementById('ttSlotRoom').value || '').trim();
+    const sessionType = (document.getElementById('ttSlotType')?.value) || 'Theory';
+    const group = (document.getElementById('ttSlotGroup')?.value) || 'All';
     if (!subject) return toast('Please enter a subject.');
     addCustomSubject(subject);
     ttSlots.push({
       id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      schoolId: state.schoolId, level, day, period, span, subject, teacher: teacher || 'Staff', room
+      schoolId: state.schoolId, level, day, period, span, subject, teacher: teacher || 'Staff', room, sessionType, group
     });
     saveAll();
     const conflicts = getTTConflicts();
-    if (conflicts.size > 0) toast('Slot added — ⚠️ Teacher conflict detected! Highlighted in red.');
-    else toast(`Added ${subject} for ${level} (${day}, P${period}).`);
+    if (conflicts.size > 0) toast('Slot added — ⚠️ Teacher or room conflict detected! Highlighted in red.');
+    else toast(`Added ${subject} (${sessionType}) for ${level} (${day}, P${period}).`);
     render();
   }
 
   function deleteTTSlot(id) {
+    if (!canEditTT()) return;
     if (!confirm('Remove this timetable period?')) return;
     ttSlots = ttSlots.filter(s => s.id !== id);
     saveAll();
@@ -1663,11 +1821,12 @@
         } else {
           html += `<td>${cellSlots.map(s => {
             const isConf = conflicts.has(s.id);
+            const isPrac = (s.sessionType || 'Theory') === 'Practical';
             const delBtn = (!printable && canEditTT()) ? `<button type="button" class="tt-slot-del no-print" title="Delete" onclick="deleteTTSlot('${s.id}')">×</button>` : '';
-            return `<div class="tt-slot ${isConf ? 'tt-conflict' : ''}">
+            return `<div class="tt-slot ${isPrac ? 'tt-practical' : ''} ${isConf ? 'tt-conflict' : ''}">
               ${delBtn}
-              <strong>${s.subject}</strong><br/>
-              <small>${s.level}${s.room ? ' • ' + s.room : ''}</small><br/>
+              <strong>${s.subject}</strong> ${isPrac ? '<span class="badge badge-purple" style="font-size:0.62rem;">PRAC</span>' : ''}<br/>
+              <small>${s.level}${s.group && s.group !== 'All' ? ' (' + s.group + ')' : ''}${s.room ? ' • ' + s.room : ''}</small><br/>
               <small style="color:${isConf ? '#b91c1c' : '#334155'};font-weight:${isConf ? '800' : '600'};">${s.teacher || 'Staff'}${isConf ? ' ⚠️' : ''}</small>
             </div>`;
           }).join('')}</td>`;
@@ -1720,6 +1879,148 @@
     });
   }
 
+  // ===== MODULE 2: TEACHER CLASS SIGN-IN/OUT, PRIVATE LESSON REPORTS & SYLLABUS =====
+  function teacherSignIn(slotId) {
+    const slot = schoolTTSlots().find(s => s.id === slotId); if (!slot) return;
+    const now = new Date();
+    const rec = {
+      id: 'LS-' + Date.now(), schoolId: state.schoolId, slotId,
+      teacherId: currentUser.id, teacherName: currentUser.name,
+      date: todayISO(), classLevel: slot.level, subject: slot.subject, room: slot.room || '—',
+      scheduledRange: getPeriodTimeRange(slot.period, slot.span, getTTConfig()),
+      signInTime: now.toTimeString().slice(0, 5), signOutTime: null, durationMins: 0, status: 'In Progress'
+    };
+    lessonSessions.unshift(rec); saveAll();
+    toast(`Signed in to ${slot.subject} (${slot.level}) at ${rec.signInTime}`); render();
+  }
+  function teacherSignOut(sessionId) {
+    const rec = lessonSessions.find(x => x.id === sessionId); if (!rec) return;
+    const now = new Date();
+    rec.signOutTime = now.toTimeString().slice(0, 5);
+    const inM = parseTimeToMins(rec.signInTime), outM = parseTimeToMins(rec.signOutTime);
+    rec.durationMins = Math.max(1, outM - inM);
+    rec.status = 'Completed';
+    saveAll();
+    toast(`Signed out! Recorded duration: ${rec.durationMins} min.`); render();
+  }
+  function savePrivateLessonReport(e) {
+    e.preventDefault();
+    const rec = {
+      id: 'LR-' + Date.now(), schoolId: state.schoolId,
+      teacherId: currentUser.id, teacherName: currentUser.name,
+      date: document.getElementById('lrDate').value || todayISO(),
+      classLevel: document.getElementById('lrClass').value,
+      subject: document.getElementById('lrSubject').value.trim(),
+      topic: document.getElementById('lrTopic').value.trim(),
+      objectives: document.getElementById('lrObj').value.trim(),
+      summary: document.getElementById('lrSummary').value.trim(),
+      activities: document.getElementById('lrAct').value.trim(),
+      challenges: document.getElementById('lrChal').value.trim(),
+      nextTopic: document.getElementById('lrNext').value.trim(),
+      status: document.getElementById('lrStatus').value || 'Submitted'
+    };
+    lessonReports.unshift(rec); saveAll();
+    toast('Private lesson report saved (visible only to you and Principal/Head Teacher).'); render();
+  }
+  function addSyllabusTopic(e) {
+    e.preventDefault();
+    syllabusItems.unshift({
+      id: 'SYL-' + Date.now(), schoolId: state.schoolId,
+      teacherId: currentUser.id, teacherName: currentUser.name,
+      classLevel: document.getElementById('sylClass').value,
+      subject: document.getElementById('sylSubj').value.trim(),
+      topic: document.getElementById('sylTopic').value.trim(),
+      expectedPeriods: Number(document.getElementById('sylPeriods').value) || 2,
+      status: 'Not Started'
+    });
+    saveAll(); toast('Syllabus topic added.'); render();
+  }
+  function updateSyllabusStatus(id, status) {
+    const it = syllabusItems.find(x => x.id === id); if (!it) return;
+    it.status = status; saveAll(); render();
+  }
+  function uploadToSyllabusLibrary(e) {
+    e.preventDefault();
+    const title = document.getElementById('libTitle').value.trim();
+    const fileInp = document.getElementById('libFile');
+    const file = fileInp?.files?.[0];
+    syllabusLibrary.unshift({
+      id: 'LIB-' + Date.now(), schoolId: state.schoolId,
+      title, subject: document.getElementById('libSubj').value.trim(),
+      classLevel: document.getElementById('libClass').value,
+      category: document.getElementById('libCat').value,
+      fileName: file ? file.name : 'Attached_Plan.pdf',
+      teacherName: currentUser.name, date: todayISO(), views: 0
+    });
+    saveAll(); toast(`Uploaded "${title}" to School Syllabus Library!`); render();
+  }
+
+  // ===== MODULE 3: WORKING HOURS, SALARY CALCULATION & PDF PAYSLIPS =====
+  function getTeacherSalaryConfig(teacherName) {
+    const key = `${state.schoolId}::${teacherName}`;
+    return teacherSalaries[key] || { model: 'Hourly', rate: 2000, monthlyBase: 0, allowances: 0, deductions: 0, currency: 'FCFA' };
+  }
+  function saveTeacherSalaryConfig(e) {
+    e.preventDefault();
+    if (!canManagePayroll()) return toast('Access denied: Only Principal / Head Teacher can configure salaries.');
+    const tName = document.getElementById('salTeacher').value;
+    const key = `${state.schoolId}::${tName}`;
+    teacherSalaries[key] = {
+      model: document.getElementById('salModel').value,
+      rate: Number(document.getElementById('salRate').value) || 0,
+      monthlyBase: Number(document.getElementById('salBase').value) || 0,
+      allowances: Number(document.getElementById('salAllow').value) || 0,
+      deductions: Number(document.getElementById('salDed').value) || 0,
+      currency: document.getElementById('salCurr').value || 'FCFA'
+    };
+    saveAll(); toast(`Saved salary config for ${tName}.`); render();
+  }
+  function generatePayrollPayslip(teacherName, periodLabel, approvedHours) {
+    if (!canManagePayroll()) return;
+    const cfg = getTeacherSalaryConfig(teacherName);
+    let basic = 0;
+    if (cfg.model === 'Hourly') basic = Number(approvedHours) * Number(cfg.rate);
+    else if (cfg.model === 'Per-period') basic = Math.round(Number(approvedHours) * (60 / (getTTConfig().duration || 50))) * Number(cfg.rate);
+    else if (cfg.model === 'Monthly' || cfg.model === 'Contract') basic = Number(cfg.monthlyBase);
+    else basic = Number(cfg.monthlyBase) + Number(approvedHours) * Number(cfg.rate);
+    const gross = basic + Number(cfg.allowances || 0);
+    const net = Math.max(0, gross - Number(cfg.deductions || 0));
+    const rec = {
+      id: 'PAY-' + Date.now(), ref: 'SLIP-' + Math.floor(1000 + Math.random() * 9000),
+      schoolId: state.schoolId, teacherName, periodLabel,
+      model: cfg.model, approvedHours: Number(approvedHours),
+      basic, allowances: Number(cfg.allowances || 0), deductions: Number(cfg.deductions || 0),
+      gross, net, currency: cfg.currency || 'FCFA', status: 'Finalized', date: todayISO()
+    };
+    payrollRecords.unshift(rec); saveAll();
+    toast(`Payslip ${rec.ref} finalized for ${teacherName}!`); render();
+  }
+  function openPayslipModal(id) {
+    const p = payrollRecords.find(x => x.id === id); if (!p) return;
+    if (!canManagePayroll() && p.teacherName !== currentUser.name) return toast('Privacy Lock: You can only view your own payslip.');
+    const sch = getSchool();
+    const body = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;">
+        <div><strong>Teacher:</strong> ${p.teacherName}</div><div><strong>Reference:</strong> ${p.ref}</div>
+        <div><strong>Payroll Period:</strong> ${p.periodLabel}</div><div><strong>Date Issued:</strong> ${formatDateCM(p.date)}</div>
+        <div><strong>Payment Model:</strong> ${p.model}</div><div><strong>Approved Hours:</strong> ${p.approvedHours} hrs</div>
+      </div>
+      <table class="doc-table">
+        <thead><tr><th>Description</th><th>Amount (${p.currency})</th></tr></thead>
+        <tbody>
+          <tr><td>Basic Teaching Payment</td><td style="text-align:right;">${p.basic.toLocaleString()}</td></tr>
+          <tr><td>Allowances</td><td style="text-align:right;">${p.allowances.toLocaleString()}</td></tr>
+          <tr><td><strong>Gross Salary</strong></td><td style="text-align:right;"><strong>${p.gross.toLocaleString()}</strong></td></tr>
+          <tr><td>Deductions</td><td style="text-align:right;color:#b91c1c;">−${p.deductions.toLocaleString()}</td></tr>
+          <tr style="background:#f0fdf4;"><td><strong>NET SALARY</strong></td><td style="text-align:right;color:#047857;"><strong>${p.net.toLocaleString()} ${p.currency}</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="sig-row"><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Teacher Signature</div></div>`;
+    document.getElementById('docModalTitle').textContent = `Teacher Payslip — ${p.ref}`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`TEACHER SALARY STATEMENT (${p.ref})`, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+
   function matchQuery(query, fields) {
     const q = String(query || '').trim().toLowerCase();
     if (!q) return true;
@@ -1752,7 +2053,7 @@
     document.getElementById('pubLastLbl').textContent = prim ? 'Pupil Last Name *' : 'Student Last Name *';
     document.getElementById('pubFirstLbl').textContent = prim ? 'Pupil First Name *' : 'Student First Name *';
     document.getElementById('pubMiddleLbl').textContent = prim ? 'Pupil Middle Name' : 'Student Middle Name';
-    document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Pre-Nursery – Class 6) *' : 'Level *';
+    document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Daycare – Class 6) *' : 'Level *';
     document.getElementById('pubLvl').innerHTML = (prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c => `<option>${c}</option>`).join('');
     document.getElementById('pubCatWrap').classList.toggle('hidden', prim);
     document.getElementById('pubSeriesWrap').classList.toggle('hidden', prim);
@@ -1918,7 +2219,7 @@
     return `<div class="doc-sheet doc-style-classic" style="--lh-primary:${sch.primaryColor};--lh-accent:${sch.accentColor};">${buildLetterheadHTML(sch)}<div class="doc-banner"><span>${docTitle}</span><span>${todayCM()}</span></div>${innerHTML}<div class="doc-micro">${FOOTER_TEXT}</div></div>`;
   }
   function syncSchoolDropdowns() {
-    const opts = schools.length ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${isPrimOrNursType(s.type)?'Nursery & Primary':'Secondary / Technical'}</option>`).join('') : `<option value="">Loading schools...</option>`;
+    const opts = schools.length ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${isPrimOrNursType(s.type)?'Daycare / Nursery / Primary':'Secondary / Technical'}</option>`).join('') : `<option value="">Loading schools...</option>`;
     const reg = document.getElementById('regSchool'); if (reg) reg.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
     const pub = document.getElementById('pubSchoolSel'); if (pub) pub.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
   }
@@ -1979,9 +2280,10 @@
     else if (state.scoreClass !== 'ALL') list = list.filter(s => s.level === state.scoreClass);
     const subjName = state.scoreSubject || '';
     const rows = list.map(s => {
-      const sub = (s.subjects || []).find(x => x.name.toLowerCase() === subjName.toLowerCase()) || { name: subjName, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, coef: isPrimary() ? 1 : 2 };
-      const avg = (Number(sub.s1 || 0) + Number(sub.s2 || 0)) / 2;
-      const g = angloSaxonGrade(avg);
+      const sub = (s.subjects || []).find(x => x.name.toLowerCase() === subjName.toLowerCase()) || { name: subjName, s1: null, s2: null, s3: null, s4: null, s5: null, s6: null, coef: isPrimary() ? 1 : 2 };
+      const valid = [sub.s1, sub.s2].filter(v => v !== null && v !== undefined && v !== '');
+      const avg = valid.length ? valid.reduce((a, b) => a + Number(b), 0) / valid.length : 0;
+      const g = valid.length ? angloSaxonGrade(avg) : { grade: '—', remark: 'Missing' };
       return { s, sub, avg, grade: g.grade, remark: g.remark };
     });
     rows.sort((a, b) => b.avg - a.avg);
@@ -1994,16 +2296,19 @@
     const s = students.find(x => x.id === studentId); if (!s) return;
     s.subjects = s.subjects || [];
     let sub = s.subjects.find(x => x.name.toLowerCase() === state.scoreSubject.toLowerCase());
-    if (!sub) { sub = { name: state.scoreSubject, coef: isPrimary() ? 1 : 2, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0 }; s.subjects.push(sub); }
-    sub[seqKey] = Math.max(0, Math.min(20, Number(value) || 0));
-    saveAll(); toast(`Saved ${s.name} — ${state.scoreSubject}: ${sub[seqKey]}/20`); render();
+    if (!sub) { sub = { name: state.scoreSubject, coef: isPrimary() ? 1 : 2, s1: null, s2: null, s3: null, s4: null, s5: null, s6: null }; s.subjects.push(sub); }
+    const maxScale = Math.max(5, Number(state.scoreMax) || 20);
+    sub[seqKey] = value === '' ? null : Math.max(0, Math.min(20, (Number(value) / maxScale) * 20));
+    saveAll(); toast(`Saved ${s.name} — ${state.scoreSubject}: ${sub[seqKey] === null ? 'Missing' : sub[seqKey].toFixed(2) + '/20'}`); render();
   }
 
   function getMenu() {
     const items = [{ id: 'dashboard', label: 'Dashboard' }];
     if (canAdmit()) items.push({ id: 'admissions', label: 'Admissions' });
+    items.push({ id: 'academics', label: 'Academics & Timetable' });
+    if (canManageLessons()) items.push({ id: 'lessons', label: 'Class Attendance & Lessons' });
+    if (canViewPayrollTab()) items.push({ id: 'payroll', label: 'Hours & Payroll' });
     items.push(
-      { id: 'academics', label: 'Academics & Timetable' },
       { id: 'ops', label: state.role === 'student' ? 'Announcements' : 'Daily Ops & Discipline' },
       { id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' }
     );
@@ -2019,7 +2324,7 @@
     const cfg = getTTConfig();
     document.getElementById('sidebarUserName').textContent = currentUser.name;
     document.getElementById('sidebarUserRole').textContent = rLabel;
-    document.getElementById('sidebarInitials').textContent = currentUser.name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('sidebarAvatarWrap').innerHTML = renderUserAvatar(currentUser.id, currentUser.name, 40);
     document.getElementById('roleHeaderBadge').textContent = rLabel;
     document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
 
@@ -2027,6 +2332,8 @@
     if (!menu.find(m => m.id === state.page)) state.page = 'dashboard';
     document.getElementById('sidebarNav').innerHTML = menu.map(m => `<button type="button" class="nav-btn ${state.page===m.id?'active':''}" onclick="state.page='${m.id}';render();">${m.label}</button>`).join('');
     document.getElementById('pageTitle').textContent = menu.find(m => m.id === state.page).label;
+    updateLiveGreeting();
+    updateGlobalEventPill();
 
     const el = document.getElementById('appContent'), list = schoolStudents();
 
@@ -2118,9 +2425,12 @@
         <button type="button" class="tab-btn tab-amber ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Entry</button>
         <button type="button" class="tab-btn tab-emerald ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
         ${canAccessTranscripts() ? `<button type="button" class="tab-btn tab-purple ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
+        <button type="button" class="tab-btn tab-rose ${state.acadTab==='leaderboard'?'active':''}" onclick="state.acadTab='leaderboard';render();">🏆 Excellence Leaderboard</button>
+        <button type="button" class="tab-btn tab-indigo ${state.acadTab==='syllabuslib'?'active':''}" onclick="state.acadTab='syllabuslib';render();">📚 Syllabus Library</button>
         <button type="button" class="tab-btn tab-teal ${state.acadTab==='timetable'?'active':''}" onclick="state.acadTab='timetable';render();">Timetable</button>
       </div><div id="acadMount"></div>`;
       const m = document.getElementById('acadMount');
+      const lvlsAll = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
 
       if (state.acadTab === 'classlists') {
         m.innerHTML = `<div class="card"><h3>Class List (${list.length} ${lts})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Sex</th><th>Level</th><th>Guardian</th></tr></thead>
@@ -2128,7 +2438,7 @@
 
       } else if (state.acadTab === 'scores') {
         const mySubjs = assignedSubjects();
-        const lvls = [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        const lvls = [...new Set([...lvlsAll, ...list.map(s=>s.level)])];
         if (!mySubjs.length) {
           m.innerHTML = `<div class="card"><div class="lock-banner">🔒 Anti-Fraud Lock: You are not assigned to any subject in the <strong>Teachers Roster</strong>. Only staff explicitly assigned to a subject may view or input/alter scores for it.</div></div>`;
         } else {
@@ -2140,14 +2450,15 @@
             <label>Subject: <select onchange="state.scoreSubject=this.value;render();">${mySubjs.map(s=>`<option ${state.scoreSubject===s?'selected':''}>${s}</option>`).join('')}</select></label>
             <button type="button" class="btn btn-outline btn-sm" onclick="promptAddCustomSubject(s=>{state.scoreSubject=s;render();})">+ Custom Subject</button>
             <label>Sequence: <select onchange="state.scoreSeq=this.value;render();">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${state.scoreSeq==n?'selected':''}>Seq ${n}</option>`).join('')}</select></label>
+            <label>Max Scale: <input type="number" value="${state.scoreMax}" min="5" max="100" style="width:70px;" onchange="state.scoreMax=Number(this.value)||20;render();" /></label>
           </div>
-          <div class="card"><h3>${state.scoreSubject} — Seq ${state.scoreSeq} (/20)</h3>
-            <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Seq ${state.scoreSeq}</th><th>Avg</th><th>Grade</th><th>Rank</th></tr></thead>
-            <tbody>${rows.map(r=>`<tr><td>${r.s.id}</td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td><td><input type="number" min="0" max="20" step="0.25" value="${r.sub[seqKey]??0}" style="width:85px;" onchange="updateStudentScore('${r.s.id}','${seqKey}',this.value)"/></td><td>${r.avg.toFixed(1)}</td><td><strong>${r.grade}</strong></td><td>${r.rank}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
+          <div class="card"><h3>${state.scoreSubject} — Seq ${state.scoreSeq} (/${state.scoreMax}, auto-normalized to /20)</h3>
+            <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Seq ${state.scoreSeq}</th><th>Avg (/20)</th><th>Grade</th><th>Rank</th></tr></thead>
+            <tbody>${rows.map(r=>`<tr><td>${r.s.id}</td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td><td><input type="number" min="0" max="${state.scoreMax}" step="0.25" value="${r.sub[seqKey] !== null && r.sub[seqKey] !== undefined ? ((Number(r.sub[seqKey])/20)*state.scoreMax).toFixed(1) : ''}" placeholder="Missing" style="width:85px;" onchange="updateStudentScore('${r.s.id}','${seqKey}',this.value)"/></td><td>${r.avg.toFixed(1)}</td><td><strong>${r.grade}</strong></td><td>${r.rank}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
         }
 
       } else if (state.acadTab === 'reportcards') {
-        const lvls = [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        const lvls = [...new Set([...lvlsAll, ...list.map(s=>s.level)])];
         const shown = list.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
         m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <label>Term: <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select></label>
@@ -2177,6 +2488,34 @@
             return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td>${avg.toFixed(2)} / 20</td><td><button type="button" class="btn btn-primary btn-sm" onclick="openTranscriptModal('${s.id}','${prim?'3':state.trTerm}')">🖨 Generate Transcript</button></td></tr>`;
           }).join('') || '<tr><td colspan="5" style="text-align:center;">No eligible learners for transcript.</td></tr>'}</tbody></table></div>`;
 
+      } else if (state.acadTab === 'leaderboard') {
+        const ranked = computeRankings(list, state.rcTerm).slice(0, 10);
+        const top = ranked[0];
+        m.innerHTML = `<div class="card"><h3>🏆 Academic Excellence &amp; Student Achievements (Term ${state.rcTerm})</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Viewable to all active users of <strong>${sch.name}</strong> only. Displays recognition data only (no private contact details).</p>
+          ${top ? `<div style="background:linear-gradient(135deg,#ecfdf5,#eff6ff);border:1.5px solid #6ee7b7;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;">
+            <div style="font-size:2rem;">🥇</div>
+            <div><div style="font-size:0.74rem;font-weight:800;color:#047857;text-transform:uppercase;">Overall Best Student</div>
+            <div style="font-size:1.15rem;font-weight:900;color:var(--primary);">${top.s.name}</div>
+            <div style="font-size:0.82rem;color:var(--muted);">${top.s.level} • <strong>${top.avg.toFixed(2)} / 20</strong></div></div></div>` : ''}
+          <table><thead><tr><th>Pos</th><th>${lt}</th><th>Class</th><th>Average (/20)</th><th>Grade</th></tr></thead>
+          <tbody>${ranked.map(r => `<tr><td><strong>#${r.pos}</strong></td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td><td>${r.avg.toFixed(2)}</td><td><span class="badge badge-ok">${angloSaxonGrade(r.avg).grade}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No ranked results yet.</td></tr>'}</tbody></table></div>`;
+
+      } else if (state.acadTab === 'syllabuslib') {
+        const docs = syllabusLibrary.filter(d => d.schoolId === state.schoolId);
+        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Upload Syllabus / Teaching Plan</h3>
+          <form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-3">
+            <div class="form-group"><label>Title *</label><input type="text" id="libTitle" required placeholder="e.g. Form 3 Maths Scheme of Work"/></div>
+            <div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required placeholder="Mathematics"/></div>
+            <div class="form-group"><label>Class *</label><select id="libClass">${lvlsAll.map(l=>`<option>${l}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Category</label><select id="libCat"><option>Official Syllabus</option><option>Annual Scheme</option><option>Termly Scheme</option><option>Lesson Plan</option><option>Revision Plan</option></select></div>
+            <div class="form-group"><label>File (PDF/DOCX/XLSX/PPTX)</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"/></div>
+            <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">Upload Resource</button></div>
+          </div></form></div>` : ''}
+          <div class="card"><h3>Shared Syllabus &amp; Teaching Resources Library (${docs.length})</h3>
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Category</th><th>Uploaded By</th><th>Date</th></tr></thead>
+          <tbody>${docs.map(d => `<tr><td><strong>${d.title}</strong><br/><small>${d.fileName}</small></td><td>${d.subject}</td><td>${d.classLevel}</td><td><span class="badge badge-info">${d.category}</span></td><td>${d.teacherName}</td><td>${formatDateCM(d.date)}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No teaching plans uploaded yet.</td></tr>'}</tbody></table></div>`;
+
       } else if (state.acadTab === 'timetable') {
         const prim = isPrimary(sch);
         const lvls = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
@@ -2203,7 +2542,7 @@
             ${state.ttView === 'teacher' ? `<div style="margin-top:8px;"><label style="font-size:0.8rem;font-weight:700;">Select Teacher: <select onchange="state.ttTeacherFilter=this.value;render();">${teachers.length ? teachers.map(t => `<option ${state.ttTeacherFilter===t?'selected':''}>${t}</option>`).join('') : '<option value="">No teachers added yet</option>'}</select></label></div>` : ''}
           </div>
 
-          ${conflicts.size > 0 ? `<div class="lock-banner no-print">⚠️ Conflict Alert: ${conflicts.size} timetable slot(s) have a teacher double-booked in more than one class at the same day &amp; period (highlighted in red below).</div>` : ''}
+          ${conflicts.size > 0 ? `<div class="lock-banner no-print">⚠️ Conflict Alert: ${conflicts.size} timetable slot(s) have a teacher or room/workshop double-booked at the same day &amp; period (highlighted in red below).</div>` : ''}
 
           <div class="card">
             <h3>${getTTTitleLabel()}</h3>
@@ -2212,9 +2551,9 @@
 
           ${canEditTT() ? `
             <div class="card no-print">
-              <h3>➕ Add Period to Timetable</h3>
+              <h3>➕ Add Period to Timetable (Theory or Practical Block)</h3>
               <form onsubmit="addTTSlot(event)">
-                <div class="grid grid-3">
+                <div class="grid grid-4">
                   <div class="form-group"><label>Class / Level *</label><select id="ttSlotClass">${lvls.map(l => `<option ${state.ttClassFilter===l?'selected':''}>${l}</option>`).join('')}</select></div>
                   <div class="form-group"><label>Day *</label><select id="ttSlotDay">${cfg.days.map(d => `<option>${d}</option>`).join('')}</select></div>
                   <div class="form-group"><label>Period # (1–${getPeriodCount(cfg)}) *</label><input type="number" id="ttSlotPeriod" value="1" min="1" max="14" required /></div>
@@ -2225,7 +2564,9 @@
                   <div class="form-group"><label>Teacher *</label><input type="text" id="ttSlotTeacher" list="ttTchList" placeholder="e.g. Mr. Nkwelle" value="${state.ttView==='teacher'?(state.ttTeacherFilter||''):''}" required />
                     <datalist id="ttTchList">${teachers.map(t => `<option value="${t}">`).join('')}</datalist>
                   </div>
-                  <div class="form-group"><label>Room / Lab (optional)</label><input type="text" id="ttSlotRoom" placeholder="e.g. Room 4 / Sci Lab" /></div>
+                  <div class="form-group"><label>Type</label><select id="ttSlotType"><option value="Theory">Theory</option><option value="Practical">Practical (Workshop/Lab)</option></select></div>
+                  <div class="form-group"><label>Group</label><select id="ttSlotGroup"><option value="All">All</option><option value="Group A">Group A</option><option value="Group B">Group B</option></select></div>
+                  <div class="form-group"><label>Room / Lab / Workshop (optional)</label><input type="text" id="ttSlotRoom" placeholder="e.g. Room 4 / Sci Lab" /></div>
                   <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Period</button></div>
                 </div>
               </form>
@@ -2256,8 +2597,106 @@
                 <button type="submit" class="btn btn-primary">Save Timetable Settings</button>
               </form>
             </div>
-          ` : ''}
+          ` : `<div class="notice-lock">View-only access. Only Head Teacher, Principal, and Secretary / IT can modify timetables.</div>`}
         `;
+      }
+
+    } else if (state.page === 'lessons' && canManageLessons()) {
+      el.innerHTML = `<div class="tab-bar no-print">
+        <button type="button" class="tab-btn tab-emerald ${state.lessonsTab==='signin'?'active':''}" onclick="state.lessonsTab='signin';render();">⏱ Class Sign-In / Sign-Out</button>
+        <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='reports'?'active':''}" onclick="state.lessonsTab='reports';render();">🔒 Private Lesson Reports</button>
+        <button type="button" class="tab-btn tab-blue ${state.lessonsTab==='syllabus'?'active':''}" onclick="state.lessonsTab='syllabus';render();">📈 Syllabus Progress Tracker</button>
+      </div><div id="lessonsMount"></div>`;
+      const m = document.getElementById('lessonsMount');
+      const lvls = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+
+      if (state.lessonsTab === 'signin') {
+        const mySlots = schoolTTSlots();
+        const mySess = lessonSessions.filter(s => s.schoolId === state.schoolId && (canManagePayroll() || s.teacherId === currentUser.id));
+        m.innerHTML = `<div class="card"><h3>Published Lessons — Tap to Sign In</h3>
+          <table><thead><tr><th>Day</th><th>Period</th><th>Class</th><th>Subject</th><th>Room</th><th>Action</th></tr></thead>
+          <tbody>${mySlots.map(s => `<tr><td>${s.day}</td><td>P${s.period}</td><td>${s.level}</td><td><strong>${s.subject}</strong></td><td>${s.room||'—'}</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="teacherSignIn('${s.id}')">Sign In</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No timetable slots published yet.</td></tr>'}</tbody></table></div>
+          <div class="card"><h3>Recorded Class Sessions</h3>
+          <table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>In</th><th>Out</th><th>Duration</th><th>Action</th></tr></thead>
+          <tbody>${mySess.map(s => `<tr><td>${formatDateCM(s.date)}</td><td>${s.teacherName}</td><td><strong>${s.classLevel}</strong> • ${s.subject}</td><td>${s.signInTime}</td><td>${s.signOutTime||'—'}</td><td>${s.durationMins ? s.durationMins+' min' : '—'}</td><td>${!s.signOutTime ? `<button type="button" class="btn btn-warning btn-sm" onclick="teacherSignOut('${s.id}')">Sign Out</button>` : '<span class="badge badge-ok">Completed</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No sessions logged yet.</td></tr>'}</tbody></table></div>`;
+
+      } else if (state.lessonsTab === 'reports') {
+        const visibleReports = lessonReports.filter(r => r.schoolId === state.schoolId && (canManagePayroll() || r.teacherId === currentUser.id));
+        m.innerHTML = `<div class="card no-print"><h3>🔒 Submit Private Daily Lesson Report</h3>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Visible <strong>strictly</strong> to you and the ${leaderTitle(sch)} only.</p>
+          <form onsubmit="savePrivateLessonReport(event)"><div class="grid grid-3">
+            <div class="form-group"><label>Date</label><input type="date" id="lrDate" value="${todayISO()}"/></div>
+            <div class="form-group"><label>Class</label><select id="lrClass">${lvls.map(l=>`<option>${l}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required/></div>
+            <div class="form-group"><label>Lesson Topic *</label><input type="text" id="lrTopic" required/></div>
+            <div class="form-group"><label>Objectives</label><input type="text" id="lrObj"/></div>
+            <div class="form-group"><label>Status</label><select id="lrStatus"><option>Submitted</option><option>Draft</option></select></div>
+          </div>
+          <div class="form-group"><label>Summary of What Was Taught *</label><textarea id="lrSummary" rows="2" required></textarea></div>
+          <div class="grid grid-3">
+            <div class="form-group"><label>Activities / Practicals</label><input type="text" id="lrAct"/></div>
+            <div class="form-group"><label>Challenges</label><input type="text" id="lrChal"/></div>
+            <div class="form-group"><label>Next Lesson Topic</label><input type="text" id="lrNext"/></div>
+          </div>
+          <button type="submit" class="btn btn-emerald">Save Private Report</button></form></div>
+          <div class="card"><h3>Private Lesson Reports (${visibleReports.length})</h3>
+          <table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead>
+          <tbody>${visibleReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${r.teacherName}</td><td>${r.classLevel} • ${r.subject}</td><td><strong>${r.topic}</strong><br/><small>${r.summary}</small></td><td><span class="badge ${r.status==='Submitted'?'badge-ok':'badge-warn'}">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No reports yet.</td></tr>'}</tbody></table></div>`;
+
+      } else if (state.lessonsTab === 'syllabus') {
+        const items = syllabusItems.filter(i => i.schoolId === state.schoolId && (canManagePayroll() || i.teacherId === currentUser.id));
+        const done = items.filter(i => i.status === 'Completed').length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        m.innerHTML = `<div class="card"><h3>Syllabus Completion: ${pct}% (${done}/${items.length} topics)</h3>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div></div>
+          <div class="card no-print"><h3>Add Syllabus Topic</h3><form onsubmit="addSyllabusTopic(event)"><div class="grid grid-4" style="align-items:end;">
+            <div class="form-group"><label>Class</label><select id="sylClass">${lvls.map(l=>`<option>${l}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Subject *</label><input type="text" id="sylSubj" required/></div>
+            <div class="form-group"><label>Topic *</label><input type="text" id="sylTopic" required/></div>
+            <div class="form-group"><label>Expected Periods</label><input type="number" id="sylPeriods" value="2" min="1"/></div>
+          </div><button type="submit" class="btn btn-primary">+ Add Topic</button></form></div>
+          <div class="card"><table><thead><tr><th>Class</th><th>Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead>
+          <tbody>${items.map(i => `<tr><td>${i.classLevel}</td><td>${i.subject}</td><td><strong>${i.topic}</strong></td><td>${i.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${i.id}',this.value)">${['Not Started','In Progress','Partially Completed','Completed','Requires Revision'].map(st=>`<option ${i.status===st?'selected':''}>${st}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No syllabus topics yet.</td></tr>'}</tbody></table></div>`;
+      }
+
+    } else if (state.page === 'payroll' && canViewPayrollTab()) {
+      const teachers = getTTTeacherNames();
+      el.innerHTML = `<div class="tab-bar no-print">
+        <button type="button" class="tab-btn tab-blue ${state.payrollTab==='hours'?'active':''}" onclick="state.payrollTab='hours';render();">⏱ Working Hours</button>
+        ${canManagePayroll() ? `<button type="button" class="tab-btn tab-purple ${state.payrollTab==='config'?'active':''}" onclick="state.payrollTab='config';render();">⚙️ Salary Config</button>` : ''}
+        <button type="button" class="tab-btn tab-emerald ${state.payrollTab==='payslips'?'active':''}" onclick="state.payrollTab='payslips';render();">💵 Payslips (PDF)</button>
+      </div><div id="payrollMount"></div>`;
+      const m = document.getElementById('payrollMount');
+
+      if (state.payrollTab === 'hours') {
+        const sess = lessonSessions.filter(s => s.schoolId === state.schoolId && s.durationMins > 0 && (canManagePayroll() || s.teacherId === currentUser.id));
+        const byTeacher = {};
+        sess.forEach(s => { byTeacher[s.teacherName] = (byTeacher[s.teacherName] || 0) + s.durationMins; });
+        m.innerHTML = `<div class="card"><h3>Recorded Teaching Hours (from Class Sign-In/Out)</h3>
+          <table><thead><tr><th>Teacher</th><th>Total Minutes</th><th>Actual Hours</th>${canManagePayroll()?'<th>Generate Payslip</th>':''}</tr></thead>
+          <tbody>${Object.entries(byTeacher).map(([tn, mins]) => {
+            const hrs = (mins / 60).toFixed(2);
+            return `<tr><td><strong>${tn}</strong></td><td>${mins} min</td><td><strong>${hrs} hrs</strong></td>${canManagePayroll()?`<td><button type="button" class="btn btn-emerald btn-sm" onclick="generatePayrollPayslip('${tn.replace(/'/g,"\\'")}','${new Date().toLocaleString('en-GB',{month:'long',year:'numeric'})}',${hrs})">Finalize Payslip</button></td>`:''}</tr>`;
+          }).join('') || '<tr><td colspan="4" style="text-align:center;">No completed class sessions yet.</td></tr>'}</tbody></table></div>`;
+
+      } else if (state.payrollTab === 'config' && canManagePayroll()) {
+        m.innerHTML = `<div class="card"><h3>Configure Teacher Salary (Strictly ${leaderTitle(sch)} Only)</h3>
+          <form onsubmit="saveTeacherSalaryConfig(event)"><div class="grid grid-3">
+            <div class="form-group"><label>Teacher *</label><select id="salTeacher" required>${teachers.map(t=>`<option>${t}</option>`).join('') || `<option>${currentUser.name}</option>`}</select></div>
+            <div class="form-group"><label>Payment Model</label><select id="salModel"><option>Hourly</option><option>Monthly</option><option>Per-period</option><option>Contract</option><option>Hybrid</option></select></div>
+            <div class="form-group"><label>Currency</label><select id="salCurr"><option>FCFA</option><option>XAF</option><option>USD</option></select></div>
+            <div class="form-group"><label>Hourly / Per-Period Rate</label><input type="number" id="salRate" value="2000" min="0"/></div>
+            <div class="form-group"><label>Monthly / Base Salary</label><input type="number" id="salBase" value="0" min="0"/></div>
+            <div class="form-group"><label>Allowances</label><input type="number" id="salAllow" value="0" min="0"/></div>
+            <div class="form-group"><label>Deductions</label><input type="number" id="salDed" value="0" min="0"/></div>
+            <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">Save Salary Rule</button></div>
+          </div></form></div>`;
+
+      } else if (state.payrollTab === 'payslips') {
+        const slips = payrollRecords.filter(p => p.schoolId === state.schoolId && (canManagePayroll() || p.teacherName === currentUser.name));
+        m.innerHTML = `<div class="card"><h3>🔒 Private Payslips (${slips.length})</h3>
+          <table><thead><tr><th>Ref</th><th>Teacher</th><th>Period</th><th>Gross</th><th>Net Salary</th><th>PDF</th></tr></thead>
+          <tbody>${slips.map(p => `<tr><td><strong>${p.ref}</strong></td><td>${p.teacherName}</td><td>${p.periodLabel}</td><td>${p.gross.toLocaleString()} ${p.currency}</td><td><strong style="color:#047857;">${p.net.toLocaleString()} ${p.currency}</strong></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openPayslipModal('${p.id}')">🖨 View / PDF</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No finalized payslips yet.</td></tr>'}</tbody></table></div>`;
       }
 
     } else if (state.page === 'ops') {
@@ -2334,6 +2773,13 @@
 
     } else if (state.page === 'profile') {
       el.innerHTML = `<div class="card"><h3>My User Profile</h3>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;">
+          ${renderUserAvatar(currentUser.id, currentUser.name, 68)}
+          <div>
+            <input type="file" id="avatarUploadInp" accept="image/jpeg,image/png,image/webp" onchange="handleAvatarUpload(this)" style="margin-bottom:6px;" /><br/>
+            <button type="button" class="btn btn-outline btn-sm" onclick="removeUserAvatar()">Remove Picture</button>
+          </div>
+        </div>
         <div class="form-group"><label>Display Name</label><input type="text" id="profName" value="${currentUser.name}" onblur="this.value=titleCaseName(this.value)" /></div>
         <div class="form-group"><label>Phone (+2376XXXXXXXX)</label><input type="tel" id="profPhone" value="${currentUser.phone}" /></div>
         <div class="form-group"><label>Email</label><input type="email" value="${currentUser.email}" readonly style="background:#f8fafc;" /></div>
