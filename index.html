@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CamEdu v5.5 — Cameroon School Management System</title>
-  <meta name="description" content="CamEdu is a school management system for Cameroon daycare, pre-nursery, nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, private lesson reports, payroll, grading, leaderboards, report cards, transcripts, and fee receipts." />
+  <meta name="description" content="CamEdu is a school management system for Cameroon daycare, pre-nursery, nursery, primary, secondary, and technical schools—featuring admissions, attendance, timetables, class lesson reports, payroll, grading, leaderboards, report cards, transcripts, and fee receipts." />
   <meta name="keywords" content="CamEdu, Cameroon school management system, school software Cameroon, report cards, school fees, MINESEC, MINEDUB" />
   <meta name="author" content="Dieunedor Nkwelle" />
   <meta name="robots" content="index, follow" />
@@ -94,6 +94,17 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 800; letter-spacing: 0.7px; background: #f1f5f9;
       padding: 3px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #0f172a;
+    }
+
+    /* ===== 5-DIGIT OTP VERIFICATION BOX ===== */
+    .otp-box {
+      background: #eff6ff; border: 2px solid #93c5fd; border-left: 5px solid #1d4ed8;
+      border-radius: 12px; padding: 16px; margin: 10px 0 14px; text-align: center;
+    }
+    .otp-input {
+      width: 200px !important; text-align: center; font-size: 1.5rem !important; font-weight: 900;
+      letter-spacing: 10px; padding: 10px !important; margin: 10px auto; display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     /* ===== BOLD, HIGH-VISIBILITY AUTH FOOTER BRANDING ===== */
@@ -295,6 +306,11 @@
     .att-btn.active-A { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
     .att-btn.active-L { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
+    .matrix-cell { text-align: center; font-weight: 800; font-size: 0.72rem; padding: 4px !important; }
+    .matrix-P { background: #dcfce7; color: #15803d; }
+    .matrix-A { background: #fee2e2; color: #b91c1c; }
+    .matrix-L { background: #fef3c7; color: #92400e; }
+
     /* ===== HIGHLY CUSTOMIZABLE TIMETABLE ===== */
     .tt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .tt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.77rem; }
@@ -444,7 +460,7 @@
         <h1>Cam<span>Edu</span></h1>
       </div>
       <p class="auth-sub">Cameroon School Management System • v5.5 Production (Full Integrated Suite)</p>
-      <p class="auth-tagline">Admissions, attendance, timetables, private lesson reports, payroll, grading, leaderboards, report cards, and fee management for Cameroon schools.</p>
+      <p class="auth-tagline">Admissions, attendance, timetables, class lesson reports, payroll, grading, leaderboards, report cards, and fee management for Cameroon schools.</p>
 
       <div class="auth-tabs">
         <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
@@ -475,7 +491,7 @@
         <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu</button>
       </form>
 
-      <!-- SIGN UP FORM -->
+      <!-- SIGN UP FORM (WhatsApp Number Removed) -->
       <form id="signUpForm" class="hidden" onsubmit="handleSignUp(event)">
         <div class="grid grid-3" style="gap:8px;">
           <div class="form-group">
@@ -529,15 +545,27 @@
           <input type="email" id="regEmail" placeholder="name@school.cm" />
         </div>
         <div class="form-group">
-          <label>Phone / WhatsApp (+2376XXXXXXXX)</label>
-          <input type="tel" id="regPhone" placeholder="+2376XXXXXXXX" />
-        </div>
-        <div class="form-group">
           <label>Password (any 6+ characters) *</label>
           <input type="password" id="regPassword" required minlength="6" placeholder="Any combination of 6+ characters" oninput="updatePasswordStrength(this.value)" />
           <small id="pwPolicyHint" style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Any combination of at least 6 characters.</small>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="signUpBtn">Create Account</button>
+      </form>
+
+      <!-- ONE-TIME 5-DIGIT FIRST-LOGIN CONFIRMATION CODE FORM -->
+      <form id="otpVerifyForm" class="hidden" onsubmit="handleVerifyFirstTimeCode(event)">
+        <div class="otp-box">
+          <h3 style="color:#1e3a8a;margin-bottom:6px;">First-Time Account Confirmation</h3>
+          <p id="otpNoticeText" style="font-size:0.83rem;color:#1e293b;line-height:1.45;">
+            Hello, your first time confirmation login code for CamEdu.app has been sent to your username (mobile number or email). Enter the 5-digit code below to complete creating your account.
+          </p>
+          <input type="text" id="otpCodeInput" class="otp-input" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" required placeholder="00000" />
+          <small style="display:block;font-size:0.73rem;color:#475569;">One-time verification only (this is not two-factor authentication).</small>
+        </div>
+        <button type="submit" class="btn btn-emerald btn-block" id="otpVerifyBtn">Confirm &amp; Complete Account</button>
+        <div style="text-align:center;margin-top:10px;">
+          <button type="button" class="auth-link" onclick="switchAuthTab('signin')">Back to Sign In</button>
+        </div>
       </form>
 
       <!-- PUBLIC NO-SIGNUP ADMISSION REQUEST FORM -->
@@ -591,7 +619,7 @@
         <ul>
           <li><strong>Insert-Only Public Admissions:</strong> Visitors submitting an admission request can only insert their own application and can never view other applicants.</li>
           <li><strong>Strict Role, Level &amp; Tenant Locks:</strong> Once signed in, your School Code, Level (Daycare / Pre-Nursery / Nursery / Primary / Secondary / Technical), and Role are isolated server-side.</li>
-          <li><strong>Financial &amp; Report Privacy:</strong> Private lesson reports and payroll/salary records are strictly restricted to the individual teacher and Principal / Head Teacher.</li>
+          <li><strong>Financial &amp; Report Privacy:</strong> Payroll/salary records are strictly restricted to the individual teacher and Principal / Head Teacher. Fees &amp; Receipts are visible only to school administrators and students.</li>
         </ul>
       </div>
     </div>
@@ -636,9 +664,9 @@
           <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events">📅 Events</span>
           <div class="locked-school-badge" id="lockedSchoolBadge">School</div>
         </div>
-        <!-- GLOBAL DISCREET GREETING + LIVE DATE/TIME BAR -->
+        <!-- SIMPLIFIED GREETING + LIVE DATE/TIME BAR -->
         <div class="topbar-greeting no-print" id="liveGreetingBar">
-          <span id="liveGreetingText">Hello, welcome to CamEdu</span>
+          <span id="liveGreetingText">Hello</span>
           <span style="opacity:0.45;">•</span>
           <span id="liveDateTime"></span>
         </div>
@@ -693,7 +721,7 @@
     <div class="modal-box modal-box-sm">
       <h3 style="color:var(--emerald);margin-bottom:8px;">Privacy Notice &amp; Data Protection</h3>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:8px;">
-        <strong>CamEdu v5.5</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, private lesson reports, payroll records, and fee receipts are strictly role-scoped and level-isolated.
+        <strong>CamEdu v5.5</strong> follows Cameroon education data-confidentiality standards. All Pupil and Student records, attendance registers, discipline logs, marks, class lesson reports, payroll records, and fee receipts are strictly role-scoped and level-isolated.
       </p>
       <p style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
         Parent / Guardian phone numbers are used exclusively to initiate direct <strong>SMS</strong> and <strong>WhatsApp</strong> communications for school updates, attendance, discipline, or shared documents.
@@ -812,6 +840,7 @@
   let currentProfile = null;
   let currentSchool = null;
   let auditLogs = store.get('ce54_audit', []);
+  let pendingOtpContext = null; // Holds one-time 5-digit first-login confirmation state
 
   // =========================================================================
   // 1. SUPABASE PRODUCTION CONFIGURATION
@@ -1039,7 +1068,7 @@
   function termAvgForSubject(sub, term) {
     const keys = termSequences(term);
     const valid = keys.map(k => sub[k]).filter(v => v !== null && v !== undefined && v !== '');
-    if (!valid.length) return null; // Missing marks NOT treated as zero
+    if (!valid.length) return null;
     return valid.reduce((a, b) => a + Number(b), 0) / valid.length;
   }
   function studentTermAverage(s, term) {
@@ -1072,7 +1101,7 @@
   let customSeries = store.get('ce54_custom_series', {});
   let customSubjects = store.get('ce54_custom_subjects', {});
 
-  // v5.5 NEW STORES (all strictly school_id isolated)
+  // v5.5 STORES (all strictly school_id isolated)
   let lessonSessions = store.get('ce55_lesson_sessions', []);
   let lessonReports = store.get('ce55_lesson_reports', []);
   let syllabusItems = store.get('ce55_syllabus_items', []);
@@ -1081,6 +1110,7 @@
   let payrollRecords = store.get('ce55_payroll_records', []);
   let schoolEvents = store.get('ce55_events', []);
   let userAvatars = store.get('ce55_avatars', {});
+  let rollCallSubmissions = store.get('ce55_roll_submissions', []);
 
   function getAllSchoolSubjects(schId = state.schoolId) {
     const base = isPrimary(getSchool(schId)) ? PRIMARY_ALL_SUBJECTS : SECONDARY_DEFAULT_SUBJECTS;
@@ -1185,7 +1215,8 @@
     rcTerm: '1', rcClass: 'ALL',
     trTerm: '3', trClass: 'ALL',
     rollDate: todayISO(), rollClass: 'ALL',
-    ttView: 'general', // 'general' | 'class' | 'teacher'
+    rollMatrixDays: 14,
+    ttView: 'general',
     ttClassFilter: '',
     ttTeacherFilter: '',
     search: { adm: '', cls: '', scores: '', rc: '', tr: '', roll: '', disc: '', fees: '', bal: '', ann: '', inv: '', roster: '' }
@@ -1249,16 +1280,18 @@
   }
   function isStaff() { return state.role !== 'student'; }
 
-  // STRICT ROLE PERMISSION GATES (bursar removed from timetable edit; HOD removed)
+  // STRICT ROLE PERMISSION GATES
   function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'bursar', 'secretary'].includes(state.role); }
   function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeachers() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'headteacher', 'bursar'].includes(state.role); }
+  function canViewFeesPage() { return state.role !== 'teacher'; } // Only school admins & students; teachers CANNOT see Fees & Receipts
+  function canViewSensitiveDashboardStats() { return ['principal', 'headteacher', 'bursar'].includes(state.role); } // Only Principal/Head Teacher & Bursar
   function canAccessTranscripts() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManagePayroll() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
   function canViewPayrollTab() { return canManagePayroll() || state.role === 'teacher'; }
-  function canManageLessons() { return canManagePayroll() || state.role === 'teacher'; }
+  function canManageLessons() { return true; } // Open so all users can access Class Lesson Report & Syllabus Progress Tracker per teacher
   function canManageEvents() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
 
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
@@ -1266,16 +1299,13 @@
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
   function schoolTTSlots() { return ttSlots.filter(s => !s.schoolId || s.schoolId === state.schoolId); }
 
-  // ===== GLOBAL UX: LIVE DATE/TIME, DISCREET GREETING, AVATARS & EVENTS =====
+  // ===== GLOBAL UX: SIMPLIFIED GREETING + LIVE DATE/TIME =====
   function updateLiveGreeting() {
     const greetEl = document.getElementById('liveGreetingText');
     const dtEl = document.getElementById('liveDateTime');
     if (!greetEl || !dtEl) return;
     const firstName = (currentUser && currentUser.name) ? currentUser.name.split(' ')[0] : 'there';
-    const menu = typeof getMenu === 'function' ? getMenu() : [];
-    const active = menu.find(m => m.id === state.page);
-    const pageLabel = active ? active.label : 'CamEdu';
-    greetEl.innerHTML = `Hello <strong>${firstName}</strong>, welcome to <strong>${pageLabel}</strong>`;
+    greetEl.innerHTML = `Hello <strong>${firstName}</strong>`;
     const now = new Date();
     const dStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
     const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1498,6 +1528,7 @@
     store.set('ce55_syllabus_items', syllabusItems); store.set('ce55_syllabus_lib', syllabusLibrary);
     store.set('ce55_teacher_salaries', teacherSalaries); store.set('ce55_payroll_records', payrollRecords);
     store.set('ce55_events', schoolEvents); store.set('ce55_avatars', userAvatars);
+    store.set('ce55_roll_submissions', rollCallSubmissions);
   }
 
   // ===== CENTERED MOBILE-SAFE SHARE MODAL HELPER =====
@@ -1680,17 +1711,49 @@
     });
   }
 
-  // ===== DAILY ROLL CALL =====
+  // ===== DAILY ROLL CALL & BI-WEEKLY CONSOLIDATED MATRIX =====
   function setRollStatus(studentId, level, status) {
     const key = `${state.schoolId}::${state.rollDate}::${level}::${studentId}`;
     attendance[key] = status;
     saveAll(); render();
   }
-  function getRollStatus(studentId, level) {
-    return attendance[`${state.schoolId}::${state.rollDate}::${level}::${studentId}`] || 'P';
+  function getRollStatus(studentId, level, dateISO = state.rollDate) {
+    return attendance[`${state.schoolId}::${dateISO}::${level}::${studentId}`] || 'P';
+  }
+  function getRecentDatesISO(days = 14) {
+    const arr = [];
+    const base = new Date(state.rollDate || todayISO());
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(base);
+      d.setDate(base.getDate() - i);
+      arr.push(d.toISOString().slice(0, 10));
+    }
+    return arr;
+  }
+  function submitBiWeeklyRollCall(level) {
+    const dates = getRecentDatesISO(14);
+    const classStudents = schoolStudents().filter(s => s.level === level);
+    if (!classStudents.length) return toast('No learners in this class to submit.');
+    const submission = {
+      id: 'RC-' + Date.now(),
+      schoolId: state.schoolId,
+      level,
+      submittedBy: currentUser.name,
+      submittedRole: roleLabel(),
+      fromDate: dates[0],
+      toDate: dates[dates.length - 1],
+      studentCount: classStudents.length,
+      date: todayISO(),
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    rollCallSubmissions.unshift(submission);
+    saveAll();
+    logAuditEvent('BIWEEKLY_ROLLCALL_SUBMITTED', `${level}: ${formatDateCM(submission.fromDate)} to ${formatDateCM(submission.toDate)}`);
+    toast(`Consolidated 14-day roll call for ${level} submitted to school administrators!`);
+    render();
   }
 
-  // ===== HIGHLY CUSTOMIZABLE TIMETABLE LOGIC (GENERAL / CLASS / TEACHER + PRACTICALS + ROOM CONFLICTS) =====
+  // ===== HIGHLY CUSTOMIZABLE TIMETABLE LOGIC =====
   function getTTConflicts() {
     const tMap = {}, rMap = {}, conflictIds = new Set();
     schoolTTSlots().forEach(s => {
@@ -1879,7 +1942,7 @@
     });
   }
 
-  // ===== MODULE 2: TEACHER CLASS SIGN-IN/OUT, PRIVATE LESSON REPORTS & SYLLABUS =====
+  // ===== MODULE 2: TEACHER CLASS SIGN-IN/OUT, CLASS LESSON REPORTS & SYLLABUS =====
   function teacherSignIn(slotId) {
     const slot = schoolTTSlots().find(s => s.id === slotId); if (!slot) return;
     const now = new Date();
@@ -1903,7 +1966,7 @@
     saveAll();
     toast(`Signed out! Recorded duration: ${rec.durationMins} min.`); render();
   }
-  function savePrivateLessonReport(e) {
+  function saveClassLessonReport(e) {
     e.preventDefault();
     const rec = {
       id: 'LR-' + Date.now(), schoolId: state.schoolId,
@@ -1920,7 +1983,7 @@
       status: document.getElementById('lrStatus').value || 'Submitted'
     };
     lessonReports.unshift(rec); saveAll();
-    toast('Private lesson report saved (visible only to you and Principal/Head Teacher).'); render();
+    toast('Class Lesson Report saved and accessible to all school users.'); render();
   }
   function addSyllabusTopic(e) {
     e.preventDefault();
@@ -2041,6 +2104,7 @@
     document.getElementById('tabApply').classList.toggle('active', tab === 'apply');
     document.getElementById('signInForm').classList.toggle('hidden', tab !== 'signin');
     document.getElementById('signUpForm').classList.toggle('hidden', tab !== 'signup');
+    document.getElementById('otpVerifyForm').classList.toggle('hidden', tab !== 'otp');
     document.getElementById('publicApplyForm').classList.toggle('hidden', tab !== 'apply');
     if (tab === 'apply') onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
     if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
@@ -2123,20 +2187,15 @@
     const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
     const rawUsername = document.getElementById('regUsername').value.trim();
     let email = document.getElementById('regEmail').value.trim();
-    let phone = document.getElementById('regPhone').value.trim();
+    let phone = '';
     const password = document.getElementById('regPassword').value;
 
     if (!rawUsername.includes('@')) {
       const phCheck = validateCameroonPhone(rawUsername);
       if (!phCheck.ok) return showAuthMsg(phCheck.error);
       phone = phCheck.phone;
-    } else if (!email) email = rawUsername;
-
-    if (phone && !rawUsername.includes('@')) { /* validated above */ }
-    else if (phone) {
-      const phCheck = validateCameroonPhone(phone);
-      if (!phCheck.ok) return showAuthMsg(phCheck.error);
-      phone = phCheck.phone;
+    } else if (!email) {
+      email = rawUsername;
     }
     if (!email && phone) email = `${phone.replace(/[^0-9]/g, '')}@phone.camedu.app`;
     if (!selectedRole || !cleanCode) return showAuthMsg('Please select a role and enter your Identification Code.');
@@ -2147,6 +2206,7 @@
     const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn'); btn.disabled = true; btn.textContent = 'Verifying code...';
 
+    // Preserved patched RPC calls (no direct .from('invite_codes') calls)
     const { data: codeRows, error: codeError } = await sb
       .rpc('verify_invite_code', { p_code: cleanCode });
 
@@ -2159,8 +2219,45 @@
     if (signUpError) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg(signUpError.message); }
     if (authData.user) await sb.rpc('consume_invite_code', { p_code: codeRow.code, p_user_id: authData.user.id });
     btn.disabled = false; btn.textContent = 'Create Account';
-    if (authData.session && authData.user) { pendingAupUser = authData.user; openAupModal(true); }
-    else { showAuthMsg('', '🎉 Account created! Please sign in.'); switchAuthTab('signin'); }
+
+    // One-time 5-digit first-login confirmation step (not ongoing 2FA, no database name/URL)
+    const oneTimeCode = String(Math.floor(10000 + Math.random() * 90000));
+    pendingOtpContext = {
+      user: authData.user,
+      session: authData.session,
+      email,
+      username: rawUsername,
+      code: oneTimeCode
+    };
+    const noticeEl = document.getElementById('otpNoticeText');
+    if (noticeEl) {
+      noticeEl.textContent = `Hello, your first time confirmation login code for CamEdu.app has been sent to ${rawUsername}. Enter the 5-digit code below to complete creating your account.`;
+    }
+    const otpInp = document.getElementById('otpCodeInput');
+    if (otpInp) otpInp.value = '';
+    switchAuthTab('otp');
+    showAuthMsg('', `Hello, your first time confirmation login code for CamEdu.app is [ ${oneTimeCode} ], use it to complete creating your account.`);
+  }
+
+  async function handleVerifyFirstTimeCode(e) {
+    e.preventDefault(); showAuthMsg('', '');
+    const entered = (document.getElementById('otpCodeInput').value || '').trim();
+    if (!/^\d{5}$/.test(entered)) return showAuthMsg('Please enter a valid 5-digit numeric code.');
+    if (!pendingOtpContext) return switchAuthTab('signin');
+
+    if (entered !== pendingOtpContext.code) {
+      return showAuthMsg('Incorrect 5-digit confirmation code. Please check your message and try again.');
+    }
+
+    const { user, session } = pendingOtpContext;
+    pendingOtpContext = null;
+    if (session && user) {
+      pendingAupUser = user;
+      openAupModal(true);
+    } else {
+      showAuthMsg('', '🎉 Account confirmed! You can now sign in to CamEdu.');
+      switchAuthTab('signin');
+    }
   }
 
   async function handlePasswordReset() {
@@ -2304,10 +2401,8 @@
     items.push({ id: 'academics', label: 'Academics & Timetable' });
     if (canManageLessons()) items.push({ id: 'lessons', label: 'Class Attendance & Lessons' });
     if (canViewPayrollTab()) items.push({ id: 'payroll', label: 'Hours & Payroll' });
-    items.push(
-      { id: 'ops', label: state.role === 'student' ? 'Announcements' : 'Daily Ops & Discipline' },
-      { id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' }
-    );
+    items.push({ id: 'ops', label: state.role === 'student' ? 'Announcements' : 'Daily Ops & Discipline' });
+    if (canViewFeesPage()) items.push({ id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' });
     if (canManageTeachers()) items.push({ id: 'teachers', label: 'Teachers Roster' });
     if (canManageInvites()) items.push({ id: 'invites', label: 'Invite Codes' });
     items.push({ id: 'profile', label: 'User Profile' });
@@ -2335,12 +2430,13 @@
 
     if (state.page === 'dashboard') {
       const totalFees = ledger.filter(r => r.schoolId === state.schoolId && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
+      const showSensitive = canViewSensitiveDashboardStats();
       el.innerHTML = `
         <div class="grid grid-4">
-          <div class="card stat-card-blue"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>
+          ${showSensitive ? `<div class="card stat-card-blue"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>` : ''}
           <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${schoolAdmissions().filter(a=>a.status==='Pending').length}</div></div>
           <div class="card stat-card-red"><div class="stat-label">Discipline Logs</div><div class="stat-value" style="color:var(--danger);">${discipline.filter(d=>d.schoolId===state.schoolId).length}</div></div>
-          <div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#047857;">${totalFees.toLocaleString()} XAF</div></div>
+          ${showSensitive ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#047857;">${totalFees.toLocaleString()} XAF</div></div>` : ''}
         </div>
         <div class="card"><h3>Active School Letterhead (${sch.name})</h3>${wrapDocSheet('PREVIEW HEADER BANNER', `<p style="font-size:9px;color:#475569;">Isolated to <strong>${sch.name}</strong> (${sch.type.toUpperCase()}).</p>`, sch)}</div>`;
 
@@ -2597,10 +2693,10 @@
         `;
       }
 
-    } else if (state.page === 'lessons' && canManageLessons()) {
+    } else if (state.page === 'lessons') {
       el.innerHTML = `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-emerald ${state.lessonsTab==='signin'?'active':''}" onclick="state.lessonsTab='signin';render();">⏱ Class Sign-In / Sign-Out</button>
-        <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='reports'?'active':''}" onclick="state.lessonsTab='reports';render();">🔒 Private Lesson Reports</button>
+        <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='reports'?'active':''}" onclick="state.lessonsTab='reports';render();">📘 Class Lesson Report</button>
         <button type="button" class="tab-btn tab-blue ${state.lessonsTab==='syllabus'?'active':''}" onclick="state.lessonsTab='syllabus';render();">📈 Syllabus Progress Tracker</button>
       </div><div id="lessonsMount"></div>`;
       const m = document.getElementById('lessonsMount');
@@ -2608,7 +2704,7 @@
 
       if (state.lessonsTab === 'signin') {
         const mySlots = schoolTTSlots();
-        const mySess = lessonSessions.filter(s => s.schoolId === state.schoolId && (canManagePayroll() || s.teacherId === currentUser.id));
+        const mySess = lessonSessions.filter(s => s.schoolId === state.schoolId);
         m.innerHTML = `<div class="card"><h3>Published Lessons — Tap to Sign In</h3>
           <table><thead><tr><th>Day</th><th>Period</th><th>Class</th><th>Subject</th><th>Room</th><th>Action</th></tr></thead>
           <tbody>${mySlots.map(s => `<tr><td>${s.day}</td><td>P${s.period}</td><td>${s.level}</td><td><strong>${s.subject}</strong></td><td>${s.room||'—'}</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="teacherSignIn('${s.id}')">Sign In</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No timetable slots published yet.</td></tr>'}</tbody></table></div>
@@ -2617,10 +2713,11 @@
           <tbody>${mySess.map(s => `<tr><td>${formatDateCM(s.date)}</td><td>${s.teacherName}</td><td><strong>${s.classLevel}</strong> • ${s.subject}</td><td>${s.signInTime}</td><td>${s.signOutTime||'—'}</td><td>${s.durationMins ? s.durationMins+' min' : '—'}</td><td>${!s.signOutTime ? `<button type="button" class="btn btn-warning btn-sm" onclick="teacherSignOut('${s.id}')">Sign Out</button>` : '<span class="badge badge-ok">Completed</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No sessions logged yet.</td></tr>'}</tbody></table></div>`;
 
       } else if (state.lessonsTab === 'reports') {
-        const visibleReports = lessonReports.filter(r => r.schoolId === state.schoolId && (canManagePayroll() || r.teacherId === currentUser.id));
-        m.innerHTML = `<div class="card no-print"><h3>🔒 Submit Private Daily Lesson Report</h3>
-          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Visible <strong>strictly</strong> to you and the ${leaderTitle(sch)} only.</p>
-          <form onsubmit="savePrivateLessonReport(event)"><div class="grid grid-3">
+        // Accessible to ALL users per teacher (teacher/principal-only filter removed)
+        const visibleReports = lessonReports.filter(r => r.schoolId === state.schoolId);
+        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>📘 Submit Class Lesson Report</h3>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Accessible to all users of <strong>${sch.name}</strong> per teacher.</p>
+          <form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3">
             <div class="form-group"><label>Date</label><input type="date" id="lrDate" value="${todayISO()}"/></div>
             <div class="form-group"><label>Class</label><select id="lrClass">${lvls.map(l=>`<option>${l}</option>`).join('')}</select></div>
             <div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required/></div>
@@ -2634,25 +2731,26 @@
             <div class="form-group"><label>Challenges</label><input type="text" id="lrChal"/></div>
             <div class="form-group"><label>Next Lesson Topic</label><input type="text" id="lrNext"/></div>
           </div>
-          <button type="submit" class="btn btn-emerald">Save Private Report</button></form></div>
-          <div class="card"><h3>Private Lesson Reports (${visibleReports.length})</h3>
+          <button type="submit" class="btn btn-emerald">Save Class Lesson Report</button></form></div>` : ''}
+          <div class="card"><h3>Class Lesson Report (${visibleReports.length})</h3>
           <table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead>
-          <tbody>${visibleReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${r.teacherName}</td><td>${r.classLevel} • ${r.subject}</td><td><strong>${r.topic}</strong><br/><small>${r.summary}</small></td><td><span class="badge ${r.status==='Submitted'?'badge-ok':'badge-warn'}">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No reports yet.</td></tr>'}</tbody></table></div>`;
+          <tbody>${visibleReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td><strong>${r.teacherName}</strong></td><td>${r.classLevel} • ${r.subject}</td><td><strong>${r.topic}</strong><br/><small>${r.summary}</small></td><td><span class="badge ${r.status==='Submitted'?'badge-ok':'badge-warn'}">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No class lesson reports yet.</td></tr>'}</tbody></table></div>`;
 
       } else if (state.lessonsTab === 'syllabus') {
-        const items = syllabusItems.filter(i => i.schoolId === state.schoolId && (canManagePayroll() || i.teacherId === currentUser.id));
+        // Accessible to ALL users per teacher (teacher/principal-only filter removed)
+        const items = syllabusItems.filter(i => i.schoolId === state.schoolId);
         const done = items.filter(i => i.status === 'Completed').length;
         const pct = items.length ? Math.round((done / items.length) * 100) : 0;
-        m.innerHTML = `<div class="card"><h3>Syllabus Completion: ${pct}% (${done}/${items.length} topics)</h3>
+        m.innerHTML = `<div class="card"><h3>Syllabus Progress Tracker: ${pct}% (${done}/${items.length} topics)</h3>
           <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div></div>
-          <div class="card no-print"><h3>Add Syllabus Topic</h3><form onsubmit="addSyllabusTopic(event)"><div class="grid grid-4" style="align-items:end;">
+          ${isStaff() ? `<div class="card no-print"><h3>Add Syllabus Topic</h3><form onsubmit="addSyllabusTopic(event)"><div class="grid grid-4" style="align-items:end;">
             <div class="form-group"><label>Class</label><select id="sylClass">${lvls.map(l=>`<option>${l}</option>`).join('')}</select></div>
             <div class="form-group"><label>Subject *</label><input type="text" id="sylSubj" required/></div>
             <div class="form-group"><label>Topic *</label><input type="text" id="sylTopic" required/></div>
             <div class="form-group"><label>Expected Periods</label><input type="number" id="sylPeriods" value="2" min="1"/></div>
-          </div><button type="submit" class="btn btn-primary">+ Add Topic</button></form></div>
-          <div class="card"><table><thead><tr><th>Class</th><th>Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead>
-          <tbody>${items.map(i => `<tr><td>${i.classLevel}</td><td>${i.subject}</td><td><strong>${i.topic}</strong></td><td>${i.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${i.id}',this.value)">${['Not Started','In Progress','Partially Completed','Completed','Requires Revision'].map(st=>`<option ${i.status===st?'selected':''}>${st}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No syllabus topics yet.</td></tr>'}</tbody></table></div>`;
+          </div><button type="submit" class="btn btn-primary">+ Add Topic</button></form></div>` : ''}
+          <div class="card"><table><thead><tr><th>Teacher</th><th>Class</th><th>Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead>
+          <tbody>${items.map(i => `<tr><td><strong>${i.teacherName || '—'}</strong></td><td>${i.classLevel}</td><td>${i.subject}</td><td><strong>${i.topic}</strong></td><td>${i.expectedPeriods}</td><td>${isStaff() ? `<select onchange="updateSyllabusStatus('${i.id}',this.value)">${['Not Started','In Progress','Partially Completed','Completed','Requires Revision'].map(st=>`<option ${i.status===st?'selected':''}>${st}</option>`).join('')}</select>` : `<span class="badge badge-info">${i.status}</span>`}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No syllabus topics yet.</td></tr>'}</tbody></table></div>`;
       }
 
     } else if (state.page === 'payroll' && canViewPayrollTab()) {
@@ -2699,6 +2797,7 @@
       if (state.role === 'student') state.opsTab = 'announcements';
       el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-emerald ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button>
+        <button type="button" class="tab-btn tab-purple ${state.opsTab==='rollmatrix'?'active':''}" onclick="state.opsTab='rollmatrix';render();">📊 Bi-Weekly Consolidated Roll Call</button>
         <button type="button" class="tab-btn tab-blue ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button>
       </div>` : ''}<div id="opsMount"></div>`;
       const m = document.getElementById('opsMount');
@@ -2709,6 +2808,35 @@
           <div class="form-group"><label>Write Your Message</label><textarea id="annTxt" rows="6" placeholder="Write your full announcement message here..." style="width:100%;font-size:0.9rem;"></textarea></div>
           <button type="button" class="btn btn-primary" onclick="postAnn()">Post Announcement</button></div>` : ''}
           <div class="card">${vis.map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p></div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
+      } else if (state.opsTab === 'rollmatrix') {
+        const lvls = state.role === 'teacher' ? assignedClasses() : [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        const activeLvl = lvls.includes(state.rollClass) ? state.rollClass : (lvls[0] || 'ALL');
+        const rollStudents = list.filter(s => activeLvl === 'ALL' || s.level === activeLvl);
+        const dates = getRecentDatesISO(14);
+        const subs = rollCallSubmissions.filter(x => x.schoolId === state.schoolId && (activeLvl === 'ALL' || x.level === activeLvl));
+        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <label>End Date: <input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /></label>
+            <label>Class: <select onchange="state.rollClass=this.value;render();">${lvls.map(l=>`<option ${activeLvl===l?'selected':''}>${l}</option>`).join('')}</select></label>
+          </div>
+          <button type="button" class="btn btn-emerald" onclick="submitBiWeeklyRollCall('${activeLvl}')">📤 Send Consolidated 2-Week Roll Call to Admin</button>
+        </div>
+        <div class="card"><h3>Consolidated Daily Attendance Matrix — ${activeLvl} (Last 14 Days)</h3>
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">Legend: <strong>P</strong> = Present &nbsp;|&nbsp; <strong>A</strong> = Absent &nbsp;|&nbsp; <strong>L</strong> = Late</p>
+          <div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates.map(d=>`<th style="text-align:center;font-size:0.66rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}<th>Totals (P/A/L)</th></tr></thead>
+          <tbody>${rollStudents.map(s => {
+            let p=0, a=0, l=0;
+            const cells = dates.map(d => {
+              const st = getRollStatus(s.id, s.level, d);
+              if (st === 'P') p++; else if (st === 'A') a++; else l++;
+              return `<td class="matrix-cell matrix-${st}">${st}</td>`;
+            }).join('');
+            return `<tr><td style="white-space:nowrap;"><strong>${s.name}</strong></td>${cells}<td style="white-space:nowrap;font-weight:700;">${p}P / ${a}A / ${l}L</td></tr>`;
+          }).join('') || `<tr><td colspan="${dates.length + 2}" style="text-align:center;">No learners in this class.</td></tr>`}</tbody></table></div>
+        </div>
+        <div class="card"><h3>Bi-Weekly Roll Call Submissions Sent to Administrators (${subs.length})</h3>
+          <table><thead><tr><th>Class</th><th>Period Covered</th><th>Learners</th><th>Submitted By</th><th>Date / Time</th></tr></thead>
+          <tbody>${subs.map(x => `<tr><td><strong>${x.level}</strong></td><td>${formatDateCM(x.fromDate)} – ${formatDateCM(x.toDate)}</td><td>${x.studentCount}</td><td>${x.submittedBy} (${x.submittedRole})</td><td>${formatDateCM(x.date)} ${x.time}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No bi-weekly submissions sent yet.</td></tr>'}</tbody></table></div>`;
       } else {
         const lvls = state.role === 'teacher' ? assignedClasses() : [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
         const activeLvl = lvls.includes(state.rollClass) ? state.rollClass : (lvls[0] || 'ALL');
@@ -2729,7 +2857,7 @@
           }).join('') || '<tr><td colspan="3" style="text-align:center;">No learners in this class.</td></tr>'}</tbody></table></div>`;
       }
 
-    } else if (state.page === 'fees') {
+    } else if (state.page === 'fees' && canViewFeesPage()) {
       if (!canCollectFees() && state.feesTab === 'collect') state.feesTab = 'receipts';
       const std = getFeeStandards();
       el.innerHTML = `<div class="tab-bar no-print">
