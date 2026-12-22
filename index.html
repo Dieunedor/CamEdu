@@ -494,17 +494,11 @@
       <!-- PUBLIC NO-SIGNUP ADMISSION REQUEST FORM -->
       <form id="publicApplyForm" class="hidden" onsubmit="handlePublicAdmission(event)">
         <div class="notice-lock" style="margin-bottom:10px;">
-          <strong>Public Admission Form:</strong> No account or sign-up required. Enter the school's unique <strong>School Code</strong> (or select a school) to submit your application straight to the school's Pending queue.
+          <strong>Public Admission Form:</strong> No account or sign-up required. Select a registered school below to submit your application straight to the school's Pending queue.
         </div>
-        <div class="grid grid-2">
-          <div class="form-group">
-            <label>School Code (or Select Below) *</label>
-            <input type="text" id="pubSchoolCode" placeholder="e.g. CM-NW-GBHS-001" oninput="matchPublicSchoolCode(this.value)" />
-          </div>
-          <div class="form-group">
-            <label>Select School *</label>
-            <select id="pubSchoolSel" onchange="onPublicSchoolChange(this.value)"></select>
-          </div>
+        <div class="form-group">
+          <label>Select School *</label>
+          <select id="pubSchoolSel" required onchange="onPublicSchoolChange(this.value)"></select>
         </div>
         <div class="form-group hidden" id="pubCustomWrap">
           <label>Specify School Name *</label>
@@ -635,7 +629,6 @@
     </div>
   </div>
 
-
   <!-- ACCEPTABLE USE POLICY & FIRST-TIME ONBOARDING MODAL -->
   <div class="modal-bg" id="aupModal">
     <div class="modal-box modal-box-sm" style="max-width:600px;">
@@ -716,6 +709,33 @@
 
 <script>
   // =========================================================================
+  // 0. SAFE LOCAL CACHE & CORE STATE (INITIALIZED FIRST)
+  // =========================================================================
+  const store = (() => {
+    const mem = {};
+    let ok = false;
+    try { localStorage.setItem('__ce52p', '1'); localStorage.removeItem('__ce52p'); ok = true; } catch (e) {}
+    return {
+      ok,
+      get: (k, fb) => {
+        try { const raw = ok ? localStorage.getItem(k) : mem[k]; return raw ? JSON.parse(raw) : fb; } catch (e) { return fb; }
+      },
+      set: (k, v) => {
+        const s = JSON.stringify(v);
+        mem[k] = s;
+        if (ok) { try { localStorage.setItem(k, s); } catch (e) {} }
+      }
+    };
+  })();
+
+  let currentUser = null;
+  let currentProfile = null;
+  let currentSchool = null;
+  let activeResetCode = null;
+  let activeResetEmail = '';
+  let auditLogs = store.get('ce54_audit', []);
+
+  // =========================================================================
   // 1. SUPABASE PRODUCTION CONFIGURATION (Live & Connected)
   // =========================================================================
   const SUPABASE_URL = 'https://ibeoeodebjepdygvfygp.supabase.co';
@@ -769,7 +789,6 @@
       : `Enter the one-time staff identification code issued by your school or CamEdu admin (case-insensitive).`;
   }
 
-
   // =========================================================================
   // 1B. SECURITY, AUP, AUDIT LOG & TIMETABLE TIME-RANGE HELPERS
   // =========================================================================
@@ -777,7 +796,6 @@
   const INACTIVITY_LIMIT_MS = 60 * 60 * 1000; // 1 hour
   let inactivityTimer = null;
   let pendingAupUser = null;
-  let auditLogs = store.get('ce54_audit', []);
 
   // Brute-force protection (5 failed attempts -> 5-minute lock)
   function getLockoutState() {
@@ -920,6 +938,7 @@
       errEl.textContent = 'Incorrect password. Please try again.';
       errEl.style.display = 'block';
       document.getElementById('unlockPassword').value = '';
+      document.getElementById('unlockPassword').focus();
       return;
     }
     document.getElementById('autoLockModal').classList.remove('open');
@@ -989,24 +1008,6 @@
     const text = buildTimetableWhatsAppText(teacherName, className);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
-
-  // ===== SAFE LOCAL CACHE =====
-  const store = (() => {
-    const mem = {};
-    let ok = false;
-    try { localStorage.setItem('__ce52p', '1'); localStorage.removeItem('__ce52p'); ok = true; } catch (e) {}
-    return {
-      ok,
-      get: (k, fb) => {
-        try { const raw = ok ? localStorage.getItem(k) : mem[k]; return raw ? JSON.parse(raw) : fb; } catch (e) { return fb; }
-      },
-      set: (k, v) => {
-        const s = JSON.stringify(v);
-        mem[k] = s;
-        if (ok) { try { localStorage.setItem(k, s); } catch (e) {} }
-      }
-    };
-  })();
 
   const FOOTER_TEXT = 'Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu';
   const FEE_TYPES = ['Tuition', 'PTA', 'Registration', 'Exam Fee', 'Lab Fee'];
@@ -1089,10 +1090,6 @@
   let ttAbsences = store.get('ce52p_ttabs', []);
   let library = store.get('ce52p_lib', []);
   let marksLocked = store.get('ce52p_locks', {});
-
-  let currentUser = null;
-  let currentProfile = null;
-  let currentSchool = null;
 
   const state = {
     schoolId: '', role: '', page: 'dashboard',
@@ -1432,7 +1429,7 @@
   }
 
   function matchPublicSchoolCode(code) {
-    const norm = code.trim().toUpperCase();
+    const norm = String(code || '').trim().toUpperCase();
     const match = schools.find(s => (s.code || '').toUpperCase() === norm);
     if (match) {
       document.getElementById('pubSchoolSel').value = match.id;
@@ -1442,9 +1439,13 @@
   function onPublicSchoolChange(val) {
     document.getElementById('pubCustomWrap').classList.toggle('hidden', val !== 'OTHER');
     const sch = val === 'OTHER' ? { type: 'secondary' } : getSchool(val);
-    if (sch.code) document.getElementById('pubSchoolCode').value = sch.code;
     const prim = sch.type === 'primary';
-    document.getElementById('pubNameLbl').textContent = prim ? 'Pupil Full Name *' : 'Student Full Name *';
+    const lastLbl = document.getElementById('pubLastLbl');
+    const firstLbl = document.getElementById('pubFirstLbl');
+    const middleLbl = document.getElementById('pubMiddleLbl');
+    if (lastLbl) lastLbl.textContent = prim ? 'Pupil Last Name *' : 'Student Last Name *';
+    if (firstLbl) firstLbl.textContent = prim ? 'Pupil First Name *' : 'Student First Name *';
+    if (middleLbl) middleLbl.textContent = prim ? 'Pupil Middle Name' : 'Student Middle Name';
     document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Nursery 1 – Class 6) *' : 'Level *';
     document.getElementById('pubLvl').innerHTML = (prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c => `<option>${c}</option>`).join('');
     document.getElementById('pubCatWrap').classList.toggle('hidden', prim);
@@ -1465,6 +1466,7 @@
     showAuthMsg('', '');
     const sel = document.getElementById('pubSchoolSel').value;
     const customName = sel === 'OTHER' ? document.getElementById('pubCustomName').value.trim() : '';
+    if (!sel) return showAuthMsg('Please select a school from the dropdown.');
     if (sel === 'OTHER' && !customName) return showAuthMsg('Please specify the school name.');
     const sch = sel === 'OTHER' ? { id: 'SCH-CUST-' + Date.now(), name: customName, code: 'CUSTOM', type: 'secondary' } : getSchool(sel);
     const prim = sch.type === 'primary';
@@ -1545,9 +1547,10 @@
     btn.disabled = false; btn.textContent = 'Sign In to CamEdu';
     if (error) {
       recordFailedLogin();
-      // Partial reset: clear ONLY username/email and password fields
-      document.getElementById('loginEmail').value = '';
-      document.getElementById('loginPassword').value = '';
+      // Keep the username filled in; clear ONLY the password and refocus it
+      const pwInput = document.getElementById('loginPassword');
+      pwInput.value = '';
+      pwInput.focus();
       return showAuthMsg(error.message);
     }
     clearFailedLogins();
@@ -1661,9 +1664,6 @@
       switchAuthTab('signin');
     }
   }
-
-  let activeResetCode = null;
-  let activeResetEmail = '';
 
   async function issueCamEduResetCode(targetLabel, resolvedEmail, customBanner = '') {
     const code6 = String(Math.floor(100000 + Math.random() * 900000));
