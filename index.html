@@ -281,14 +281,21 @@
     .att-btn.active-A { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
     .att-btn.active-L { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
-    /* ===== TIMETABLE ===== */
-    .tt-wrap { overflow-x: auto; }
+    /* ===== HIGHLY CUSTOMIZABLE TIMETABLE ===== */
+    .tt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .tt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.77rem; }
     .tt-table th { background: linear-gradient(180deg, #0f3d5e 0%, #0b2f49 100%); color: #fff; padding: 8px; text-align: center; border: 1px solid #cbd5e1; }
-    .tt-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; }
-    .tt-slot { background: #eff6ff; border-left: 4px solid var(--emerald); padding: 6px 7px; border-radius: 5px; margin-bottom: 4px; position: relative; }
-    .tt-slot.tt-conflict { background: #fef2f2; border-left-color: var(--danger); }
-    .tt-slot.tt-extra { background: #fffbeb; border-left-color: var(--gold); text-align: center; font-weight: 800; color: #92400e; }
+    .tt-table td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; min-width: 110px; }
+    .tt-period-col { background: #f8fafc; font-weight: 800; color: var(--primary); text-align: center; white-space: nowrap; }
+    .tt-slot { background: #eff6ff; border-left: 4px solid var(--emerald); padding: 6px 7px; border-radius: 6px; margin-bottom: 5px; position: relative; line-height: 1.28; }
+    .tt-slot.tt-conflict { background: #fef2f2; border-left-color: var(--danger); color: #7f1d1d; }
+    .tt-slot.tt-extra { background: #fffbeb; border-left-color: var(--gold); text-align: center; font-weight: 800; color: #92400e; padding: 10px 6px; }
+    .tt-slot-del { position: absolute; top: 3px; right: 3px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 4px; width: 18px; height: 18px; font-size: 11px; font-weight: 800; cursor: pointer; line-height: 18px; text-align: center; }
+    .tt-slot-del:hover { background: #dc2626; color: #fff; }
+    .tt-day-check { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+    .tt-day-check input { width: auto; }
+    .tt-view-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .tt-sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 
     /* ===== COMPACT UNIQUE LETTERHEADS ===== */
     .doc-sheet { width: 100%; margin: 0 auto 12px auto; background: #fff; padding: 11px 13px; page-break-after: always; }
@@ -326,11 +333,69 @@
     }
     .app-footer button:hover { background: #fbbf24; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    /* ===== CENTERED MOBILE-SAFE MODALS & SHARE DIALOGS ===== */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: rgba(15, 23, 42, 0.62);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .modal-bg.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
-    .modal-box-sm { max-width: 480px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(135deg, #0f3d5e 0%, #047857 100%); color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; z-index: 200; display: none; box-shadow: 0 10px 26px rgba(0,0,0,0.28); border-left: 4px solid #fbbf24; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      margin: auto;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.32);
+    }
+    .modal-box-sm { max-width: 480px; width: min(94vw, 480px); }
+    .share-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .share-options-grid .btn,
+    .share-options-grid a {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(92vw, 420px);
+      background: linear-gradient(135deg, #0f3d5e 0%, #047857 100%);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 2000;
+      display: none;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+      border-left: 4px solid #fbbf24;
+    }
     .hidden { display: none !important; }
 
     @media (max-width: 768px) {
@@ -338,12 +403,14 @@
       .sidebar { width: 100%; }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav-btn { white-space: nowrap; }
+      .modal-bg { padding: 12px; }
+      .modal-box, .modal-box-sm { width: 95vw; max-width: 95vw; padding: 16px; border-radius: 12px; }
     }
     @media print {
       .sidebar, .topbar, .app-footer, .no-print, #authScreen, .toast, .export-bar, .tab-bar, .search-bar { display: none !important; }
       .content { padding: 0 !important; max-width: none !important; }
-      .modal-bg.open { position: static; background: none; padding: 0; display: block !important; }
-      .modal-box { max-width: none; max-height: none; box-shadow: none; padding: 0; overflow: visible; }
+      .modal-bg.open { position: static; background: none; padding: 0; display: block !important; width: auto; height: auto; }
+      .modal-box { max-width: none; max-height: none; box-shadow: none; padding: 0; overflow: visible; width: 100%; }
       .doc-sheet { margin: 0 0 6px 0; }
     }
   </style>
@@ -565,12 +632,24 @@
     <div class="modal-box">
       <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
         <h3 style="color:var(--primary);" id="docModalTitle">Document Preview</h3>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-emerald btn-sm" onclick="window.print()">Print / Save PDF</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('docModal')">Close</button>
         </div>
       </div>
       <div id="docModalBody"></div>
+    </div>
+  </div>
+
+  <!-- CENTERED MOBILE-SAFE SHARE / EXPORT MODAL -->
+  <div class="modal-bg" id="shareModal">
+    <div class="modal-box modal-box-sm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+        <h3 style="color:var(--primary);margin:0;" id="shareModalTitle">Share / Export</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('shareModal')">✕</button>
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted);line-height:1.45;margin-bottom:10px;" id="shareModalDesc">Choose how you would like to send or export:</p>
+      <div class="share-options-grid" id="shareModalActions"></div>
     </div>
   </div>
 
@@ -614,7 +693,7 @@
   </div>
 
   <!-- 1-HOUR INACTIVITY AUTO-LOCK MODAL -->
-  <div class="modal-bg" id="autoLockModal" style="backdrop-filter:blur(8px);z-index:250;">
+  <div class="modal-bg" id="autoLockModal" style="backdrop-filter:blur(8px);z-index:1500;">
     <div class="modal-box modal-box-sm" style="text-align:center;">
       <h3 style="color:var(--danger);margin-bottom:6px;">🔒 Session Locked (Inactivity)</h3>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
@@ -657,7 +736,6 @@
     };
   })();
 
-  // Auto-capitalize first letter (initial) of every word in names
   function titleCaseName(str) {
     return String(str || '')
       .trim()
@@ -667,7 +745,6 @@
       .join(' ');
   }
 
-  // Strict Cameroon Phone Validation: +237 followed by 6 and exactly 8 more digits (9 digits total after +237)
   function validateCameroonPhone(raw) {
     const cleaned = String(raw || '').replace(/[\s\-()]/g, '');
     if (!cleaned) return { ok: false, error: 'Phone number is required (+2376XXXXXXXX).' };
@@ -680,7 +757,6 @@
     return { ok: true, phone: cleaned };
   }
 
-  // Standardize ALL displayed dates to dd/mm/yyyy
   function formatDateCM(input) {
     if (!input) return '—';
     const str = String(input).trim();
@@ -834,13 +910,32 @@
     document.getElementById('unlockPassword').value = ''; resetInactivityTimer(); toast('Session unlocked.');
   }
 
+  // ===== TIMETABLE TIME & CONFIG HELPERS =====
+  const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function parseTimeToMins(t) { const [h, m] = String(t || '07:30').split(':').map(Number); return (isNaN(h) ? 7 : h) * 60 + (isNaN(m) ? 30 : m); }
   function formatMinsToTime(total) { return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }
+  function getPeriodCount(cfg) {
+    const start = parseTimeToMins(cfg.startTime || '07:30');
+    const end = parseTimeToMins(cfg.endTime || '15:30');
+    const dur = Math.max(15, Number(cfg.duration) || 50);
+    if (end <= start) return 6;
+    return Math.max(1, Math.min(14, Math.floor((end - start) / dur)));
+  }
   function getPeriodTimeRange(periodNum, span = 1, cfg) {
     const startMins = parseTimeToMins(cfg.startTime || '07:30');
     const dur = Math.max(15, Number(cfg.duration) || 50);
     const pStart = startMins + (Number(periodNum) - 1) * dur;
     return `${formatMinsToTime(pStart)}–${formatMinsToTime(pStart + dur * (Number(span) || 1))}`;
+  }
+  function isExtraSlot(day, periodNum, cfg) {
+    if (!cfg.blockExtra || cfg.extraDay !== day) return false;
+    const startMins = parseTimeToMins(cfg.startTime || '07:30');
+    const dur = Math.max(15, Number(cfg.duration) || 50);
+    const pStart = startMins + (Number(periodNum) - 1) * dur;
+    const pEnd = pStart + dur;
+    const exStart = parseTimeToMins(cfg.extraStart || '13:00');
+    const exEnd = parseTimeToMins(cfg.extraEnd || '15:00');
+    return pStart < exEnd && pEnd > exStart;
   }
 
   // =========================================================================
@@ -849,16 +944,6 @@
   const FOOTER_TEXT = 'Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu';
   const FEE_TYPES = ['Tuition', 'PTA', 'Registration', 'Exam Fee', 'Lab Fee'];
 
-  const PRIMARY_LIB_SECTIONS = ['FSLC Material', 'Assignments', 'Others'];
-  const SECONDARY_LIB_SECTIONS = [
-    'Secondary General (GCE O/A, BEPC)',
-    'Technical & Vocational (TVEE / CAP / Probatoire / Bac F & G)',
-    'Commercial (G-Series / Accounting / Marketing)',
-    'Assignments',
-    'Others'
-  ];
-
-  // Pre-Nursery, Nursery 1, Nursery 2, Class 1 .. Class 6
   const PRIMARY_CLASSES = ['Pre-Nursery', 'Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
   const PRIMARY_ALL_SUBJECTS = [
     'English Language', 'Mathematics', 'French', 'Science & Technology',
@@ -901,7 +986,6 @@
     ]
   };
 
-  // Cameroon Anglo-Saxon Grading Matrix (out of 20)
   function angloSaxonGrade(avg20) {
     const a = Number(avg20 || 0);
     if (a >= 16) return { grade: 'A+', gpa: '4.00', remark: 'Excellent', pass: true };
@@ -997,7 +1081,7 @@
 
   let students = store.get('ce52p_students', []);
   let admissions = store.get('ce52p_adm', []);
-  let attendance = store.get('ce52p_att', {}); // { "schoolId::date::level::studentId": "P"|"A"|"L" }
+  let attendance = store.get('ce52p_att', {});
   let discipline = store.get('ce52p_disc', []);
   let announcements = store.get('ce52p_ann', []);
   let ledger = store.get('ce52p_ledger', []);
@@ -1012,17 +1096,26 @@
     const prim = isPrimary(sch);
     if (!ttConfigs[schId]) {
       ttConfigs[schId] = {
-        preset: prim ? 'primary' : 'secondary', startTime: '07:30', endTime: prim ? '13:30' : '17:30',
-        duration: prim ? 40 : 50, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], blockExtra: true,
-        extraDay: 'Wed', extraStart: prim ? '11:30' : '13:00', extraEnd: prim ? '12:30' : '15:00',
-        extraLabel: 'Extracurriculars (Sports / Clubs)', published: false
+        preset: prim ? 'primary' : 'secondary',
+        startTime: '07:30',
+        endTime: prim ? '13:30' : '16:40',
+        duration: prim ? 40 : 50,
+        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        blockExtra: true,
+        extraDay: 'Wed',
+        extraStart: prim ? '11:30' : '13:00',
+        extraEnd: prim ? '12:30' : '15:00',
+        extraLabel: 'Extracurriculars (Sports / Clubs)',
+        published: false
       };
+    }
+    if (!Array.isArray(ttConfigs[schId].days) || !ttConfigs[schId].days.length) {
+      ttConfigs[schId].days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
     }
     return ttConfigs[schId];
   }
   let ttSlots = store.get('ce52p_ttslots', []);
   let ttAbsences = store.get('ce52p_ttabs', []);
-  let library = store.get('ce52p_lib', []);
   let marksLocked = store.get('ce52p_locks', {});
 
   const state = {
@@ -1033,8 +1126,10 @@
     rcTerm: '1', rcClass: 'ALL',
     trTerm: '3', trClass: 'ALL',
     rollDate: todayISO(), rollClass: 'ALL',
-    libFilter: 'ALL',
-    search: { adm: '', cls: '', scores: '', rc: '', tr: '', roll: '', disc: '', fees: '', bal: '', lib: '', ann: '', inv: '', roster: '' }
+    ttView: 'general', // 'general' | 'class' | 'teacher'
+    ttClassFilter: '',
+    ttTeacherFilter: '',
+    search: { adm: '', cls: '', scores: '', rc: '', tr: '', roll: '', disc: '', fees: '', bal: '', ann: '', inv: '', roster: '' }
   };
 
   function getSchool(id = state.schoolId) {
@@ -1062,7 +1157,6 @@
     }[role] || role;
   }
 
-  // Strict Subject & Class Assignment Lookup (Teachers AND Authorities!)
   function getMyRosterEntry() {
     if (!currentUser) return null;
     return teacherRoster.find(t =>
@@ -1079,15 +1173,11 @@
     }
     return [];
   }
-  function assignedClass() {
-    const cls = assignedClasses();
-    return cls.length ? cls.join(', ') : (state.role === 'teacher' ? (isPrimary() ? 'Class 1' : 'Form 5') : 'None Assigned');
-  }
   function assignedSubjects() {
     const entry = getMyRosterEntry();
     if (entry && Array.isArray(entry.subjects) && entry.subjects.length) return entry.subjects;
     if (state.role === 'teacher' && isPrimary()) return getAllSchoolSubjects();
-    return []; // Anti-fraud: Authorities & unassigned staff cannot input/alter scores in unassigned subjects
+    return [];
   }
   function canEditSubjectScore(subjectName) {
     if (!subjectName) return false;
@@ -1106,17 +1196,11 @@
   function canCollectFees() { return ['super_admin', 'principal', 'headteacher', 'bursar'].includes(state.role); }
   function canAccessTranscripts() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'bursar'].includes(state.role); }
-  function isClassMarksLocked(level) { return !!marksLocked[`${state.schoolId}::${level}`]; }
 
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
   function schoolAdmissions() { return admissions.filter(a => a.schoolId === state.schoolId); }
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
   function schoolTTSlots() { return ttSlots.filter(s => !s.schoolId || s.schoolId === state.schoolId); }
-  function schoolLibSections() { return isPrimary() ? PRIMARY_LIB_SECTIONS : SECONDARY_LIB_SECTIONS; }
-  function schoolLibrary() {
-    const allowed = schoolLibSections();
-    return library.filter(r => (!r.schoolId || r.schoolId === state.schoolId) && allowed.includes(r.section));
-  }
 
   // FIXED FEE STANDARDS & CATEGORY BALANCE AUTO-CALCULATION
   function getFeeStandards(schId = state.schoolId) {
@@ -1144,7 +1228,6 @@
     });
     feeStandards[state.schoolId] = { ...std };
     const newTotal = FEE_TYPES.reduce((sum, ft) => sum + Number(std[ft] || 0), 0);
-    // Sync default expected breakdown & total to all enrolled students in this school
     students.forEach(s => {
       if (s.schoolId === state.schoolId) {
         s.feeBreakdown = { ...std };
@@ -1267,9 +1350,40 @@
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
     store.set('ce52p_att', attendance); store.set('ce52p_disc', discipline); store.set('ce52p_ann', announcements);
     store.set('ce52p_ledger', ledger); store.set('ce54_ttcfgs', ttConfigs); store.set('ce52p_ttslots', ttSlots);
-    store.set('ce52p_ttabs', ttAbsences); store.set('ce52p_lib', library); store.set('ce52p_locks', marksLocked);
+    store.set('ce52p_ttabs', ttAbsences); store.set('ce52p_locks', marksLocked);
     store.set('ce54_fee_standards', feeStandards); store.set('ce54_teacher_roster', teacherRoster);
     store.set('ce54_custom_series', customSeries); store.set('ce54_custom_subjects', customSubjects);
+  }
+
+  // ===== CENTERED MOBILE-SAFE SHARE MODAL HELPER =====
+  function openShareModal({ title, description, message, phone = '', onPrint = null }) {
+    document.getElementById('shareModalTitle').textContent = title || 'Share / Export';
+    document.getElementById('shareModalDesc').textContent = description || 'Choose how you would like to send or export:';
+    const enc = encodeURIComponent(message || '');
+    const phClean = cleanPhone(phone);
+    const phWa = waPhone(phone);
+    const waHref = phWa ? `https://wa.me/${phWa}?text=${enc}` : `https://wa.me/?text=${enc}`;
+    const smsHref = phClean ? `sms:${phClean}?body=${enc}` : `sms:?body=${enc}`;
+    window._lastShareMsg = message || '';
+    window._lastSharePrint = typeof onPrint === 'function' ? onPrint : null;
+
+    document.getElementById('shareModalActions').innerHTML = `
+      <a class="btn" style="background:#16a34a;color:#fff;" href="${waHref}" target="_blank" rel="noopener" onclick="closeModal('shareModal')">💬 Send via WhatsApp</a>
+      <a class="btn" style="background:#0284c7;color:#fff;" href="${smsHref}" onclick="closeModal('shareModal')">📩 Send via SMS / Text</a>
+      ${onPrint ? `<button type="button" class="btn btn-primary" onclick="closeModal('shareModal');if(window._lastSharePrint)window._lastSharePrint();">🖨 Print / Save as PDF</button>` : ''}
+      <button type="button" class="btn btn-outline" onclick="copyShareText()">📋 Copy Text Message</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('shareModal')">Cancel</button>
+    `;
+    document.getElementById('shareModal').classList.add('open');
+  }
+  function copyShareText() {
+    const txt = window._lastShareMsg || '';
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast('Message copied to clipboard!'));
+    } else {
+      toast('Copy unavailable on this browser.');
+    }
+    closeModal('shareModal');
   }
 
   // ===== ADMISSION LIST PRINT, EXCEL EXPORT & SMS/WHATSAPP =====
@@ -1407,6 +1521,18 @@
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL FEE RECEIPT (${r.receiptNo})`, body, sch);
     document.getElementById('docModal').classList.add('open');
   }
+  function shareReceipt(receiptNo) {
+    const r = ledger.find(x => x.receiptNo === receiptNo); if (!r) return;
+    const stu = students.find(x => x.id === r.studentId) || {};
+    const msg = `CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF for ${r.feeType} on ${formatDateCM(r.date)}. Remaining Balance: ${balOf(stu).toLocaleString()} XAF.`;
+    openShareModal({
+      title: `Share Receipt ${r.receiptNo}`,
+      description: `Send receipt for ${r.name} to guardian (${stu.guardianPhone || 'No phone saved'}):`,
+      message: msg,
+      phone: stu.guardianPhone || '',
+      onPrint: () => openReceiptModal(receiptNo)
+    });
+  }
 
   // ===== DAILY ROLL CALL =====
   function setRollStatus(studentId, level, status) {
@@ -1418,6 +1544,7 @@
     return attendance[`${state.schoolId}::${state.rollDate}::${level}::${studentId}`] || 'P';
   }
 
+  // ===== HIGHLY CUSTOMIZABLE TIMETABLE LOGIC (GENERAL / CLASS / TEACHER) =====
   function getTTConflicts() {
     const map = {}; const conflictIds = new Set();
     schoolTTSlots().forEach(s => {
@@ -1434,6 +1561,165 @@
     return conflictIds;
   }
 
+  function getTTTeacherNames() {
+    const set = new Set();
+    teacherRoster.filter(t => t.schoolId === state.schoolId).forEach(t => { if (t.name) set.add(t.name); });
+    schoolTTSlots().forEach(s => { if (s.teacher) set.add(s.teacher); });
+    return [...set].sort();
+  }
+
+  function getTTTeacherPhone(name) {
+    const found = teacherRoster.find(t => t.schoolId === state.schoolId && t.name && t.name.toLowerCase() === String(name || '').toLowerCase());
+    return found ? (found.phone || '') : '';
+  }
+
+  function getFilteredTTSlots() {
+    const all = schoolTTSlots();
+    if (state.ttView === 'class') {
+      const cls = state.ttClassFilter || (isPrimary() ? PRIMARY_CLASSES[0] : SECONDARY_LEVELS[0]);
+      return all.filter(s => s.level === cls);
+    }
+    if (state.ttView === 'teacher') {
+      const tch = state.ttTeacherFilter || '';
+      return tch ? all.filter(s => (s.teacher || '').toLowerCase() === tch.toLowerCase()) : [];
+    }
+    return all;
+  }
+
+  function getTTTitleLabel() {
+    const sch = getSchool();
+    if (state.ttView === 'class') return `CLASS TIMETABLE — ${state.ttClassFilter || (isPrimary(sch) ? PRIMARY_CLASSES[0] : SECONDARY_LEVELS[0])}`;
+    if (state.ttView === 'teacher') return `TEACHER TIMETABLE — ${state.ttTeacherFilter || 'Unselected'}`;
+    return `GENERAL MASTER TIMETABLE — ${sch.name}`;
+  }
+
+  function saveTTConfig(e) {
+    e.preventDefault();
+    const cfg = getTTConfig();
+    const checkedDays = ALL_DAYS.filter(d => document.getElementById('ttDay_' + d)?.checked);
+    if (!checkedDays.length) return toast('Please select at least one school day.');
+    cfg.days = checkedDays;
+    cfg.startTime = document.getElementById('ttCfgStart').value || '07:30';
+    cfg.endTime = document.getElementById('ttCfgEnd').value || '16:40';
+    cfg.duration = Math.max(15, Number(document.getElementById('ttCfgDur').value) || 50);
+    cfg.blockExtra = !!document.getElementById('ttCfgBlockExtra').checked;
+    cfg.extraDay = document.getElementById('ttCfgExtraDay').value || 'Wed';
+    cfg.extraStart = document.getElementById('ttCfgExtraStart').value || '13:00';
+    cfg.extraEnd = document.getElementById('ttCfgExtraEnd').value || '15:00';
+    cfg.extraLabel = (document.getElementById('ttCfgExtraLabel').value || 'Extracurriculars').trim();
+    ttConfigs[state.schoolId] = cfg;
+    saveAll();
+    toast('Timetable settings & extracurricular block saved!');
+    render();
+  }
+
+  function addTTSlot(e) {
+    e.preventDefault();
+    const cfg = getTTConfig();
+    const level = document.getElementById('ttSlotClass').value;
+    const day = document.getElementById('ttSlotDay').value;
+    const period = Math.max(1, Number(document.getElementById('ttSlotPeriod').value) || 1);
+    const span = Math.max(1, Math.min(4, Number(document.getElementById('ttSlotSpan').value) || 1));
+    const subject = titleCaseName(document.getElementById('ttSlotSubject').value);
+    const teacher = titleCaseName(document.getElementById('ttSlotTeacher').value);
+    const room = (document.getElementById('ttSlotRoom').value || '').trim();
+    if (!subject) return toast('Please enter a subject.');
+    addCustomSubject(subject);
+    ttSlots.push({
+      id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      schoolId: state.schoolId, level, day, period, span, subject, teacher: teacher || 'Staff', room
+    });
+    saveAll();
+    const conflicts = getTTConflicts();
+    if (conflicts.size > 0) toast('Slot added — ⚠️ Teacher conflict detected! Highlighted in red.');
+    else toast(`Added ${subject} for ${level} (${day}, P${period}).`);
+    render();
+  }
+
+  function deleteTTSlot(id) {
+    if (!confirm('Remove this timetable period?')) return;
+    ttSlots = ttSlots.filter(s => s.id !== id);
+    saveAll();
+    toast('Period removed.');
+    render();
+  }
+
+  function buildTimetableGridHTML(slots, cfg, printable = false) {
+    const conflicts = getTTConflicts();
+    const days = cfg.days && cfg.days.length ? cfg.days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const pCount = getPeriodCount(cfg);
+    const cls = printable ? 'doc-table' : 'tt-table';
+    let html = `<div class="tt-wrap"><table class="${cls}"><thead><tr><th style="width:105px;">Period / Time</th>${days.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+    for (let p = 1; p <= pCount; p++) {
+      html += `<tr><td class="tt-period-col">P${p}<br/><small style="font-weight:600;color:#475569;">${getPeriodTimeRange(p, 1, cfg)}</small></td>`;
+      days.forEach(d => {
+        if (isExtraSlot(d, p, cfg)) {
+          html += `<td><div class="tt-slot tt-extra">${cfg.extraLabel || 'Extracurriculars'}<br/><small>${cfg.extraStart}–${cfg.extraEnd}</small></div></td>`;
+          return;
+        }
+        const cellSlots = slots.filter(s => s.day === d && Number(s.period) <= p && (Number(s.period) + (Number(s.span) || 1) - 1) >= p);
+        if (!cellSlots.length) {
+          html += `<td style="color:#cbd5e1;text-align:center;font-size:0.72rem;">—</td>`;
+        } else {
+          html += `<td>${cellSlots.map(s => {
+            const isConf = conflicts.has(s.id);
+            const delBtn = (!printable && canEditTT()) ? `<button type="button" class="tt-slot-del no-print" title="Delete" onclick="deleteTTSlot('${s.id}')">×</button>` : '';
+            return `<div class="tt-slot ${isConf ? 'tt-conflict' : ''}">
+              ${delBtn}
+              <strong>${s.subject}</strong><br/>
+              <small>${s.level}${s.room ? ' • ' + s.room : ''}</small><br/>
+              <small style="color:${isConf ? '#b91c1c' : '#334155'};font-weight:${isConf ? '800' : '600'};">${s.teacher || 'Staff'}${isConf ? ' ⚠️' : ''}</small>
+            </div>`;
+          }).join('')}</td>`;
+        }
+      });
+      html += `</tr>`;
+    }
+    html += `</tbody></table></div>`;
+    return html;
+  }
+
+  function buildTimetableShareText(slots, cfg, title) {
+    const days = cfg.days && cfg.days.length ? cfg.days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    let lines = [`${title}`, `Hours: ${cfg.startTime}–${cfg.endTime} (${cfg.duration}m/period)`];
+    if (cfg.blockExtra) lines.push(`Extracurriculars: ${cfg.extraDay} ${cfg.extraStart}–${cfg.extraEnd} (${cfg.extraLabel})`);
+    lines.push('---');
+    days.forEach(d => {
+      const daySlots = slots.filter(s => s.day === d).sort((a, b) => Number(a.period) - Number(b.period));
+      if (daySlots.length) {
+        lines.push(`${d}:`);
+        daySlots.forEach(s => {
+          lines.push(`• P${s.period} (${getPeriodTimeRange(s.period, s.span, cfg)}): ${s.subject} [${s.level}] - ${s.teacher || 'Staff'}${s.room ? ' (' + s.room + ')' : ''}`);
+        });
+      }
+    });
+    if (lines.length <= 3) lines.push('No periods scheduled yet.');
+    return lines.join('\n');
+  }
+
+  function openTimetablePrintModal() {
+    const sch = getSchool(), cfg = getTTConfig(), slots = getFilteredTTSlots();
+    const title = getTTTitleLabel();
+    const body = buildTimetableGridHTML(slots, cfg, true);
+    document.getElementById('docModalTitle').textContent = title;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(title, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  function openTimetableShareModal() {
+    const cfg = getTTConfig(), slots = getFilteredTTSlots();
+    const title = getTTTitleLabel();
+    const phone = state.ttView === 'teacher' ? getTTTeacherPhone(state.ttTeacherFilter) : '';
+    const msg = buildTimetableShareText(slots, cfg, title);
+    openShareModal({
+      title: `Share ${state.ttView === 'class' ? 'Class' : state.ttView === 'teacher' ? 'Teacher' : 'General'} Timetable`,
+      description: phone ? `Sending to ${state.ttTeacherFilter} (${phone}) or choose another app:` : 'Choose how to export or share this timetable:',
+      message: msg,
+      phone,
+      onPrint: openTimetablePrintModal
+    });
+  }
+
   function matchQuery(query, fields) {
     const q = String(query || '').trim().toLowerCase();
     if (!q) return true;
@@ -1441,15 +1727,6 @@
   }
   function applySearch(key) { const el = document.getElementById('srch_' + key); state.search[key] = el ? el.value.trim() : ''; render(); }
   function clearSearch(key) { state.search[key] = ''; render(); }
-  function renderSearchBar(key, placeholder, countText = '') {
-    const val = String(state.search[key] || '').replace(/"/g, '&quot;');
-    return `<div class="search-bar no-print">
-      <input type="text" id="srch_${key}" value="${val}" placeholder="${placeholder}" onkeydown="if(event.key==='Enter'){event.preventDefault();applySearch('${key}');}" />
-      <button type="button" class="btn btn-primary btn-sm" onclick="applySearch('${key}')">Search</button>
-      ${val ? `<button type="button" class="btn btn-outline btn-sm" onclick="clearSearch('${key}')">Clear</button>` : ''}
-      ${countText ? `<span class="search-meta">${countText}</span>` : ''}
-    </div>`;
-  }
 
   function showAuthMsg(err, ok) {
     const e = document.getElementById('authError'), s = document.getElementById('authSuccess');
@@ -1726,7 +2003,7 @@
     const items = [{ id: 'dashboard', label: 'Dashboard' }];
     if (canAdmit()) items.push({ id: 'admissions', label: 'Admissions' });
     items.push(
-      { id: 'academics', label: 'Academics & Library' },
+      { id: 'academics', label: 'Academics & Timetable' },
       { id: 'ops', label: state.role === 'student' ? 'Announcements' : 'Daily Ops & Discipline' },
       { id: 'fees', label: state.role === 'student' ? 'My Fee Receipts' : 'Fees & Receipts' }
     );
@@ -1826,12 +2103,12 @@
         </div>
         <div class="card"><table><thead><tr><th>Ref</th><th>${lt}</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead>
           <tbody>${filteredAdm.map(a => {
-            const msg = encodeURIComponent(admissionShareMessage(a, sch));
+            const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'");
             return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong></td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td>
               <td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td>
               <td style="white-space:nowrap;">
                 ${a.status!=='Admitted'?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}
-                ${a.status==='Admitted'?`<a class="btn-sms" href="sms:${cleanPhone(a.phone)}?body=${msg}">SMS</a> <a class="btn-wa" href="https://wa.me/${waPhone(a.phone)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+                ${a.status==='Admitted'?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}
               </td></tr>`;
           }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
@@ -1842,7 +2119,6 @@
         <button type="button" class="tab-btn tab-emerald ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
         ${canAccessTranscripts() ? `<button type="button" class="tab-btn tab-purple ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
         <button type="button" class="tab-btn tab-teal ${state.acadTab==='timetable'?'active':''}" onclick="state.acadTab='timetable';render();">Timetable</button>
-        <button type="button" class="tab-btn tab-rose ${state.acadTab==='library'?'active':''}" onclick="state.acadTab='library';render();">Digital Library</button>
       </div><div id="acadMount"></div>`;
       const m = document.getElementById('acadMount');
 
@@ -1886,9 +2162,7 @@
 
       } else if (state.acadTab === 'transcripts' && canAccessTranscripts()) {
         const prim = isPrimary(sch);
-        const eligible = prim
-          ? list.filter(s => ['Nursery 2', 'Class 6'].includes(s.level))
-          : list;
+        const eligible = prim ? list.filter(s => ['Nursery 2', 'Class 6'].includes(s.level)) : list;
         m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <label>Term: <select onchange="state.trTerm=this.value;render();">
             ${!prim ? `<option value="1" ${state.trTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.trTerm==='2'?'selected':''}>Term 2</option>` : ''}
@@ -1903,8 +2177,87 @@
             return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td>${avg.toFixed(2)} / 20</td><td><button type="button" class="btn btn-primary btn-sm" onclick="openTranscriptModal('${s.id}','${prim?'3':state.trTerm}')">🖨 Generate Transcript</button></td></tr>`;
           }).join('') || '<tr><td colspan="5" style="text-align:center;">No eligible learners for transcript.</td></tr>'}</tbody></table></div>`;
 
-      } else {
-        m.innerHTML = `<div class="card"><p style="color:var(--muted);">Module active for ${sch.name}.</p></div>`;
+      } else if (state.acadTab === 'timetable') {
+        const prim = isPrimary(sch);
+        const lvls = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+        const teachers = getTTTeacherNames();
+        if (!state.ttClassFilter) state.ttClassFilter = lvls[0] || '';
+        if (!state.ttTeacherFilter && teachers.length) state.ttTeacherFilter = teachers[0];
+        const slots = getFilteredTTSlots();
+        const conflicts = getTTConflicts();
+
+        m.innerHTML = `
+          <div class="card no-print">
+            <div class="tt-view-bar">
+              <div class="tt-sub-tabs">
+                <button type="button" class="tab-btn tab-blue ${state.ttView==='general'?'active':''}" onclick="state.ttView='general';render();">🏫 General Timetable</button>
+                <button type="button" class="tab-btn tab-emerald ${state.ttView==='class'?'active':''}" onclick="state.ttView='class';render();">📚 Class Timetable</button>
+                <button type="button" class="tab-btn tab-purple ${state.ttView==='teacher'?'active':''}" onclick="state.ttView='teacher';render();">👨‍🏫 Individual Teacher</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openTimetablePrintModal()">🖨 Print / PDF</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="openTimetableShareModal()">📤 Share (WhatsApp / SMS)</button>
+              </div>
+            </div>
+            ${state.ttView === 'class' ? `<div style="margin-top:8px;"><label style="font-size:0.8rem;font-weight:700;">Select Class: <select onchange="state.ttClassFilter=this.value;render();">${lvls.map(l => `<option ${state.ttClassFilter===l?'selected':''}>${l}</option>`).join('')}</select></label></div>` : ''}
+            ${state.ttView === 'teacher' ? `<div style="margin-top:8px;"><label style="font-size:0.8rem;font-weight:700;">Select Teacher: <select onchange="state.ttTeacherFilter=this.value;render();">${teachers.length ? teachers.map(t => `<option ${state.ttTeacherFilter===t?'selected':''}>${t}</option>`).join('') : '<option value="">No teachers added yet</option>'}</select></label></div>` : ''}
+          </div>
+
+          ${conflicts.size > 0 ? `<div class="lock-banner no-print">⚠️ Conflict Alert: ${conflicts.size} timetable slot(s) have a teacher double-booked in more than one class at the same day &amp; period (highlighted in red below).</div>` : ''}
+
+          <div class="card">
+            <h3>${getTTTitleLabel()}</h3>
+            ${buildTimetableGridHTML(slots, cfg, false)}
+          </div>
+
+          ${canEditTT() ? `
+            <div class="card no-print">
+              <h3>➕ Add Period to Timetable</h3>
+              <form onsubmit="addTTSlot(event)">
+                <div class="grid grid-3">
+                  <div class="form-group"><label>Class / Level *</label><select id="ttSlotClass">${lvls.map(l => `<option ${state.ttClassFilter===l?'selected':''}>${l}</option>`).join('')}</select></div>
+                  <div class="form-group"><label>Day *</label><select id="ttSlotDay">${cfg.days.map(d => `<option>${d}</option>`).join('')}</select></div>
+                  <div class="form-group"><label>Period # (1–${getPeriodCount(cfg)}) *</label><input type="number" id="ttSlotPeriod" value="1" min="1" max="14" required /></div>
+                  <div class="form-group"><label>Duration (Periods)</label><input type="number" id="ttSlotSpan" value="1" min="1" max="4" /></div>
+                  <div class="form-group"><label>Subject *</label><input type="text" id="ttSlotSubject" list="ttSubjList" placeholder="e.g. Mathematics" required />
+                    <datalist id="ttSubjList">${getAllSchoolSubjects().map(s => `<option value="${s}">`).join('')}</datalist>
+                  </div>
+                  <div class="form-group"><label>Teacher *</label><input type="text" id="ttSlotTeacher" list="ttTchList" placeholder="e.g. Mr. Nkwelle" value="${state.ttView==='teacher'?(state.ttTeacherFilter||''):''}" required />
+                    <datalist id="ttTchList">${teachers.map(t => `<option value="${t}">`).join('')}</datalist>
+                  </div>
+                  <div class="form-group"><label>Room / Lab (optional)</label><input type="text" id="ttSlotRoom" placeholder="e.g. Room 4 / Sci Lab" /></div>
+                  <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Period</button></div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card no-print">
+              <h3>⚙️ Customize Timetable Schedule &amp; Extracurriculars</h3>
+              <form onsubmit="saveTTConfig(event)">
+                <div class="form-group">
+                  <label>Active School Days</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${ALL_DAYS.map(d => `<label class="tt-day-check"><input type="checkbox" id="ttDay_${d}" ${cfg.days.includes(d)?'checked':''}/> ${d}</label>`).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-3">
+                  <div class="form-group"><label>Start Time</label><input type="time" id="ttCfgStart" value="${cfg.startTime}" required /></div>
+                  <div class="form-group"><label>End Time</label><input type="time" id="ttCfgEnd" value="${cfg.endTime}" required /></div>
+                  <div class="form-group"><label>Period Duration (mins)</label><input type="number" id="ttCfgDur" value="${cfg.duration}" min="15" max="120" required /></div>
+                </div>
+                <div class="section-divider">Extracurricular / Sports Block</div>
+                <div class="grid grid-4" style="align-items:end;">
+                  <div class="form-group"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ttCfgBlockExtra" style="width:auto;" ${cfg.blockExtra?'checked':''}/> Enable Block</label></div>
+                  <div class="form-group"><label>Day</label><select id="ttCfgExtraDay">${ALL_DAYS.map(d => `<option ${cfg.extraDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
+                  <div class="form-group"><label>From</label><input type="time" id="ttCfgExtraStart" value="${cfg.extraStart}" /></div>
+                  <div class="form-group"><label>To</label><input type="time" id="ttCfgExtraEnd" value="${cfg.extraEnd}" /></div>
+                </div>
+                <div class="form-group"><label>Block Label</label><input type="text" id="ttCfgExtraLabel" value="${cfg.extraLabel}" /></div>
+                <button type="submit" class="btn btn-primary">Save Timetable Settings</button>
+              </form>
+            </div>
+          ` : ''}
+        `;
       }
 
     } else if (state.page === 'ops') {
@@ -1969,17 +2322,10 @@
         const recs = ledger.filter(r => r.schoolId === state.schoolId && (state.role !== 'student' || r.name === currentUser.name));
         m.innerHTML = `<div class="card"><h3>Fee Receipts Register (${recs.length})</h3>
           <table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Fee Type</th><th>Amount</th><th>Share / PDF</th></tr></thead>
-          <tbody>${recs.map(r => {
-            const stu = students.find(x => x.id === r.studentId) || {};
-            const ph = stu.guardianPhone || '';
-            const msg = encodeURIComponent(`CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF for ${r.feeType} on ${formatDateCM(r.date)}. Remaining Balance: ${balOf(stu).toLocaleString()} XAF.`);
-            return `<tr><td>${r.receiptNo}</td><td>${formatDateCM(r.date)}</td><td><strong>${r.name}</strong></td><td>${r.feeType}</td><td>${Number(r.amount).toLocaleString()} XAF</td>
+          <tbody>${recs.map(r => `<tr><td>${r.receiptNo}</td><td>${formatDateCM(r.date)}</td><td><strong>${r.name}</strong></td><td>${r.feeType}</td><td>${Number(r.amount).toLocaleString()} XAF</td>
               <td style="white-space:nowrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="openReceiptModal('${r.receiptNo}')">📄 PDF / Print</button>
-                <a class="btn-sms" href="sms:${cleanPhone(ph)}?body=${msg}">SMS</a>
-                <a class="btn-wa" href="https://wa.me/${waPhone(ph)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
-              </td></tr>`;
-          }).join('') || '<tr><td colspan="6" style="text-align:center;">No receipts yet.</td></tr>'}</tbody></table></div>`;
+                <button type="button" class="btn btn-primary btn-sm" onclick="shareReceipt('${r.receiptNo}')">📤 Share / PDF</button>
+              </td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No receipts yet.</td></tr>'}</tbody></table></div>`;
       } else {
         m.innerHTML = `<div class="card"><h3>Balances by Category (Default − Paid)</h3>
           <table><thead><tr><th>${lt}</th><th>Class</th>${FEE_TYPES.map(ft=>`<th>${ft} Bal</th>`).join('')}<th>Total Owing</th></tr></thead>
