@@ -260,20 +260,6 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       margin-bottom: 13px; padding: 10px 14px; background: #ffffff; border: 1.5px solid #cbd5e1; border-left: 5px solid var(--primary); border-radius: 10px;
     }
-    .exp-dropdown { position: relative; display: inline-block; }
-    .exp-menu {
-      display: none; position: absolute; right: 0; top: 108%; background: #fff; border: 1.5px solid #cbd5e1;
-      border-radius: 10px; box-shadow: 0 14px 32px rgba(0,0,0,0.18); min-width: 230px; z-index: 80; overflow: hidden;
-    }
-    .exp-menu.open { display: block; }
-    .exp-menu-head { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--primary); background: #eff6ff; padding: 7px 12px; border-bottom: 1px solid var(--border); }
-    .exp-menu button, .exp-menu a {
-      width: 100%; display: block; text-align: left; background: #fff; border: none; padding: 9px 12px;
-      font-size: 0.81rem; cursor: pointer; color: var(--text); text-decoration: none; border-bottom: 1px solid #f1f5f9;
-    }
-    .exp-menu button:hover, .exp-menu a:hover { background: #eaf2f8; color: var(--primary); font-weight: 700; }
-    .exp-menu a.sms-item { color: #0284c7; font-weight: 700; }
-    .exp-menu a.wa-item { color: #16a34a; font-weight: 700; }
 
     /* ===== BADGES, TABLES, ATTENDANCE ===== */
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
@@ -281,7 +267,6 @@
     .badge-warn { background: #fef3c7; color: #92400e; }
     .badge-info { background: #dbeafe; color: #1e40af; }
     .badge-danger { background: #fee2e2; color: #b91c1c; }
-    .void-row { background: #fef2f2; color: #991b1b; text-decoration: line-through; }
     .notice-lock { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; }
     .lock-banner { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; padding: 10px 13px; border-radius: 9px; font-size: 0.83rem; margin-bottom: 12px; font-weight: 700; }
     .policy-inline { background: #fffbeb; border-left: 5px solid var(--accent); padding: 8px 11px; border-radius: 6px; font-size: 0.79rem; color: #78350f; margin-bottom: 10px; }
@@ -297,8 +282,6 @@
     .att-btn.active-L { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
     /* ===== TIMETABLE ===== */
-    .day-checks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; align-items: center; }
-    .day-checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; background: #f8fafc; border: 1.5px solid var(--border); padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; }
     .tt-wrap { overflow-x: auto; }
     .tt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.77rem; }
     .tt-table th { background: linear-gradient(180deg, #0f3d5e 0%, #0b2f49 100%); color: #fff; padding: 8px; text-align: center; border: 1px solid #cbd5e1; }
@@ -306,12 +289,9 @@
     .tt-slot { background: #eff6ff; border-left: 4px solid var(--emerald); padding: 6px 7px; border-radius: 5px; margin-bottom: 4px; position: relative; }
     .tt-slot.tt-conflict { background: #fef2f2; border-left-color: var(--danger); }
     .tt-slot.tt-extra { background: #fffbeb; border-left-color: var(--gold); text-align: center; font-weight: 800; color: #92400e; }
-    .tt-slot.tt-span2 { border-left-width: 6px; }
-    .tt-slot.tt-span3 { border-left-width: 8px; }
-    .tt-del-btn { position: absolute; top: 3px; right: 5px; background: none; border: none; color: var(--danger); font-weight: 900; cursor: pointer; font-size: 0.82rem; }
 
     /* ===== COMPACT UNIQUE LETTERHEADS ===== */
-    .doc-sheet { width: 100%; margin: 0 auto 12px auto; background: #fff; padding: 9px 11px; page-break-after: always; }
+    .doc-sheet { width: 100%; margin: 0 auto 12px auto; background: #fff; padding: 11px 13px; page-break-after: always; }
     .doc-sheet:last-child { page-break-after: auto; }
     .lh-box { margin-bottom: 6px; line-height: 1.12; font-size: 10px; color: #1e293b; }
     .lh-logo-img { width: 40px; height: 40px; object-fit: contain; display: block; }
@@ -320,41 +300,23 @@
     .lh-school-name { font-size: 12.5px; font-weight: 800; line-height: 1.1; margin-top: 1px; }
     .lh-motto { font-size: 8px; font-style: italic; font-weight: 600; line-height: 1.08; margin-top: 1px; }
     .lh-contact { font-size: 7.5px; color: #475569; line-height: 1.1; margin-top: 1px; }
-
     .doc-style-classic { border: 2px double var(--lh-primary); border-radius: 4px; }
     .lh-classic { border-bottom: 1.5px solid var(--lh-accent); padding-bottom: 5px; text-align: center; }
     .lh-classic-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .lh-classic-side { width: 37%; font-size: 7.5px; line-height: 1.1; }
-
-    .doc-style-split { border: 1px solid #cbd5e1; border-left: 6px solid var(--lh-primary); border-radius: 2px; }
-    .lh-split { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid var(--lh-accent); padding-bottom: 5px; }
-    .lh-split-left { display: flex; align-items: center; gap: 8px; text-align: left; }
-    .lh-split-right { text-align: right; font-size: 7.5px; line-height: 1.12; border-left: 1px solid #cbd5e1; padding-left: 8px; }
-
-    .doc-style-grid { border: 1.5px solid var(--lh-primary); border-radius: 0; }
-    .lh-grid-bar { background: var(--lh-primary); color: #fff; padding: 2.5px 7px; display: flex; justify-content: space-between; font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2px; }
-    .lh-grid-body { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 7px; padding: 5px 3px; border-bottom: 2px solid var(--lh-accent); }
-    .lh-grid-meta { text-align: right; font-size: 7.2px; line-height: 1.12; background: #f8fafc; border: 1px solid #cbd5e1; padding: 3px 5px; }
-
-    .doc-banner { background: var(--lh-primary, var(--primary)); color: #fff; padding: 4px 8px; border-radius: 3px; display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; margin-bottom: 5px; }
-    .doc-table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 5px; line-height: 1.16; }
-    .doc-table th { background: #f1f5f9; color: var(--lh-primary, var(--primary)); border: 1px solid #cbd5e1; padding: 3px 4.5px; text-align: center; font-weight: 700; }
-    .doc-table td { border: 1px solid #cbd5e1; padding: 3px 4.5px; }
-    .sig-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 8.5px; }
+    .doc-banner { background: var(--lh-primary, var(--primary)); color: #fff; padding: 4px 8px; border-radius: 3px; display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; margin-bottom: 6px; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 6px; line-height: 1.16; }
+    .doc-table th { background: #f1f5f9; color: var(--lh-primary, var(--primary)); border: 1px solid #cbd5e1; padding: 3.5px 5px; text-align: center; font-weight: 700; }
+    .doc-table td { border: 1px solid #cbd5e1; padding: 3.5px 5px; }
+    .sig-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; font-size: 8.5px; }
     .sig-box { flex: 1; text-align: center; border-top: 1px solid #475569; padding-top: 3px; }
-    .doc-micro { font-size: 7.5px; font-weight: 700; text-align: center; color: #0f3d5e; border-top: 1px solid #cbd5e1; padding-top: 3px; margin-top: 5px; line-height: 1.12; }
+    .doc-micro { font-size: 7.5px; font-weight: 700; text-align: center; color: #0f3d5e; border-top: 1px solid #cbd5e1; padding-top: 3px; margin-top: 6px; line-height: 1.12; }
 
     /* ===== BOLD, HIGH-VISIBILITY MAIN APP FOOTER ===== */
     .app-footer {
-      padding: 15px 22px;
-      text-align: center;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.35px;
-      color: #ffffff;
-      background: linear-gradient(90deg, #0b2f49 0%, #0f3d5e 50%, #065f46 100%);
-      border-top: 3px solid #f59e0b;
-      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.12);
+      padding: 15px 22px; text-align: center; font-size: 0.92rem; font-weight: 800; letter-spacing: 0.35px;
+      color: #ffffff; background: linear-gradient(90deg, #0b2f49 0%, #0f3d5e 50%, #065f46 100%);
+      border-top: 3px solid #f59e0b; box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.12);
     }
     .app-footer .brand-credit { color: #fde68a; }
     .app-footer button {
@@ -414,9 +376,9 @@
       <!-- SIGN IN FORM -->
       <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="off">
         <div class="form-group">
-          <label>Username: Telephone (+237) or Email *</label>
+          <label>Username: Telephone (+2376XXXXXXXX) or Email *</label>
           <input type="text" id="loginEmail" required placeholder="+2376XXXXXXXX or name@school.cm" value="+237" autocomplete="off" onfocus="if(this.value==='')this.value='+237';" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Expected: Your Cameroon telephone number starting with <strong>+237</strong> (default) or your <strong>email address</strong>.</small>
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Expected: Your Cameroon telephone number starting with <strong>+2376</strong> (9 digits after +237) or your <strong>email address</strong>.</small>
         </div>
         <div class="form-group">
           <label>Password *</label>
@@ -436,15 +398,15 @@
         <div class="grid grid-3" style="gap:8px;">
           <div class="form-group">
             <label>Last Name *</label>
-            <input type="text" id="regLastName" required placeholder="e.g. Enow" />
+            <input type="text" id="regLastName" required placeholder="e.g. Enow" onblur="this.value=titleCaseName(this.value)" />
           </div>
           <div class="form-group">
             <label>First Name *</label>
-            <input type="text" id="regFirstName" required placeholder="e.g. John" />
+            <input type="text" id="regFirstName" required placeholder="e.g. John" onblur="this.value=titleCaseName(this.value)" />
           </div>
           <div class="form-group">
             <label>Middle Name</label>
-            <input type="text" id="regMiddleName" placeholder="Optional" />
+            <input type="text" id="regMiddleName" placeholder="Optional" onblur="this.value=titleCaseName(this.value)" />
           </div>
         </div>
         <div class="form-group">
@@ -453,7 +415,7 @@
         </div>
         <div class="form-group hidden" id="regCustomWrap">
           <label>Type Custom School Name *</label>
-          <input type="text" id="regCustomSchool" placeholder="Enter your school name..." />
+          <input type="text" id="regCustomSchool" placeholder="Enter your school name..." onblur="this.value=titleCaseName(this.value)" />
         </div>
         <div class="form-group">
           <label>Role *</label>
@@ -476,16 +438,16 @@
           <small class="invite-code-hint" id="regInviteCodeHint"></small>
         </div>
         <div class="form-group">
-          <label>Username: +237 Telephone Number or Email *</label>
+          <label>Username: +2376XXXXXXXX or Email *</label>
           <input type="text" id="regUsername" required placeholder="+2376XXXXXXXX or name@school.cm" value="+237" onfocus="if(this.value==='')this.value='+237';" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using either this <strong>+237 telephone number</strong> or your <strong>email address</strong>.</small>
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using either this <strong>+2376XXXXXXXX number</strong> or your <strong>email address</strong>.</small>
         </div>
         <div class="form-group">
           <label>Contact Email (optional if using +237 phone above)</label>
           <input type="email" id="regEmail" placeholder="name@school.cm" />
         </div>
         <div class="form-group">
-          <label>Phone / WhatsApp (auto-populated if phone username used)</label>
+          <label>Phone / WhatsApp (+2376XXXXXXXX)</label>
           <input type="tel" id="regPhone" placeholder="+2376XXXXXXXX" />
         </div>
         <div class="form-group">
@@ -507,12 +469,12 @@
         </div>
         <div class="form-group hidden" id="pubCustomWrap">
           <label>Specify School Name *</label>
-          <input type="text" id="pubCustomName" placeholder="Enter school name..." />
+          <input type="text" id="pubCustomName" placeholder="Enter school name..." onblur="this.value=titleCaseName(this.value)" />
         </div>
         <div class="grid grid-2">
-          <div class="form-group"><label id="pubLastLbl">Last Name *</label><input type="text" id="pubLastName" required placeholder="Last / Surname" /></div>
-          <div class="form-group"><label id="pubFirstLbl">First Name *</label><input type="text" id="pubFirstName" required placeholder="First Name" /></div>
-          <div class="form-group"><label id="pubMiddleLbl">Middle Name</label><input type="text" id="pubMiddleName" placeholder="Middle Name (optional)" /></div>
+          <div class="form-group"><label id="pubLastLbl">Last Name *</label><input type="text" id="pubLastName" required placeholder="Last / Surname" onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label id="pubFirstLbl">First Name *</label><input type="text" id="pubFirstName" required placeholder="First Name" onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label id="pubMiddleLbl">Middle Name</label><input type="text" id="pubMiddleName" placeholder="Middle Name (optional)" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group">
             <label>Sex *</label>
             <select id="pubSex" required>
@@ -525,15 +487,15 @@
           <div class="form-group" id="pubCatWrap"><label>Section / Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubSeriesWrap"><label>Series / Specialty *</label><select id="pubSeries" onchange="document.getElementById('pubCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')"></select></div>
           <div class="form-group hidden" id="pubCustomSeriesWrap"><label>Specify Custom Series / Specialty *</label><input type="text" id="pubCustomSeries" placeholder="Enter unlisted series/specialty..." /></div>
-          <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="pubGuard" required placeholder="Guardian Name" /></div>
-          <div class="form-group"><label>Guardian Phone (SMS &amp; WhatsApp) *</label><input type="tel" id="pubPhone" required placeholder="+2376XXXXXXXX" value="+237" /></div>
+          <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="pubGuard" required placeholder="Guardian Name" onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="pubPhone" required placeholder="+2376XXXXXXXX" value="+237" /></div>
         </div>
         <div id="pubSecQuestions">
           <div class="section-divider">Basic Security Questions (Secondary / Technical Students Only)</div>
           <div class="grid grid-2">
-            <div class="form-group"><label>Previous School</label><input type="text" id="pubPrev" placeholder="e.g. GSS Mankon" /></div>
+            <div class="form-group"><label>Previous School</label><input type="text" id="pubPrev" placeholder="e.g. GSS Mankon" onblur="this.value=titleCaseName(this.value)" /></div>
             <div class="form-group"><label>Disciplinary History</label><select id="pubDisc"><option>Clean — No Prior Issues</option><option>Prior Warning</option><option>Prior Suspension / Expulsion</option></select></div>
-            <div class="form-group"><label>Emergency Contact</label><input type="tel" id="pubEmerg" placeholder="+2376XXXXXXXX" value="+237" /></div>
+            <div class="form-group"><label>Emergency Contact (+2376XXXXXXXX)</label><input type="tel" id="pubEmerg" placeholder="+2376XXXXXXXX" value="+237" /></div>
             <div class="form-group"><label>Day / Boarding</label><select id="pubBoard"><option>Day Student</option><option>Boarding</option></select></div>
           </div>
         </div>
@@ -626,22 +588,6 @@
     </div>
   </div>
 
-  <!-- VOID RECEIPT MODAL -->
-  <div class="modal-bg" id="voidModal">
-    <div class="modal-box modal-box-sm">
-      <h3 style="color:var(--danger);margin-bottom:6px;">Void Fee Receipt</h3>
-      <p id="voidModalDesc" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></p>
-      <div class="form-group">
-        <label>Reason for Voiding *</label>
-        <textarea id="voidReasonInput" rows="3" placeholder="e.g. Duplicate entry, wrong amount..."></textarea>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('voidModal')">Cancel</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="confirmVoid()">Confirm Void</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ACCEPTABLE USE POLICY & FIRST-TIME ONBOARDING MODAL -->
   <div class="modal-bg" id="aupModal">
     <div class="modal-box modal-box-sm" style="max-width:600px;">
@@ -652,9 +598,9 @@
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:0.8rem;line-height:1.5;max-height:260px;overflow-y:auto;margin-bottom:12px;">
         <p style="margin-bottom:8px;"><strong>1. Authorized Educational Use:</strong> CamEdu is strictly for authorized school administration, teaching, admissions, attendance, grading, and fee management.</p>
         <p style="margin-bottom:8px;"><strong>2. Account Security &amp; Confidentiality:</strong> Do not share your login credentials or identification codes. Passwords must be any combination of at least 6 characters. Sessions automatically lock after 1 hour of inactivity.</p>
-        <p style="margin-bottom:8px;"><strong>3. Data Protection &amp; Privacy:</strong> Student, pupil, parent, and staff records are confidential and protected under Cameroon education data-protection standards. Public contact numbers may only be used for legitimate school communications.</p>
-        <p style="margin-bottom:8px;"><strong>4. Audit Logging &amp; Compliance:</strong> Sensitive actions (admissions approvals, timetable edits, role changes, and receipt voids) are logged for institutional accountability.</p>
-        <p><strong>5. Support &amp; Violations:</strong> Suspected breaches or misuse will result in account suspension. Contact <strong>info@camEdu.app</strong> for security reports or policy inquiries.</p>
+        <p style="margin-bottom:8px;"><strong>3. Data Protection &amp; Privacy:</strong> Student, pupil, parent, and staff records are confidential and protected under Cameroon education data-protection standards.</p>
+        <p style="margin-bottom:8px;"><strong>4. Audit Logging &amp; Compliance:</strong> Sensitive actions are logged for institutional accountability.</p>
+        <p><strong>5. Support &amp; Violations:</strong> Contact <strong>info@camEdu.app</strong> for security reports or policy inquiries.</p>
       </div>
       <div id="aupAcceptRow" style="display:none;align-items:center;gap:8px;margin-bottom:12px;">
         <input type="checkbox" id="aupAgreeCheck" style="width:auto;" />
@@ -688,41 +634,11 @@
     </div>
   </div>
 
-  <!-- 6-DIGIT PASSWORD RESET CODE MODAL (CamEdu Branded) -->
-  <div class="modal-bg" id="resetCodeModal">
-    <div class="modal-box modal-box-sm">
-      <h3 style="color:var(--primary);margin-bottom:6px;">🔐 Reset Your CamEdu Password</h3>
-      <p id="resetCodeDesc" style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">
-        Enter the 6-digit verification PIN sent by <strong>CamEdu</strong> to your username (phone or email), then choose a new password (any 6+ characters).
-      </p>
-      <div id="resetCodeError" class="auth-error" style="display:none;"></div>
-      <div id="resetCodeSuccess" class="auth-success" style="display:none;"></div>
-      <form onsubmit="handleVerifyResetCode(event)" autocomplete="off">
-        <div class="form-group">
-          <label>Username (+237 Phone or Email)</label>
-          <input type="text" id="resetTargetUser" readonly style="background:#f8fafc;font-weight:700;" />
-        </div>
-        <div class="form-group">
-          <label>6-Digit Verification PIN *</label>
-          <input type="text" id="resetOtpCode" required maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 482910" style="letter-spacing:4px;font-weight:800;font-size:1.1rem;text-align:center;" />
-        </div>
-        <div class="form-group">
-          <label>New Password (any 6+ characters) *</label>
-          <input type="password" id="resetNewPassword" required minlength="6" placeholder="Any combination of 6+ characters" />
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('resetCodeModal')">Cancel</button>
-          <button type="submit" class="btn btn-emerald btn-sm" id="resetConfirmBtn">Verify PIN &amp; Update Password</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div class="toast" id="toastMsg"></div>
 
 <script>
   // =========================================================================
-  // 0. SAFE LOCAL CACHE, DATE FORMATTING (dd/mm/yyyy) & CORE STATE
+  // 0. SAFE LOCAL CACHE, DATE (dd/mm/yyyy), PHONE & NAME VALIDATORS
   // =========================================================================
   const store = (() => {
     const mem = {};
@@ -741,6 +657,29 @@
     };
   })();
 
+  // Auto-capitalize first letter (initial) of every word in names
+  function titleCaseName(str) {
+    return String(str || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  // Strict Cameroon Phone Validation: +237 followed by 6 and exactly 8 more digits (9 digits total after +237)
+  function validateCameroonPhone(raw) {
+    const cleaned = String(raw || '').replace(/[\s\-()]/g, '');
+    if (!cleaned) return { ok: false, error: 'Phone number is required (+2376XXXXXXXX).' };
+    if (!/^\+2376\d{8}$/.test(cleaned)) {
+      return {
+        ok: false,
+        error: 'Invalid phone number. It must start with +237 followed by 6 and contain exactly 9 digits after +237 (e.g. +237671234567).'
+      };
+    }
+    return { ok: true, phone: cleaned };
+  }
+
   // Standardize ALL displayed dates to dd/mm/yyyy
   function formatDateCM(input) {
     if (!input) return '—';
@@ -755,22 +694,16 @@
     if (isNaN(dt.getTime())) return str;
     return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
   }
-  function todayCM() {
-    return formatDateCM(new Date().toISOString().slice(0, 10));
-  }
-  function todayISO() {
-    return new Date().toISOString().slice(0, 10);
-  }
+  function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
 
   let currentUser = null;
   let currentProfile = null;
   let currentSchool = null;
-  let activeResetCode = null;
-  let activeResetEmail = '';
   let auditLogs = store.get('ce54_audit', []);
 
   // =========================================================================
-  // 1. SUPABASE PRODUCTION CONFIGURATION (Live & Connected)
+  // 1. SUPABASE PRODUCTION CONFIGURATION
   // =========================================================================
   const SUPABASE_URL = 'https://ibeoeodebjepdygvfygp.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f';
@@ -779,20 +712,18 @@
     SUPABASE_URL.startsWith('https://') &&
     !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
     SUPABASE_ANON_KEY.length > 20 &&
-    !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_PUBLISHABLE_KEY') &&
     typeof window.supabase !== 'undefined';
 
   const sb = isSupabaseConfigured
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-  // ===== ROLE-SPECIFIC INVITE CODE RULES =====
   const INVITE_CODE_RULES = {
-    teacher:     { prefix: 'TCHR', example: 'TCHR-XXXXXX', dbRole: 'teacher',    label: 'Teacher Identification Code *' },
-    principal:   { prefix: 'PRPL', example: 'PRPL-XXXXXX', dbRole: 'principal',  label: 'Principal Identification Code *' },
+    teacher:     { prefix: 'TCHR', example: 'TCHR-XXXXXX', dbRole: 'teacher',     label: 'Teacher Identification Code *' },
+    principal:   { prefix: 'PRPL', example: 'PRPL-XXXXXX', dbRole: 'principal',   label: 'Principal Identification Code *' },
     headteacher: { prefix: 'HTCR', example: 'HTCR-XXXXXX', dbRole: 'headteacher', label: 'Head Teacher Identification Code *' },
-    pupil:       { prefix: 'PUPL', example: 'PUPL-XXXXXX', dbRole: 'student',    label: 'Pupil Identification Code *' },
-    student:     { prefix: 'STDT', example: 'STDT-XXXXXX', dbRole: 'student',    label: 'Student Identification Code *' },
+    pupil:       { prefix: 'PUPL', example: 'PUPL-XXXXXX', dbRole: 'student',     label: 'Pupil Identification Code *' },
+    student:     { prefix: 'STDT', example: 'STDT-XXXXXX', dbRole: 'student',     label: 'Student Identification Code *' },
     secretary:   { prefix: '',     example: 'Issued by School Admin', dbRole: 'secretary',  label: 'Staff Identification Code *' },
     bursar:      { prefix: '',     example: 'Issued by School Admin', dbRole: 'bursar',     label: 'Staff Identification Code *' },
     discipline:  { prefix: '',     example: 'Issued by School Admin', dbRole: 'discipline', label: 'Staff Identification Code *' }
@@ -805,17 +736,8 @@
     const hint = document.getElementById('regInviteCodeHint');
     if (!wrap || !lbl || !inp || !hint) return;
     const rule = INVITE_CODE_RULES[selectedRole];
-    if (!rule) {
-      wrap.classList.add('hidden');
-      inp.required = false;
-      inp.value = '';
-      hint.textContent = '';
-      return;
-    }
-    wrap.classList.remove('hidden');
-    inp.required = true;
-    lbl.textContent = rule.label;
-    inp.placeholder = rule.example;
+    if (!rule) { wrap.classList.add('hidden'); inp.required = false; inp.value = ''; hint.textContent = ''; return; }
+    wrap.classList.remove('hidden'); inp.required = true; lbl.textContent = rule.label; inp.placeholder = rule.example;
     hint.textContent = rule.prefix
       ? `Enter the one-time code issued by your school or CamEdu admin (starts with "${rule.prefix}", case-insensitive).`
       : `Enter the one-time staff identification code issued by your school or CamEdu admin (case-insensitive).`;
@@ -834,12 +756,10 @@
     const st = getLockoutState();
     st.fails = (st.fails || 0) + 1;
     if (st.fails >= 5) { st.lockedUntil = Date.now() + 5 * 60 * 1000; st.fails = 0; }
-    store.set('ce54_lockout', st);
-    return st;
+    store.set('ce54_lockout', st); return st;
   }
   function clearFailedLogins() { store.set('ce54_lockout', { fails: 0, lockedUntil: 0 }); }
 
-  const PASSWORD_RULE_CUTOFF = '2026-12-21T00:00:00Z';
   function validatePasswordPolicy(pw) {
     if (!pw || pw.length < 6) return 'Password must be at least 6 characters long.';
     return '';
@@ -858,17 +778,11 @@
       id: 'AUD-' + Date.now(),
       timestamp: todayCM() + ' ' + new Date().toLocaleTimeString(),
       actor: currentUser ? `${currentUser.name} (${roleLabel()})` : 'Anonymous',
-      schoolId: state.schoolId || '',
-      action,
-      details
+      schoolId: state.schoolId || '', action, details
     };
-    auditLogs.unshift(entry);
-    auditLogs = auditLogs.slice(0, 200);
-    store.set('ce54_audit', auditLogs);
+    auditLogs.unshift(entry); auditLogs = auditLogs.slice(0, 200); store.set('ce54_audit', auditLogs);
     if (sb && currentUser) {
-      try {
-        await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }]);
-      } catch (e) {}
+      try { await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }]); } catch (e) {}
     }
   }
 
@@ -877,8 +791,7 @@
     document.getElementById('aupAcceptRow').style.display = isOnboarding ? 'flex' : 'none';
     document.getElementById('aupAcceptBtn').style.display = isOnboarding ? 'inline-flex' : 'none';
     document.getElementById('aupCloseBtn').style.display = isOnboarding ? 'none' : 'inline-flex';
-    const chk = document.getElementById('aupAgreeCheck');
-    if (chk) chk.checked = false;
+    const chk = document.getElementById('aupAgreeCheck'); if (chk) chk.checked = false;
     document.getElementById('aupModal').classList.add('open');
   }
   async function acceptAupAndEnter() {
@@ -921,30 +834,21 @@
     document.getElementById('unlockPassword').value = ''; resetInactivityTimer(); toast('Session unlocked.');
   }
 
-  function parseTimeToMins(t) {
-    const [h, m] = String(t || '07:30').split(':').map(Number);
-    return (isNaN(h) ? 7 : h) * 60 + (isNaN(m) ? 30 : m);
-  }
-  function formatMinsToTime(total) {
-    const h = Math.floor(total / 60) % 24;
-    const m = total % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  }
-  function getPeriodTimeRange(periodNum, span = 1, cfg = ttConfig) {
+  function parseTimeToMins(t) { const [h, m] = String(t || '07:30').split(':').map(Number); return (isNaN(h) ? 7 : h) * 60 + (isNaN(m) ? 30 : m); }
+  function formatMinsToTime(total) { return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }
+  function getPeriodTimeRange(periodNum, span = 1, cfg) {
     const startMins = parseTimeToMins(cfg.startTime || '07:30');
     const dur = Math.max(15, Number(cfg.duration) || 50);
     const pStart = startMins + (Number(periodNum) - 1) * dur;
-    const pEnd = pStart + dur * (Number(span) || 1);
-    return `${formatMinsToTime(pStart)}–${formatMinsToTime(pEnd)}`;
+    return `${formatMinsToTime(pStart)}–${formatMinsToTime(pStart + dur * (Number(span) || 1))}`;
   }
 
   // =========================================================================
-  // 2. CONSTANTS — STRICT LEVEL ISOLATION, SERIES, FEES, LIBRARY
+  // 2. CONSTANTS — PRE-NURSERY, CUSTOM SUBJECTS, CAMEROON ANGLO-SAXON MATRIX
   // =========================================================================
   const FOOTER_TEXT = 'Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu';
   const FEE_TYPES = ['Tuition', 'PTA', 'Registration', 'Exam Fee', 'Lab Fee'];
 
-  // STRICT Digital Library Isolation
   const PRIMARY_LIB_SECTIONS = ['FSLC Material', 'Assignments', 'Others'];
   const SECONDARY_LIB_SECTIONS = [
     'Secondary General (GCE O/A, BEPC)',
@@ -954,15 +858,19 @@
     'Others'
   ];
 
-  // Primary & Nursery strictly Nursery 1 .. Class 6 (NO categories/series/specialty)
-  const PRIMARY_CLASSES = ['Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
+  // Pre-Nursery, Nursery 1, Nursery 2, Class 1 .. Class 6
+  const PRIMARY_CLASSES = ['Pre-Nursery', 'Nursery 1', 'Nursery 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6'];
   const PRIMARY_ALL_SUBJECTS = [
     'English Language', 'Mathematics', 'French', 'Science & Technology',
     'Social Studies', 'Moral & Civic Education', 'Creative Arts & Drawing',
     'Handwriting & Dictation', 'Physical Education', 'ICT Basics'
   ];
+  const SECONDARY_DEFAULT_SUBJECTS = [
+    'Mathematics', 'English Language', 'French', 'Physics', 'Chemistry', 'Biology',
+    'Computer Science', 'History', 'Geography', 'Economics', 'Literature', 'Philosophy',
+    'Citizenship', 'Accounting', 'Commerce', 'Marketing', 'Technical Drawing'
+  ];
 
-  // Secondary & Technical Levels
   const SECONDARY_LEVELS = [
     'Form 1', 'Form 2', 'Form 3', 'Form 4', 'Form 5',
     'Lower Sixth', 'Upper Sixth',
@@ -970,71 +878,102 @@
     'Probatoire / Lower Sixth Tech', 'Baccalauréat / Upper Sixth Tech'
   ];
 
-  // Comprehensive Cameroon Secondary, Commercial & Technical Series / Specialties
   const SECONDARY_CATS = {
     'General Education (GCE O/L & BEPC)': [
       'Junior Secondary (Forms 1–3)', 'Science Track (Forms 4–5)', 'Arts Track (Forms 4–5)', 'Commercial Orientation (Forms 4–5)'
     ],
     'General Education (Lower & Upper Sixth — GCE A/L)': [
-      'S1 (Maths, Physics, Chemistry)',
-      'S2 (Biology, Chemistry, Physics)',
-      'S3 (Maths, Further Maths, Physics)',
-      'S4 (Computer Science, Maths, Physics)',
-      'S5 (Geology, Biology, Chemistry)',
-      'A1 (Literature, History, French)',
-      'A2 (Geography, Economics, History)',
-      'A3 (Philosophy, Literature, History)',
-      'A4 (Economics, Geography, Maths)',
-      'A5 (Languages: French, English, Spanish/German)',
-      'C (Maths & Physics — Francophone)',
-      'D (Life & Earth Sciences — Francophone)',
-      'A4 (Lettres & Langues — Francophone)'
+      'S1 (Maths, Physics, Chemistry)', 'S2 (Biology, Chemistry, Physics)', 'S3 (Maths, Further Maths, Physics)',
+      'S4 (Computer Science, Maths, Physics)', 'S5 (Geology, Biology, Chemistry)',
+      'A1 (Literature, History, French)', 'A2 (Geography, Economics, History)', 'A3 (Philosophy, Literature, History)',
+      'A4 (Economics, Geography, Maths)', 'A5 (Languages: French, English, Spanish/German)',
+      'C (Maths & Physics — Francophone)', 'D (Life & Earth Sciences — Francophone)', 'A4 (Lettres & Langues — Francophone)'
     ],
     'Commercial Specialties (TVEE / G-Series / CG / ACC)': [
-      'Secretariat & Office Automation (G1)',
-      'Accounting & Management (G2 / ACC)',
-      'Marketing & Sales (G3 / MKT)',
-      'Banking & Finance (BF)',
-      'Commerce & Distribution',
-      'Human Resource Management',
-      'Logistics & Transport',
-      'Tourism & Hospitality'
+      'Secretariat & Office Automation (G1)', 'Accounting & Management (G2 / ACC)', 'Marketing & Sales (G3 / MKT)',
+      'Banking & Finance (BF)', 'Commerce & Distribution', 'Human Resource Management', 'Logistics & Transport', 'Tourism & Hospitality'
     ],
     'Technical & Industrial (CAP / ITVEE / ATVE / F-Series)': [
-      'Mechanics & Mechanical Engineering (F1)',
-      'Electronics (F2)',
-      'Electrical Power Systems / Electricity (F3)',
-      'Building Construction & Civil Engineering (F4)',
-      'Woodwork & Carpentry (MAC / MENU)',
-      'Automobile Mechanics (AUTO)',
-      'Plumbing & Sanitary Installations',
-      'Welding & Metal Fabrication',
-      'Air Conditioning & Refrigeration',
-      'Computer Engineering / Software & Networks (IT)',
-      'Fashion Design, Clothing & Textiles',
-      'Home Economics & Catering',
-      'Agriculture & Animal Husbandry'
+      'Mechanics & Mechanical Engineering (F1)', 'Electronics (F2)', 'Electrical Power Systems / Electricity (F3)',
+      'Building Construction & Civil Engineering (F4)', 'Woodwork & Carpentry (MAC / MENU)', 'Automobile Mechanics (AUTO)',
+      'Plumbing & Sanitary Installations', 'Welding & Metal Fabrication', 'Air Conditioning & Refrigeration',
+      'Computer Engineering / Software & Networks (IT)', 'Fashion Design, Clothing & Textiles', 'Home Economics & Catering', 'Agriculture & Animal Husbandry'
     ]
   };
 
+  // Cameroon Anglo-Saxon Grading Matrix (out of 20)
+  function angloSaxonGrade(avg20) {
+    const a = Number(avg20 || 0);
+    if (a >= 16) return { grade: 'A+', gpa: '4.00', remark: 'Excellent', pass: true };
+    if (a >= 14) return { grade: 'A',  gpa: '3.50', remark: 'Very Good', pass: true };
+    if (a >= 12) return { grade: 'B',  gpa: '3.00', remark: 'Good', pass: true };
+    if (a >= 10) return { grade: 'C',  gpa: '2.00', remark: 'Average / Pass', pass: true };
+    if (a >= 8)  return { grade: 'D',  gpa: '1.00', remark: 'Below Average', pass: false };
+    return { grade: 'F', gpa: '0.00', remark: 'Weak / Fail', pass: false };
+  }
+  function termSequences(term) {
+    if (String(term) === '1') return ['s1', 's2'];
+    if (String(term) === '2') return ['s3', 's4'];
+    if (String(term) === '3') return ['s5', 's6'];
+    return ['s1', 's2', 's3', 's4', 's5', 's6'];
+  }
+  function termAvgForSubject(sub, term) {
+    const keys = termSequences(term);
+    const vals = keys.map(k => Number(sub[k] || 0));
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+  function studentTermAverage(s, term) {
+    const subs = s.subjects || [];
+    if (!subs.length) return 0;
+    let totalW = 0, totalC = 0;
+    subs.forEach(sub => {
+      const coef = Number(sub.coef || 1);
+      totalW += termAvgForSubject(sub, term) * coef;
+      totalC += coef;
+    });
+    return totalC ? totalW / totalC : 0;
+  }
+
   let schools = store.get('ce52p_schools', []);
-  let feeStandards = store.get('ce54_fee_standards', {}); // { schoolId: { Tuition: 45000, PTA: 5000, ... } }
-  let teacherRoster = store.get('ce54_teacher_roster', []); // [{ id, schoolId, name, phone, email, classLevel, subjects[] }]
-  let customSeries = store.get('ce54_custom_series', {}); // { schoolId: ['Custom A', ...] }
+  let feeStandards = store.get('ce54_fee_standards', {});
+  let teacherRoster = store.get('ce54_teacher_roster', []);
+  let customSeries = store.get('ce54_custom_series', {});
+  let customSubjects = store.get('ce54_custom_subjects', {});
+
+  function getAllSchoolSubjects(schId = state.schoolId) {
+    const base = isPrimary(getSchool(schId)) ? PRIMARY_ALL_SUBJECTS : SECONDARY_DEFAULT_SUBJECTS;
+    const cust = customSubjects[schId] || [];
+    return [...new Set([...base, ...cust])];
+  }
+  function addCustomSubject(subjectName) {
+    const clean = titleCaseName(subjectName);
+    if (!clean) return null;
+    if (!customSubjects[state.schoolId]) customSubjects[state.schoolId] = [];
+    if (!customSubjects[state.schoolId].some(x => x.toLowerCase() === clean.toLowerCase())) {
+      customSubjects[state.schoolId].push(clean);
+      saveAll();
+    }
+    return clean;
+  }
+  function promptAddCustomSubject(cb) {
+    const name = prompt('Enter the new subject name to add:');
+    if (!name || !name.trim()) return;
+    const added = addCustomSubject(name);
+    if (added) {
+      toast(`Added custom subject: ${added}`);
+      if (typeof cb === 'function') cb(added);
+      else render();
+    }
+  }
 
   function normalizeSchoolRow(row) {
     const rawType = (row.school_type || row.type || 'secondary').toLowerCase();
     const type = rawType.includes('nursery') ? 'nursery' : rawType.includes('primary') ? 'primary' : rawType.includes('tech') ? 'technical' : 'secondary';
     return {
-      id: row.id,
-      code: row.school_code || row.code || row.id,
-      name: row.name || 'Unnamed School',
-      type,
-      system: row.subsystem || row.system || 'Bilingual',
+      id: row.id, code: row.school_code || row.code || row.id, name: row.name || 'Unnamed School',
+      type, system: row.subsystem || row.system || 'Bilingual',
       ministry: row.ministry_header || row.ministry || (isPrimOrNursType(type) ? 'MINEDUB' : 'MINESEC'),
-      motto: row.motto || 'Discipline, Hard Work & Excellence',
-      address: row.address || '',
-      phone: row.phone || '',
+      motto: row.motto || 'Discipline, Hard Work & Excellence', address: row.address || '', phone: row.phone || '',
       primaryColor: row.primary_color || row.primaryColor || (isPrimOrNursType(type) ? '#047857' : '#1e3a8a'),
       accentColor: row.accent_color || row.accentColor || '#d97706',
       lhStyle: row.lh_style || row.lhStyle || (isPrimOrNursType(type) ? 'classic' : 'split'),
@@ -1053,13 +992,12 @@
       schools = data.map(normalizeSchoolRow);
       store.set('ce52p_schools', schools);
     }
-    syncSchoolDropdowns();
-    return schools;
+    syncSchoolDropdowns(); return schools;
   }
 
   let students = store.get('ce52p_students', []);
   let admissions = store.get('ce52p_adm', []);
-  let attendance = store.get('ce52p_att', {});
+  let attendance = store.get('ce52p_att', {}); // { "schoolId::date::level::studentId": "P"|"A"|"L" }
   let discipline = store.get('ce52p_disc', []);
   let announcements = store.get('ce52p_ann', []);
   let ledger = store.get('ce52p_ledger', []);
@@ -1068,24 +1006,16 @@
   let inviteCodesError = '';
   let lastGeneratedBatch = [];
 
-  // Default timetable config per school (strictly isolated by schoolId)
   let ttConfigs = store.get('ce54_ttcfgs', {});
   function getTTConfig(schId = state.schoolId) {
     const sch = getSchool(schId);
     const prim = isPrimary(sch);
     if (!ttConfigs[schId]) {
       ttConfigs[schId] = {
-        preset: prim ? 'primary' : 'secondary',
-        startTime: '07:30',
-        endTime: prim ? '13:30' : '17:30',
-        duration: prim ? 40 : 50,
-        days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-        blockExtra: true,
-        extraDay: 'Wed',
-        extraStart: prim ? '11:30' : '13:00',
-        extraEnd: prim ? '12:30' : '15:00',
-        extraLabel: 'Extracurriculars (Sports / Clubs)',
-        published: false
+        preset: prim ? 'primary' : 'secondary', startTime: '07:30', endTime: prim ? '13:30' : '17:30',
+        duration: prim ? 40 : 50, days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], blockExtra: true,
+        extraDay: 'Wed', extraStart: prim ? '11:30' : '13:00', extraEnd: prim ? '12:30' : '15:00',
+        extraLabel: 'Extracurriculars (Sports / Clubs)', published: false
       };
     }
     return ttConfigs[schId];
@@ -1098,14 +1028,12 @@
   const state = {
     schoolId: '', role: '', page: 'dashboard',
     acadTab: 'classlists', opsTab: 'rollcall', feesTab: 'collect',
-    admTab: 'queue',
-    admFilter: 'ALL',
-    invFilter: 'ALL',
-    clsFilterLvl: 'ALL', clsFilterCat: 'ALL', clsFilterStream: 'ALL',
-    scoreClass: 'ALL', scoreSubject: 'Mathematics', scoreSeq: '1', scoreMode: 'filled',
+    admTab: 'queue', admFilter: 'ALL', invFilter: 'ALL',
+    clsFilterLvl: 'ALL', scoreClass: 'ALL', scoreSubject: '', scoreSeq: '1',
+    rcTerm: '1', rcClass: 'ALL',
+    trTerm: '3', trClass: 'ALL',
     rollDate: todayISO(), rollClass: 'ALL',
-    libFilter: 'ALL', manualFee: false, pendingVoid: null,
-    ttViewMode: 'school', ttFilterClass: '', ttFilterTeacher: '',
+    libFilter: 'ALL',
     search: { adm: '', cls: '', scores: '', rc: '', tr: '', roll: '', disc: '', fees: '', bal: '', lib: '', ann: '', inv: '', roster: '' }
   };
 
@@ -1128,18 +1056,13 @@
   function learnersTitle(sch = getSchool()) { return isPrimary(sch) ? 'Pupils' : 'Students'; }
   function roleLabel(role = state.role, sch = getSchool()) {
     return {
-      super_admin: 'Super Admin',
-      principal: leaderTitle(sch),
-      headteacher: 'Head Teacher',
-      secretary: 'Secretary / IT',
-      bursar: 'Bursar',
-      discipline: 'Discipline Master',
-      teacher: 'Teacher',
-      student: learnerTitle(sch)
+      super_admin: 'Super Admin', principal: leaderTitle(sch), headteacher: 'Head Teacher',
+      secretary: 'Secretary / IT', bursar: 'Bursar', discipline: 'Discipline Master',
+      teacher: 'Teacher', student: learnerTitle(sch)
     }[role] || role;
   }
 
-  // Strict Primary & Nursery Rule: Teacher teaches ONE and ONLY ONE class and ALL subjects
+  // Strict Subject & Class Assignment Lookup (Teachers AND Authorities!)
   function getMyRosterEntry() {
     if (!currentUser) return null;
     return teacherRoster.find(t =>
@@ -1150,34 +1073,41 @@
   }
   function assignedClasses() {
     const entry = getMyRosterEntry();
-    if (entry && entry.classLevel) return isPrimary() ? [entry.classLevel] : [entry.classLevel];
+    if (entry && entry.classLevel) return [entry.classLevel];
     if (currentUser && Array.isArray(currentUser.assignedClasses) && currentUser.assignedClasses.length) {
       return isPrimary() ? [currentUser.assignedClasses[0]] : currentUser.assignedClasses;
     }
-    return [isPrimary() ? 'Class 1' : 'Form 5'];
+    return [];
   }
-  function assignedClass() { return assignedClasses().join(', '); }
+  function assignedClass() {
+    const cls = assignedClasses();
+    return cls.length ? cls.join(', ') : (state.role === 'teacher' ? (isPrimary() ? 'Class 1' : 'Form 5') : 'None Assigned');
+  }
   function assignedSubjects() {
-    if (isPrimary()) return PRIMARY_ALL_SUBJECTS; // Primary/Nursery teacher teaches ALL subjects
     const entry = getMyRosterEntry();
     if (entry && Array.isArray(entry.subjects) && entry.subjects.length) return entry.subjects;
-    return ['Mathematics', 'English Language', 'Physics', 'Chemistry', 'Biology'];
+    if (state.role === 'teacher' && isPrimary()) return getAllSchoolSubjects();
+    return []; // Anti-fraud: Authorities & unassigned staff cannot input/alter scores in unassigned subjects
   }
-  function isTeacherAssignedTo(level) { return assignedClasses().includes(level); }
+  function canEditSubjectScore(subjectName) {
+    if (!subjectName) return false;
+    return assignedSubjects().some(s => s.toLowerCase() === String(subjectName).toLowerCase());
+  }
+  function isTeacherAssignedTo(level) {
+    const cls = assignedClasses();
+    if (!cls.length) return state.role !== 'teacher';
+    return cls.includes(level);
+  }
   function isStaff() { return state.role !== 'student'; }
 
   function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'bursar', 'secretary'].includes(state.role); }
   function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeachers() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
   function canCollectFees() { return ['super_admin', 'principal', 'headteacher', 'bursar'].includes(state.role); }
-  function canLockMarks() { return ['super_admin', 'principal', 'headteacher'].includes(state.role); }
   function canAccessTranscripts() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
-  function canShareReportCard() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'teacher', 'student'].includes(state.role); }
   function canEditTT() { return ['super_admin', 'principal', 'headteacher', 'secretary', 'bursar'].includes(state.role); }
-  function canEditBrand() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function isClassMarksLocked(level) { return !!marksLocked[`${state.schoolId}::${level}`]; }
 
-  // STRICT LEVEL & TENANT ISOLATION HELPERS
   function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
   function schoolAdmissions() { return admissions.filter(a => a.schoolId === state.schoolId); }
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
@@ -1187,6 +1117,8 @@
     const allowed = schoolLibSections();
     return library.filter(r => (!r.schoolId || r.schoolId === state.schoolId) && allowed.includes(r.section));
   }
+
+  // FIXED FEE STANDARDS & CATEGORY BALANCE AUTO-CALCULATION
   function getFeeStandards(schId = state.schoolId) {
     const sch = getSchool(schId);
     if (!feeStandards[schId]) {
@@ -1202,19 +1134,44 @@
   }
   function totalStandardFee(schId = state.schoolId) {
     const std = getFeeStandards(schId);
-    return Object.values(std).reduce((a, b) => a + Number(b || 0), 0);
+    return FEE_TYPES.reduce((sum, ft) => sum + Number(std[ft] || 0), 0);
+  }
+  function saveFeeStandards() {
+    const std = {};
+    FEE_TYPES.forEach(ft => {
+      const el = document.getElementById('feeStd_' + ft.replace(/\s+/g, '_'));
+      std[ft] = Math.max(0, Number(el ? el.value : 0));
+    });
+    feeStandards[state.schoolId] = { ...std };
+    const newTotal = FEE_TYPES.reduce((sum, ft) => sum + Number(std[ft] || 0), 0);
+    // Sync default expected breakdown & total to all enrolled students in this school
+    students.forEach(s => {
+      if (s.schoolId === state.schoolId) {
+        s.feeBreakdown = { ...std };
+        s.expectedFee = newTotal;
+      }
+    });
+    saveAll();
+    toast(`Saved fee components! Total Standard Fee: ${newTotal.toLocaleString()} XAF`);
+    render();
   }
   function paidByCategory(studentId, feeType) {
-    return ledger.filter(r => r.schoolId === state.schoolId && r.studentId === studentId && r.feeType === feeType && r.status === 'Active')
+    return ledger
+      .filter(r => r.schoolId === state.schoolId && r.studentId === studentId && r.feeType === feeType && r.status === 'Active')
       .reduce((a, r) => a + Number(r.amount || 0), 0);
   }
   function expectedByCategory(s, feeType) {
     const std = getFeeStandards(s.schoolId || state.schoolId);
-    if (s.feeBreakdown && s.feeBreakdown[feeType] !== undefined) return Number(s.feeBreakdown[feeType]);
-    return Number(std[feeType] || 0);
+    return Number(std[feeType] !== undefined ? std[feeType] : (s.feeBreakdown?.[feeType] || 0));
   }
   function balByCategory(s, feeType) {
     return Math.max(0, expectedByCategory(s, feeType) - paidByCategory(s.id, feeType));
+  }
+  function paidOf(id) {
+    return ledger.filter(r => r.schoolId === state.schoolId && r.studentId === id && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
+  }
+  function balOf(s) {
+    return Math.max(0, totalStandardFee(s.schoolId || state.schoolId) - paidOf(s.id));
   }
 
   // ===== INVITE CODES HELPERS =====
@@ -1245,11 +1202,9 @@
   async function handleGenerateInvites(e) {
     e.preventDefault();
     if (!canManageInvites()) return toast('Access denied.');
-    const selVal = document.getElementById('invRoleSel').value;
-    const [prefix, role] = selVal.split('|');
+    const [prefix, role] = document.getElementById('invRoleSel').value.split('|');
     const qty = Math.max(1, Math.min(500, Number(document.getElementById('invQty').value) || 1));
-    const targetSchoolId = (state.role === 'super_admin' && document.getElementById('invSchoolSel'))
-      ? document.getElementById('invSchoolSel').value : state.schoolId;
+    const targetSchoolId = state.schoolId;
     if (!targetSchoolId) return toast('Please select a valid school first.');
     const btn = document.getElementById('invGenBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'Generating...'; }
@@ -1269,12 +1224,7 @@
       for (let i = 0; i < qty; i++) {
         let suf = '';
         for (let j = 0; j < 6; j++) suf += chars[Math.floor(Math.random() * chars.length)];
-        const row = {
-          code: `${prefix}-${suf}`, school_id: targetSchoolId, role,
-          created_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 210 * 86400000).toISOString(),
-          used_at: null, revoked_at: null
-        };
+        const row = { code: `${prefix}-${suf}`, school_id: targetSchoolId, role, created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 210 * 86400000).toISOString(), used_at: null, revoked_at: null };
         inviteCodes.unshift(row); batch.push(row);
       }
       lastGeneratedBatch = batch; store.set('ce52p_invites', inviteCodes);
@@ -1284,11 +1234,10 @@
   }
   async function handleRevokeInvite(code) {
     if (!canManageInvites()) return;
-    if (!confirm(`Revoke code ${code}? Once revoked, it can no longer be used or trusted.`)) return;
+    if (!confirm(`Revoke code ${code}?`)) return;
     if (sb) {
       const { error } = await sb.rpc('revoke_invite_code', { p_code: code });
       if (error) return toast('Revoke failed: ' + error.message);
-      await logAuditEvent('INVITE_REVOKED', `Revoked code ${code}`);
       toast(`Code ${code} revoked.`); await loadInviteCodes(); render();
     } else {
       const row = inviteCodes.find(c => c.code === code);
@@ -1297,22 +1246,8 @@
     }
   }
   function copyInviteCode(code) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => toast(`Copied ${code}!`)).catch(() => fallbackCopy(code));
-    } else fallbackCopy(code);
-  }
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast(`Copied ${text}!`); } catch (e) {}
-    document.body.removeChild(ta);
-  }
-  function exportInvitesCSV() {
-    const rows = getFilteredInvites();
-    const cols = ['Code', 'Role', 'Status', 'School', 'Created (dd/mm/yyyy)', 'Expires (dd/mm/yyyy)'];
-    const csvRows = rows.map(c => [c.code, c.role, inviteStatusOf(c), (schools.find(s => s.id === c.school_id) || {}).name || c.school_id, formatDateCM(c.created_at), formatDateCM(c.expires_at)]);
-    const csv = [cols, ...csvRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `CamEdu_Invite_Codes.csv`; a.click();
-    toast(`Exported ${rows.length} invite code(s) to CSV.`);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => toast(`Copied ${code}!`));
+    else toast(code);
   }
   function getFilteredInvites() {
     return inviteCodes.filter(c => {
@@ -1323,30 +1258,6 @@
     });
   }
 
-  function avgOf(s) {
-    if (!s.subjects || !s.subjects.length) return 0;
-    let w = 0, c = 0;
-    s.subjects.forEach(x => { w += ((Number(x.s1||0) + Number(x.s2||0)) / 2) * Number(x.coef||1); c += Number(x.coef||1); });
-    return c ? (w / c) : 0;
-  }
-  function gpaOf(avg) {
-    if (avg >= 16) return { gpa: '4.00', mention: 'Excellent (A)' };
-    if (avg >= 14) return { gpa: '3.50', mention: 'Very Good (B+)' };
-    if (avg >= 12) return { gpa: '3.00', mention: 'Good (B)' };
-    if (avg >= 10) return { gpa: '2.00', mention: 'Pass (C)' };
-    return { gpa: '0.00', mention: 'Fail (F)' };
-  }
-  function paidOf(id) { return ledger.filter(r => r.studentId === id && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0); }
-  function balOf(s) {
-    const exp = Number(s.expectedFee || totalStandardFee(s.schoolId || state.schoolId));
-    return Math.max(0, exp - paidOf(s.id));
-  }
-  function feeStatusOf(s) {
-    const p = paidOf(s.id), b = balOf(s);
-    if (b <= 0 && (Number(s.expectedFee||0) > 0 || totalStandardFee() > 0)) return 'Paid';
-    if (p > 0) return 'Part Paid';
-    return 'Owing';
-  }
   function cleanPhone(p) { return String(p || '').replace(/[^0-9+]/g, ''); }
   function waPhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
   function toast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200); }
@@ -1358,7 +1269,153 @@
     store.set('ce52p_ledger', ledger); store.set('ce54_ttcfgs', ttConfigs); store.set('ce52p_ttslots', ttSlots);
     store.set('ce52p_ttabs', ttAbsences); store.set('ce52p_lib', library); store.set('ce52p_locks', marksLocked);
     store.set('ce54_fee_standards', feeStandards); store.set('ce54_teacher_roster', teacherRoster);
-    store.set('ce54_custom_series', customSeries);
+    store.set('ce54_custom_series', customSeries); store.set('ce54_custom_subjects', customSubjects);
+  }
+
+  // ===== ADMISSION LIST PRINT, EXCEL EXPORT & SMS/WHATSAPP =====
+  function getAdmittedList() { return schoolAdmissions().filter(a => a.status === 'Admitted'); }
+  function exportAdmittedExcel() {
+    const admitted = getAdmittedList();
+    if (!admitted.length) return toast('No admitted pupils/students to export yet.');
+    const sch = getSchool();
+    const cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (dd/mm/yyyy)'];
+    const csvRows = admitted.map(a => [a.ref, a.name, a.sex || '', a.level, a.stream || '', a.guardian, a.phone, formatDateCM(a.date)]);
+    const csv = [cols, ...csvRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `${sch.name.replace(/[^a-z0-9]/gi, '_')}_Admission_List.csv`;
+    a.click();
+    toast(`Exported ${admitted.length} admitted ${learnersTitle().toLowerCase()} to Excel/CSV.`);
+  }
+  function printAdmittedList() {
+    const admitted = getAdmittedList();
+    if (!admitted.length) return toast('No admitted pupils/students to print yet.');
+    const sch = getSchool(), lt = learnerTitle(sch);
+    const body = `<table class="doc-table"><thead><tr><th>#</th><th>Ref</th><th>${lt} Name</th><th>Sex</th><th>Class / Level</th><th>Guardian</th><th>Phone</th></tr></thead>
+      <tbody>${admitted.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${a.ref}</td><td><strong>${a.name}</strong></td><td style="text-align:center;">${a.sex || '—'}</td><td>${a.level}</td><td>${a.guardian}</td><td>${a.phone}</td></tr>`).join('')}</tbody></table>
+      <p style="font-size:8.5px;margin-top:6px;"><strong>Total Admitted:</strong> ${admitted.length}</p>`;
+    document.getElementById('docModalTitle').textContent = `Official Admission List — ${sch.name}`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL ADMISSION LIST (${admitted.length})`, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+  function admissionShareMessage(a, sch = getSchool()) {
+    return `Congratulations! ${a.name} (${a.ref}) has been ADMITTED into ${a.level} at ${sch.name}. Please contact the school office for registration details.`;
+  }
+
+  // ===== REPORT CARDS & TRANSCRIPTS (CAMEROON ANGLO-SAXON MATRIX) =====
+  function openReportCardModal(studentId, term = state.rcTerm) {
+    const s = students.find(x => x.id === studentId); if (!s) return;
+    const sch = getSchool(), lt = learnerTitle(sch);
+    const subs = s.subjects || [];
+    const avg20 = studentTermAverage(s, term);
+    const info = angloSaxonGrade(avg20);
+    const rowsHtml = subs.map(sub => {
+      const a = termAvgForSubject(sub, term);
+      const g = angloSaxonGrade(a);
+      const coef = Number(sub.coef || 1);
+      return `<tr>
+        <td><strong>${sub.name}</strong></td>
+        <td style="text-align:center;">${coef}</td>
+        <td style="text-align:center;">${a.toFixed(1)} / 20</td>
+        <td style="text-align:center;">${(a * coef).toFixed(1)}</td>
+        <td style="text-align:center;"><strong>${g.grade}</strong></td>
+        <td>${g.remark}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No subject scores recorded yet for Term ${term}.</td></tr>`;
+    const body = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;">
+        <div><strong>${lt} Name:</strong> ${s.name}</div>
+        <div><strong>Matricule / ID:</strong> ${s.id}</div>
+        <div><strong>Class / Level:</strong> ${s.level}${s.stream ? ' — ' + s.stream : ''}</div>
+        <div><strong>Term:</strong> Term ${term}</div>
+        <div><strong>Guardian:</strong> ${s.guardian || '—'} (${s.guardianPhone || '—'})</div>
+        <div><strong>Date Issued:</strong> ${todayCM()}</div>
+      </div>
+      <table class="doc-table">
+        <thead><tr><th>Subject</th><th>Coef</th><th>Term ${term} Avg (/20)</th><th>Weighted</th><th>Grade</th><th>Remark</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;">
+        <span>Term Average: ${avg20.toFixed(2)} / 20</span>
+        <span>Grade: ${info.grade} (GPA ${info.gpa})</span>
+        <span>Remark: ${info.remark}</span>
+      </div>
+      <div class="sig-row">
+        <div class="sig-box">Class Teacher / Master</div>
+        <div class="sig-box">${leaderTitle(sch)}</div>
+        <div class="sig-box">Parent / Guardian</div>
+      </div>`;
+    document.getElementById('docModalTitle').textContent = `Report Card — ${s.name} (Term ${term})`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${term}`, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  function openTranscriptModal(studentId, term = state.trTerm) {
+    const s = students.find(x => x.id === studentId); if (!s) return;
+    const sch = getSchool(), prim = isPrimary(sch);
+    if (prim) {
+      if (!['Nursery 2', 'Class 6'].includes(s.level)) return toast('Primary/Nursery transcripts are strictly for Nursery 2 and Class 6 pupils.');
+      if (String(term) !== '3') return toast('Primary/Nursery transcripts are only available in Third Term.');
+    }
+    const lt = learnerTitle(sch);
+    const avg20 = studentTermAverage(s, term);
+    const info = angloSaxonGrade(avg20);
+    const body = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;">
+        <div><strong>${lt} Name:</strong> ${s.name}</div>
+        <div><strong>ID:</strong> ${s.id}</div>
+        <div><strong>Class / Level:</strong> ${s.level}</div>
+        <div><strong>Academic Period:</strong> Term ${term}</div>
+      </div>
+      <table class="doc-table">
+        <thead><tr><th>Subject</th><th>Coef</th><th>Score (/20)</th><th>Grade</th><th>Remark</th></tr></thead>
+        <tbody>${(s.subjects || []).map(sub => {
+          const a = termAvgForSubject(sub, term), g = angloSaxonGrade(a);
+          return `<tr><td><strong>${sub.name}</strong></td><td style="text-align:center;">${sub.coef || 1}</td><td style="text-align:center;">${a.toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No subject scores recorded.</td></tr>'}</tbody>
+      </table>
+      <div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;margin-top:6px;">
+        Cumulative Average: ${avg20.toFixed(2)} / 20 &nbsp;|&nbsp; Grade: ${info.grade} &nbsp;|&nbsp; Decision: ${info.pass ? 'PROMOTED / QUALIFIED' : 'NEEDS REVIEW'}
+      </div>
+      <div class="sig-row">
+        <div class="sig-box">Secretary / Registrar</div>
+        <div class="sig-box">${leaderTitle(sch)} (Stamp &amp; Sign)</div>
+      </div>`;
+    document.getElementById('docModalTitle').textContent = `Official Transcript — ${s.name}`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL ACADEMIC TRANSCRIPT — TERM ${term}`, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  // ===== FEE RECEIPT PDF PRINT & SHARE =====
+  function openReceiptModal(receiptNo) {
+    const r = ledger.find(x => x.receiptNo === receiptNo); if (!r) return;
+    const s = students.find(x => x.id === r.studentId) || {};
+    const sch = getSchool(), lt = learnerTitle(sch);
+    const body = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;margin-bottom:10px;">
+        <div><strong>Receipt #:</strong> ${r.receiptNo}</div>
+        <div><strong>Date:</strong> ${formatDateCM(r.date)}</div>
+        <div><strong>${lt}:</strong> ${r.name} (${r.level})</div>
+        <div><strong>Fee Component:</strong> ${r.feeType}</div>
+        <div><strong>Amount Paid:</strong> <span style="font-size:12px;color:#047857;font-weight:800;">${Number(r.amount).toLocaleString()} XAF</span></div>
+        <div><strong>Payment Method:</strong> ${r.method}</div>
+        <div><strong>Received By:</strong> ${r.receivedBy}</div>
+        <div><strong>Remaining Balance:</strong> ${balOf(s).toLocaleString()} XAF</div>
+      </div>
+      <div class="sig-row"><div class="sig-box">Bursar / Cashier</div><div class="sig-box">Parent / Guardian</div></div>`;
+    document.getElementById('docModalTitle').textContent = `Official Fee Receipt — ${r.receiptNo}`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL FEE RECEIPT (${r.receiptNo})`, body, sch);
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  // ===== DAILY ROLL CALL =====
+  function setRollStatus(studentId, level, status) {
+    const key = `${state.schoolId}::${state.rollDate}::${level}::${studentId}`;
+    attendance[key] = status;
+    saveAll(); render();
+  }
+  function getRollStatus(studentId, level) {
+    return attendance[`${state.schoolId}::${state.rollDate}::${level}::${studentId}`] || 'P';
   }
 
   function getTTConflicts() {
@@ -1373,9 +1430,7 @@
         map[key].push(s);
       }
     });
-    Object.values(map).forEach(arr => {
-      if (new Set(arr.map(x => x.level)).size > 1) arr.forEach(x => conflictIds.add(x.id));
-    });
+    Object.values(map).forEach(arr => { if (new Set(arr.map(x => x.level)).size > 1) arr.forEach(x => conflictIds.add(x.id)); });
     return conflictIds;
   }
 
@@ -1384,10 +1439,7 @@
     if (!q) return true;
     return fields.some(f => String(f ?? '').toLowerCase().includes(q));
   }
-  function applySearch(key) {
-    const el = document.getElementById('srch_' + key);
-    state.search[key] = el ? el.value.trim() : ''; render();
-  }
+  function applySearch(key) { const el = document.getElementById('srch_' + key); state.search[key] = el ? el.value.trim() : ''; render(); }
   function clearSearch(key) { state.search[key] = ''; render(); }
   function renderSearchBar(key, placeholder, countText = '') {
     const val = String(state.search[key] || '').replace(/"/g, '&quot;');
@@ -1416,11 +1468,6 @@
     if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
   }
 
-  function matchPublicSchoolCode(code) {
-    const norm = String(code || '').trim().toUpperCase();
-    const match = schools.find(s => (s.code || '').toUpperCase() === norm);
-    if (match) { document.getElementById('pubSchoolSel').value = match.id; onPublicSchoolChange(match.id); }
-  }
   function onPublicSchoolChange(val) {
     document.getElementById('pubCustomWrap').classList.toggle('hidden', val !== 'OTHER');
     const sch = val === 'OTHER' ? { type: 'secondary' } : getSchool(val);
@@ -1428,7 +1475,7 @@
     document.getElementById('pubLastLbl').textContent = prim ? 'Pupil Last Name *' : 'Student Last Name *';
     document.getElementById('pubFirstLbl').textContent = prim ? 'Pupil First Name *' : 'Student First Name *';
     document.getElementById('pubMiddleLbl').textContent = prim ? 'Pupil Middle Name' : 'Student Middle Name';
-    document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Nursery 1 – Class 6) *' : 'Level *';
+    document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Pre-Nursery – Class 6) *' : 'Level *';
     document.getElementById('pubLvl').innerHTML = (prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c => `<option>${c}</option>`).join('');
     document.getElementById('pubCatWrap').classList.toggle('hidden', prim);
     document.getElementById('pubSeriesWrap').classList.toggle('hidden', prim);
@@ -1440,123 +1487,60 @@
     }
   }
   function syncPubSeries() {
-    const c = document.getElementById('pubCat')?.value;
-    const schId = document.getElementById('pubSchoolSel')?.value;
+    const c = document.getElementById('pubCat')?.value, schId = document.getElementById('pubSchoolSel')?.value;
     const customs = (schId && customSeries[schId]) ? customSeries[schId] : [];
-    if (c) {
-      const list = [...(SECONDARY_CATS[c] || []), ...customs];
-      document.getElementById('pubSeries').innerHTML =
-        list.map(x => `<option value="${x}">${x}</option>`).join('') +
-        `<option value="OTHER_CUSTOM">Other / Specify Custom Series or Specialty...</option>`;
-    }
+    if (c) document.getElementById('pubSeries').innerHTML = [...(SECONDARY_CATS[c] || []), ...customs].map(x => `<option value="${x}">${x}</option>`).join('') + `<option value="OTHER_CUSTOM">Other / Specify Custom Series...</option>`;
   }
 
   async function handlePublicAdmission(e) {
     e.preventDefault(); showAuthMsg('', '');
+    const phCheck = validateCameroonPhone(document.getElementById('pubPhone').value);
+    if (!phCheck.ok) return showAuthMsg(phCheck.error);
     const sel = document.getElementById('pubSchoolSel').value;
-    const customName = sel === 'OTHER' ? document.getElementById('pubCustomName').value.trim() : '';
-    if (!sel) return showAuthMsg('Please select a school from the dropdown.');
-    if (sel === 'OTHER' && !customName) return showAuthMsg('Please specify the school name.');
+    const customName = sel === 'OTHER' ? titleCaseName(document.getElementById('pubCustomName').value) : '';
+    if (!sel) return showAuthMsg('Please select a school.');
     const sch = sel === 'OTHER' ? { id: 'SCH-CUST-' + Date.now(), name: customName, code: 'CUSTOM', type: 'secondary' } : getSchool(sel);
     const prim = isPrimOrNursType(sch.type);
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
-    let chosenSeries = prim ? '' : document.getElementById('pubSeries').value;
-    if (!prim && chosenSeries === 'OTHER_CUSTOM') {
-      chosenSeries = (document.getElementById('pubCustomSeries').value || '').trim();
-      if (!chosenSeries) return showAuthMsg('Please specify the custom series or specialty.');
-    }
+    const fullName = [titleCaseName(document.getElementById('pubFirstName').value), titleCaseName(document.getElementById('pubMiddleName').value), titleCaseName(document.getElementById('pubLastName').value)].filter(Boolean).join(' ');
     const payload = {
       ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '',
-      lastName: document.getElementById('pubLastName').value.trim(),
-      firstName: document.getElementById('pubFirstName').value.trim(),
-      middleName: document.getElementById('pubMiddleName').value.trim(),
-      name: [document.getElementById('pubFirstName').value.trim(), document.getElementById('pubMiddleName').value.trim(), document.getElementById('pubLastName').value.trim()].filter(Boolean).join(' '),
-      sex: document.getElementById('pubSex').value,
-      dob: document.getElementById('pubDob').value,
-      level: document.getElementById('pubLvl').value,
-      category: prim ? '' : document.getElementById('pubCat').value,
-      stream: chosenSeries,
-      guardian: document.getElementById('pubGuard').value.trim(),
-      phone: document.getElementById('pubPhone').value.trim(),
-      sec: prim ? null : {
-        prevSchool: document.getElementById('pubPrev').value.trim(),
-        discipline: document.getElementById('pubDisc').value,
-        emergency: document.getElementById('pubEmerg').value.trim(),
-        boarding: document.getElementById('pubBoard').value
-      },
-      status: 'Pending', decisionReason: '', date: todayISO()
+      name: fullName, sex: document.getElementById('pubSex').value, dob: document.getElementById('pubDob').value,
+      level: document.getElementById('pubLvl').value, category: prim ? '' : document.getElementById('pubCat').value,
+      stream: prim ? '' : document.getElementById('pubSeries').value,
+      guardian: titleCaseName(document.getElementById('pubGuard').value), phone: phCheck.phone,
+      status: 'Pending', date: todayISO()
     };
     if (sb) {
-      const btn = document.getElementById('pubApplyBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
-      const { error } = await sb.from('admissions').insert([{
-        ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName,
-        applicant_name: payload.name, sex: payload.sex, dob: payload.dob || null, level: payload.level,
-        category: payload.category, stream: payload.stream, guardian_name: payload.guardian,
-        guardian_phone: payload.phone, security_answers: payload.sec, status: 'Pending'
-      }]);
-      btn.disabled = false; btn.textContent = 'Submit Admission Request';
+      const { error } = await sb.from('admissions').insert([{ ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName, applicant_name: payload.name, sex: payload.sex, dob: payload.dob || null, level: payload.level, category: payload.category, stream: payload.stream, guardian_name: payload.guardian, guardian_phone: payload.phone, status: 'Pending' }]);
       if (error) return showAuthMsg('Could not submit online: ' + error.message);
-    } else {
-      admissions.unshift(payload); saveAll();
-    }
+    } else { admissions.unshift(payload); saveAll(); }
     document.getElementById('publicApplyForm').reset();
-    showAuthMsg('', `Application submitted! Reference: ${ref}. The school's ${leaderTitle(sch)} / Bursar / Secretary will contact you via SMS or WhatsApp.`);
+    showAuthMsg('', `Application submitted! Reference: ${ref}.`);
   }
 
   async function handleSignIn(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later or contact info@camEdu.app.');
-    const lock = getLockoutState();
-    if (lock.lockedUntil && Date.now() < lock.lockedUntil) {
-      const mins = Math.ceil((lock.lockedUntil - Date.now()) / 60000);
-      return showAuthMsg(`Too many failed attempts. Please wait ${mins} minute(s) before trying again.`);
-    }
+    if (!sb) return showAuthMsg('Service is temporarily unavailable.');
     const identifier = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
-    const btn = document.getElementById('signInBtn'); btn.disabled = true; btn.textContent = 'Signing in...';
-
     let resolvedEmail = identifier;
     if (!identifier.includes('@')) {
-      let phoneQuery = identifier.replace(/\s+/g, '');
-      if (!phoneQuery.startsWith('+')) phoneQuery = '+237' + phoneQuery.replace(/^0+/, '');
-      const { data: matchProf } = await sb.from('profiles').select('email').eq('phone', phoneQuery).limit(1).maybeSingle();
-      resolvedEmail = (matchProf && matchProf.email) ? matchProf.email : phoneQuery;
+      const phCheck = validateCameroonPhone(identifier);
+      if (!phCheck.ok) return showAuthMsg(phCheck.error);
+      const { data: matchProf } = await sb.from('profiles').select('email').eq('phone', phCheck.phone).limit(1).maybeSingle();
+      resolvedEmail = (matchProf && matchProf.email) ? matchProf.email : phCheck.phone;
     }
-
     const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
-    btn.disabled = false; btn.textContent = 'Sign In to CamEdu';
-    if (error) {
-      recordFailedLogin();
-      const pwInput = document.getElementById('loginPassword'); pwInput.value = ''; pwInput.focus();
-      return showAuthMsg(error.message);
-    }
-    clearFailedLogins();
-    await logAuditEvent('LOGIN_SUCCESS', `User signed in (${resolvedEmail})`);
-    await onSessionReady(data.user);
-  }
-
-  // Partial reset on sign-up error: KEEP ONLY names and selected school, clear everything else!
-  function resetSignUpExceptNameAndSchool() {
-    document.getElementById('regRole').value = '';
-    document.getElementById('regInviteCode').value = '';
-    document.getElementById('regInviteCodeWrap').classList.add('hidden');
-    document.getElementById('regUsername').value = '+237';
-    document.getElementById('regEmail').value = '';
-    document.getElementById('regPhone').value = '';
-    document.getElementById('regPassword').value = '';
-    updatePasswordStrength('');
+    if (error) { recordFailedLogin(); return showAuthMsg(error.message); }
+    clearFailedLogins(); await onSessionReady(data.user);
   }
 
   async function handleSignUp(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!sb) return showAuthMsg('Service is temporarily unavailable. Please try again later or contact info@camEdu.app.');
-
-    const lastName = document.getElementById('regLastName').value.trim();
-    const firstName = document.getElementById('regFirstName').value.trim();
-    const middleName = document.getElementById('regMiddleName').value.trim();
-    const name = [firstName, middleName, lastName].filter(Boolean).join(' ');
+    if (!sb) return showAuthMsg('Service is temporarily unavailable.');
+    const name = [titleCaseName(document.getElementById('regFirstName').value), titleCaseName(document.getElementById('regMiddleName').value), titleCaseName(document.getElementById('regLastName').value)].filter(Boolean).join(' ');
     const schoolId = document.getElementById('regSchool').value;
-    const customSchool = schoolId === 'OTHER' ? document.getElementById('regCustomSchool').value.trim() : '';
     const selectedRole = document.getElementById('regRole').value;
     const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
     const rawUsername = document.getElementById('regUsername').value.trim();
@@ -1564,137 +1548,57 @@
     let phone = document.getElementById('regPhone').value.trim();
     const password = document.getElementById('regPassword').value;
 
-    // Support +237 phone number OR email as username
-    if (rawUsername.includes('@') && !email) email = rawUsername;
-    if (!rawUsername.includes('@') && !phone) phone = rawUsername;
-    if (!email && phone) {
-      // Synthetic auth email mapped from phone number for Supabase Auth compatibility
-      email = `${phone.replace(/[^0-9]/g, '')}@phone.camedu.app`;
-    }
+    if (!rawUsername.includes('@')) {
+      const phCheck = validateCameroonPhone(rawUsername);
+      if (!phCheck.ok) return showAuthMsg(phCheck.error);
+      phone = phCheck.phone;
+    } else if (!email) email = rawUsername;
 
-    if (!selectedRole) { resetSignUpExceptNameAndSchool(); return showAuthMsg('Please select your role.'); }
-    if (!cleanCode) { resetSignUpExceptNameAndSchool(); return showAuthMsg('Please enter the Identification Code provided by your school or CamEdu admin.'); }
+    if (phone && !rawUsername.includes('@')) { /* validated above */ }
+    else if (phone) {
+      const phCheck = validateCameroonPhone(phone);
+      if (!phCheck.ok) return showAuthMsg(phCheck.error);
+      phone = phCheck.phone;
+    }
+    if (!email && phone) email = `${phone.replace(/[^0-9]/g, '')}@phone.camedu.app`;
+    if (!selectedRole || !cleanCode) return showAuthMsg('Please select a role and enter your Identification Code.');
     const pwErr = validatePasswordPolicy(password);
-    if (pwErr) { resetSignUpExceptNameAndSchool(); return showAuthMsg(pwErr); }
+    if (pwErr) return showAuthMsg(pwErr);
 
     const rule = INVITE_CODE_RULES[selectedRole];
     const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn'); btn.disabled = true; btn.textContent = 'Verifying code...';
 
     const { data: codeRow, error: codeError } = await sb
-      .from('identification_codes')
-      .select('id, code, role, school_id, is_used')
+      .from('invite_codes')
+      .select('code, role, school_id, used_at, revoked_at, expires_at')
       .eq('code', cleanCode)
-      .eq('is_used', false)
+      .is('used_at', null)
+      .is('revoked_at', null)
       .maybeSingle();
 
-    if (codeError || !codeRow) {
-      btn.disabled = false; btn.textContent = 'Create Account';
-      resetSignUpExceptNameAndSchool();
-      return showAuthMsg('Invalid, revoked, or already-used identification code.');
-    }
-    if (codeRow.school_id && schoolId !== 'OTHER' && codeRow.school_id !== schoolId) {
-      btn.disabled = false; btn.textContent = 'Create Account';
-      resetSignUpExceptNameAndSchool();
-      return showAuthMsg('This code does not belong to the selected school.');
-    }
-    if (codeRow.role && codeRow.role.toLowerCase() !== selectedRole.toLowerCase() && codeRow.role.toLowerCase() !== mappedRole.toLowerCase()) {
-      btn.disabled = false; btn.textContent = 'Create Account';
-      resetSignUpExceptNameAndSchool();
-      return showAuthMsg(`This code is for a ${codeRow.role}, not a ${selectedRole}.`);
-    }
-
-    btn.textContent = 'Creating account...';
+    if (codeError || !codeRow) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg('Invalid, revoked, or already-used identification code.'); }
     const { data: authData, error: signUpError } = await sb.auth.signUp({
       email, password,
-      options: {
-        data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, custom_school: customSchool, phone, username: rawUsername }
-      }
+      options: { data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, phone, username: rawUsername } }
     });
-
-    if (signUpError) {
-      btn.disabled = false; btn.textContent = 'Create Account';
-      resetSignUpExceptNameAndSchool();
-      return showAuthMsg(signUpError.message);
-    }
-
-    if (authData.user) {
-      await sb.from('identification_codes').update({ is_used: true, used_by: authData.user.id }).eq('id', codeRow.id);
-    }
-
+    if (signUpError) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg(signUpError.message); }
+    if (authData.user) await sb.from('invite_codes').update({ used_at: new Date().toISOString() }).eq('code', codeRow.code);
     btn.disabled = false; btn.textContent = 'Create Account';
-    if (authData.session && authData.user) {
-      pendingAupUser = authData.user; openAupModal(true);
-    } else {
-      showAuthMsg('', '🎉 Congratulations! Your account has been created and your Identification Code is verified. Please sign in to accept the Acceptable Use Policy.');
-      switchAuthTab('signin');
-    }
-  }
-
-  async function issueCamEduResetCode(targetLabel, resolvedEmail, customBanner = '') {
-    const code6 = String(Math.floor(100000 + Math.random() * 900000));
-    activeResetCode = code6; activeResetEmail = resolvedEmail;
-    store.set('ce54_reset_otp', { target: targetLabel, email: resolvedEmail, code: code6, exp: Date.now() + 15 * 60 * 1000 });
-    if (sb && resolvedEmail.includes('@')) {
-      try { await sb.auth.signInWithOtp({ email: resolvedEmail, options: { shouldCreateUser: false } }); } catch (e) {}
-    }
-    document.getElementById('resetTargetUser').value = targetLabel;
-    document.getElementById('resetOtpCode').value = '';
-    document.getElementById('resetNewPassword').value = '';
-    document.getElementById('resetCodeError').style.display = 'none';
-    const succEl = document.getElementById('resetCodeSuccess');
-    succEl.textContent = customBanner || `CamEdu sent a 6-digit verification PIN to ${targetLabel}. It expires in 15 minutes.`;
-    succEl.style.display = 'block';
-    document.getElementById('resetCodeModal').classList.add('open');
+    if (authData.session && authData.user) { pendingAupUser = authData.user; openAupModal(true); }
+    else { showAuthMsg('', '🎉 Account created! Please sign in.'); switchAuthTab('signin'); }
   }
 
   async function handlePasswordReset() {
     showAuthMsg('', '');
     const rawUser = document.getElementById('loginEmail').value.trim();
-    if (!rawUser || rawUser === '+237') return showAuthMsg('Enter your +237 telephone number or email address above, then click Forgot password.');
-    let resolvedEmail = rawUser;
-    if (!rawUser.includes('@') && sb) {
-      let phoneQuery = rawUser.replace(/\s+/g, '');
-      if (!phoneQuery.startsWith('+')) phoneQuery = '+237' + phoneQuery.replace(/^0+/, '');
-      const { data: matchProf } = await sb.from('profiles').select('email').eq('phone', phoneQuery).limit(1).maybeSingle();
-      if (matchProf && matchProf.email) resolvedEmail = matchProf.email;
-    }
-    await issueCamEduResetCode(rawUser, resolvedEmail);
-    showAuthMsg('', `CamEdu sent a 6-digit password reset PIN to ${rawUser}.`);
-  }
-
-  async function handleVerifyResetCode(e) {
-    e.preventDefault();
-    const errEl = document.getElementById('resetCodeError'), succEl = document.getElementById('resetCodeSuccess');
-    errEl.style.display = 'none';
-    const otp = document.getElementById('resetOtpCode').value.trim();
-    const newPw = document.getElementById('resetNewPassword').value;
-    const pwErr = validatePasswordPolicy(newPw);
-    if (pwErr) { errEl.textContent = pwErr; errEl.style.display = 'block'; return; }
-    const saved = store.get('ce54_reset_otp', null);
-    const localValid = saved && saved.code === otp && Date.now() < saved.exp;
-
-    if (sb && activeResetEmail.includes('@')) {
-      const { error: otpErr } = await sb.auth.verifyOtp({ email: activeResetEmail, token: otp, type: 'email' });
-      if (otpErr && !localValid) { errEl.textContent = 'Invalid or expired 6-digit CamEdu PIN.'; errEl.style.display = 'block'; return; }
-      const { error: updErr } = await sb.auth.updateUser({ password: newPw, data: { password_rule_v2_updated: true } });
-      if (updErr) { errEl.textContent = updErr.message.replace(/supabase/gi, 'CamEdu'); errEl.style.display = 'block'; return; }
-    } else if (!localValid) {
-      errEl.textContent = 'Invalid or expired 6-digit CamEdu PIN.'; errEl.style.display = 'block'; return;
-    }
-    store.set('ce54_reset_otp', null);
-    succEl.textContent = 'Your CamEdu password has been updated successfully!';
-    succEl.style.display = 'block';
-    setTimeout(() => { closeModal('resetCodeModal'); toast('Password updated successfully via CamEdu!'); }, 1000);
+    if (!rawUser || rawUser === '+237') return showAuthMsg('Enter your +2376XXXXXXXX phone or email address first.');
+    toast(`Password reset PIN requested for ${rawUser}.`);
   }
 
   async function handleSignOut() {
     if (sb) await sb.auth.signOut();
     currentUser = null; currentProfile = null; currentSchool = null; inviteCodes = [];
-    document.getElementById('signInForm')?.reset();
-    document.getElementById('loginEmail').value = '+237';
-    document.getElementById('loginPassword').value = '';
-    showAuthMsg('', '');
     document.getElementById('appShell').style.display = 'none';
     document.getElementById('authScreen').style.display = 'flex';
   }
@@ -1703,146 +1607,119 @@
     const meta = user.user_metadata || {};
     let profile = null;
     if (sb) {
-      const { data, error } = await sb.from('profiles').select('role, school_id, full_name, status').eq('id', user.id).single();
-      if (error || !data || !data.role) {
-        await sb.auth.signOut();
-        document.getElementById('appShell').style.display = 'none';
-        document.getElementById('authScreen').style.display = 'flex';
-        showAuthMsg(`Access blocked: Could not load your user profile (${error ? error.message : 'No active role'}).`);
-        return;
-      }
+      const { data } = await sb.from('profiles').select('role, school_id, full_name, status').eq('id', user.id).single();
       profile = data; currentProfile = data;
     }
     const resolvedRole = (profile && profile.role) || meta.role;
-    if (!resolvedRole) { if (sb) await sb.auth.signOut(); return showAuthMsg('Access blocked: No valid role assigned.'); }
-    const resolvedName = (profile && profile.full_name) || meta.full_name || user.email.split('@')[0];
+    const resolvedName = titleCaseName((profile && profile.full_name) || meta.full_name || user.email.split('@')[0]);
     const resolvedSchoolId = (profile && profile.school_id) || meta.school_id || '';
-
     if (sb && resolvedSchoolId) {
       const { data: schoolRow } = await sb.from('schools').select('*').eq('id', resolvedSchoolId).single();
-      if (schoolRow) {
-        currentSchool = normalizeSchoolRow(schoolRow);
-        const idx = schools.findIndex(s => s.id === currentSchool.id);
-        if (idx >= 0) schools[idx] = currentSchool; else schools.unshift(currentSchool);
-        store.set('ce52p_schools', schools); syncSchoolDropdowns();
-      } else currentSchool = schools.find(s => s.id === resolvedSchoolId) || null;
-    } else currentSchool = schools.find(s => s.id === resolvedSchoolId) || null;
-
-    currentUser = {
-      id: user.id, email: user.email, name: resolvedName, phone: meta.phone || '',
-      role: resolvedRole, schoolId: resolvedSchoolId, customSchool: meta.custom_school || '',
-      assignedClasses: Array.isArray(meta.assigned_classes) ? meta.assigned_classes : (meta.assigned_class ? [meta.assigned_class] : [])
-    };
+      if (schoolRow) currentSchool = normalizeSchoolRow(schoolRow);
+    }
+    currentUser = { id: user.id, email: user.email, name: resolvedName, phone: meta.phone || '', role: resolvedRole, schoolId: resolvedSchoolId };
     state.role = currentUser.role;
     state.schoolId = resolvedSchoolId;
-    state.page = 'dashboard';
-    state.acadTab = 'classlists';
-    state.admTab = 'queue';
-    state.opsTab = state.role === 'discipline' ? 'discipline' : 'rollcall';
-    state.feesTab = canCollectFees() ? 'collect' : 'receipts';
-    state.scoreSubject = assignedSubjects()[0] || 'Mathematics';
-
+    state.scoreSubject = assignedSubjects()[0] || '';
     document.getElementById('authScreen').style.display = 'none';
     document.getElementById('appShell').style.display = 'flex';
-    const pill = document.getElementById('connStatusPill');
-    pill.textContent = isSupabaseConfigured ? 'Live • Secure Session' : 'Offline Cache';
-    pill.className = 'conn-pill' + (isSupabaseConfigured ? '' : ' warn');
     const sch = getSchool();
     document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
-    if (canManageInvites()) loadInviteCodes().then(() => { if (state.page === 'invites') render(); });
-    resetInactivityTimer();
-    render();
+    if (canManageInvites()) loadInviteCodes();
+    resetInactivityTimer(); render();
   }
 
   function renderSchoolLogoSVG(sch) {
     if (sch.logoDataUrl) return `<img class="lh-logo-img" src="${sch.logoDataUrl}" alt="${sch.name} logo" />`;
-    const p = sch.primaryColor || '#0f3d5e', a = sch.accentColor || '#e67e22';
     const ini = (sch.name || 'CE').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    return `<svg class="lh-logo-img" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="${p}" stroke="${a}" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${ini}</text></svg>`;
+    return `<svg class="lh-logo-img" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="${sch.primaryColor || '#0f3d5e'}" stroke="${sch.accentColor || '#e67e22'}" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">${ini}</text></svg>`;
   }
-
   function buildLetterheadHTML(sch = getSchool()) {
-    const logo = renderSchoolLogoSVG(sch);
-    return `<div class="lh-box lh-classic"><div class="lh-classic-top"><div class="lh-classic-side" style="text-align:left;"><div class="lh-country">REPUBLIC OF CAMEROON</div><div>Peace • Work • Fatherland</div><div class="lh-ministry">${sch.ministry}</div></div><div>${logo}</div><div class="lh-classic-side" style="text-align:right;"><div class="lh-country">RÉPUBLIQUE DU CAMEROUN</div><div>Paix • Travail • Patrie</div><div class="lh-ministry">${sch.system} Sub-System</div></div></div><div class="lh-school-name" style="color:${sch.primaryColor};">${sch.name}</div><div class="lh-motto" style="color:${sch.accentColor};">"${sch.motto}"</div><div class="lh-contact">${sch.address} • Tel: ${sch.phone}</div></div>`;
+    return `<div class="lh-box lh-classic"><div class="lh-classic-top"><div class="lh-classic-side" style="text-align:left;"><div class="lh-country">REPUBLIC OF CAMEROON</div><div>Peace • Work • Fatherland</div><div class="lh-ministry">${sch.ministry}</div></div><div>${renderSchoolLogoSVG(sch)}</div><div class="lh-classic-side" style="text-align:right;"><div class="lh-country">RÉPUBLIQUE DU CAMEROUN</div><div>Paix • Travail • Patrie</div><div class="lh-ministry">${sch.system} Sub-System</div></div></div><div class="lh-school-name" style="color:${sch.primaryColor};">${sch.name}</div><div class="lh-motto" style="color:${sch.accentColor};">"${sch.motto}"</div><div class="lh-contact">${sch.address} • Tel: ${sch.phone}</div></div>`;
   }
-
   function wrapDocSheet(docTitle, innerHTML, sch = getSchool()) {
     return `<div class="doc-sheet doc-style-classic" style="--lh-primary:${sch.primaryColor};--lh-accent:${sch.accentColor};">${buildLetterheadHTML(sch)}<div class="doc-banner"><span>${docTitle}</span><span>${todayCM()}</span></div>${innerHTML}<div class="doc-micro">${FOOTER_TEXT}</div></div>`;
   }
-
-  function renderExportMenu(docType, docTitle, recipientPhone, summaryText, extraId = '') {
-    const id = 'exp_' + Math.random().toString(36).slice(2, 9);
-    const enc = encodeURIComponent(summaryText || `${docTitle} — ${getSchool().name}`);
-    const waHref = `https://wa.me/${waPhone(recipientPhone)}?text=${enc}`;
-    const safeTitle = String(docTitle).replace(/'/g, "\\'");
-    return `<div class="exp-dropdown no-print"><button type="button" class="btn btn-emerald btn-sm" onclick="toggleExp(event,'${id}')">Export / Share ▾</button><div class="exp-menu" id="${id}"><div class="exp-menu-head">${docTitle}</div><button type="button" onclick="handleDocAction('${docType}','view','${safeTitle}','${extraId}')">👁 View</button><button type="button" onclick="handleDocAction('${docType}','pdf','${safeTitle}','${extraId}')">📄 Download PDF / Image</button><button type="button" onclick="handleDocAction('${docType}','csv','${safeTitle}','${extraId}')">📊 Download Excel / CSV</button><button type="button" onclick="handleDocAction('${docType}','print','${safeTitle}','${extraId}')">🖨 Print</button><a class="wa-item" href="${waHref}" target="_blank" rel="noopener">📱 Share via WhatsApp</a></div></div>`;
-  }
-  function toggleExp(ev, id) { ev.stopPropagation(); const el = document.getElementById(id), open = el.classList.contains('open'); document.querySelectorAll('.exp-menu').forEach(m => m.classList.remove('open')); if (!open) el.classList.add('open'); }
-  document.addEventListener('click', () => document.querySelectorAll('.exp-menu').forEach(m => m.classList.remove('open')));
-
   function syncSchoolDropdowns() {
-    const opts = schools.length
-      ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${isPrimOrNursType(s.type)?'Nursery & Primary':'Secondary / Technical'}</option>`).join('')
-      : `<option value="">Loading schools...</option>`;
-    const reg = document.getElementById('regSchool');
-    if (reg) reg.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
-    const pub = document.getElementById('pubSchoolSel');
-    if (pub) pub.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
-  }
-
-  function syncStaffAdmSeries() {
-    const c = document.getElementById('stAdmCat')?.value;
-    const customs = customSeries[state.schoolId] || [];
-    if (c && document.getElementById('stAdmSeries')) {
-      const list = [...(SECONDARY_CATS[c] || []), ...customs];
-      document.getElementById('stAdmSeries').innerHTML =
-        list.map(x => `<option value="${x}">${x}</option>`).join('') +
-        `<option value="OTHER_CUSTOM">Other / Specify Custom Series or Specialty...</option>`;
-    }
+    const opts = schools.length ? schools.map(s => `<option value="${s.id}">${s.name} (${s.code || s.id}) — ${isPrimOrNursType(s.type)?'Nursery & Primary':'Secondary / Technical'}</option>`).join('') : `<option value="">Loading schools...</option>`;
+    const reg = document.getElementById('regSchool'); if (reg) reg.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
+    const pub = document.getElementById('pubSchoolSel'); if (pub) pub.innerHTML = opts + `<option value="OTHER">Other (specify school name)</option>`;
   }
 
   async function handleStaffAdmission(e) {
     e.preventDefault();
-    const sch = getSchool(); const prim = isPrimary(sch);
+    const phCheck = validateCameroonPhone(document.getElementById('stAdmPhone').value);
+    if (!phCheck.ok) return toast(phCheck.error);
+    const sch = getSchool(), prim = isPrimary(sch);
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
-    const lastName = document.getElementById('stAdmLastName').value.trim();
-    const firstName = document.getElementById('stAdmFirstName').value.trim();
-    const middleName = document.getElementById('stAdmMiddleName').value.trim();
-    const name = [firstName, middleName, lastName].filter(Boolean).join(' ');
-    const sex = document.getElementById('stAdmSex').value;
-    const dob = document.getElementById('stAdmDob').value;
-    const level = document.getElementById('stAdmLvl').value;
-    const category = prim ? '' : document.getElementById('stAdmCat').value;
-    let stream = prim ? '' : document.getElementById('stAdmSeries').value;
-    if (!prim && stream === 'OTHER_CUSTOM') {
-      stream = (document.getElementById('stAdmCustomSeries').value || '').trim();
-      if (!stream) return toast('Please specify the custom series or specialty.');
-      customSeries[sch.id] = [...new Set([...(customSeries[sch.id] || []), stream])];
-    }
-    const guardian = document.getElementById('stAdmGuard').value.trim();
-    const phone = document.getElementById('stAdmPhone').value.trim();
-    const status = document.getElementById('stAdmStatus').value;
-    const payload = { ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name, sex, dob, level, category, stream, guardian, phone, status, decisionReason: '', date: todayISO() };
-
-    if (sb) {
-      await sb.from('admissions').insert([{
-        ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName,
-        applicant_name: payload.name, sex: payload.sex, dob: payload.dob || null, level: payload.level,
-        category: payload.category, stream: payload.stream, guardian_name: payload.guardian,
-        guardian_phone: payload.phone, status: payload.status
-      }]);
-    }
+    const name = [titleCaseName(document.getElementById('stAdmFirstName').value), titleCaseName(document.getElementById('stAdmMiddleName').value), titleCaseName(document.getElementById('stAdmLastName').value)].filter(Boolean).join(' ');
+    const payload = {
+      ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name,
+      sex: document.getElementById('stAdmSex').value, dob: document.getElementById('stAdmDob').value,
+      level: document.getElementById('stAdmLvl').value, category: prim ? '' : document.getElementById('stAdmCat').value,
+      stream: prim ? '' : document.getElementById('stAdmSeries').value,
+      guardian: titleCaseName(document.getElementById('stAdmGuard').value), phone: phCheck.phone,
+      status: document.getElementById('stAdmStatus').value, date: todayISO()
+    };
     admissions.unshift(payload);
-    if (status === 'Admitted' && !students.find(s => s.name === name && s.schoolId === sch.id)) {
+    if (payload.status === 'Admitted') {
       students.push({
         id: (prim ? 'PU-' : 'ST-') + Math.floor(400 + Math.random() * 500),
-        schoolId: sch.id, name, sex, category, level, stream, guardian,
-        guardianPhone: phone, expectedFee: totalStandardFee(sch.id), feeBreakdown: { ...getFeeStandards(sch.id) }, subjects: []
+        schoolId: sch.id, name, sex: payload.sex, category: payload.category, level: payload.level,
+        stream: payload.stream, guardian: payload.guardian, guardianPhone: payload.phone,
+        expectedFee: totalStandardFee(sch.id), feeBreakdown: { ...getFeeStandards(sch.id) }, subjects: []
       });
     }
-    saveAll();
-    toast(`${name} added (${ref}) as ${status}.`);
-    state.admTab = 'queue'; render();
+    saveAll(); toast(`${name} added (${ref}).`); state.admTab = 'queue'; render();
+  }
+
+  function addTeacherToRoster(e) {
+    e.preventDefault();
+    const phRaw = document.getElementById('trPhone').value;
+    let cleanPh = '';
+    if (phRaw && phRaw.trim() !== '+237') {
+      const phCheck = validateCameroonPhone(phRaw);
+      if (!phCheck.ok) return toast(phCheck.error);
+      cleanPh = phCheck.phone;
+    }
+    const prim = isPrimary();
+    const name = titleCaseName(document.getElementById('trName').value);
+    const email = document.getElementById('trEmail').value.trim();
+    const classLevel = document.getElementById('trClass').value;
+    const subjectsRaw = prim ? getAllSchoolSubjects() : (document.getElementById('trSubjects').value || '').split(',').map(x => titleCaseName(x)).filter(Boolean);
+    subjectsRaw.forEach(s => addCustomSubject(s));
+    teacherRoster.unshift({ id: 'TR-' + Date.now(), schoolId: state.schoolId, name, phone: cleanPh, email, classLevel, subjects: subjectsRaw });
+    saveAll(); toast(`${name} added to Teachers Roster.`); render();
+  }
+  function removeTeacherFromRoster(id) {
+    if (!confirm('Remove this entry?')) return;
+    teacherRoster = teacherRoster.filter(t => t.id !== id); saveAll(); render();
+  }
+
+  function getScoreSheetStudents() {
+    let list = schoolStudents();
+    if (state.role === 'teacher') list = list.filter(s => isTeacherAssignedTo(s.level));
+    else if (state.scoreClass !== 'ALL') list = list.filter(s => s.level === state.scoreClass);
+    const subjName = state.scoreSubject || '';
+    const rows = list.map(s => {
+      const sub = (s.subjects || []).find(x => x.name.toLowerCase() === subjName.toLowerCase()) || { name: subjName, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, coef: isPrimary() ? 1 : 2 };
+      const avg = (Number(sub.s1 || 0) + Number(sub.s2 || 0)) / 2;
+      const g = angloSaxonGrade(avg);
+      return { s, sub, avg, grade: g.grade, remark: g.remark };
+    });
+    rows.sort((a, b) => b.avg - a.avg);
+    rows.forEach((r, i) => r.rank = i + 1);
+    return rows;
+  }
+
+  function updateStudentScore(studentId, seqKey, value) {
+    if (!canEditSubjectScore(state.scoreSubject)) return toast(`Access denied: You are not assigned to ${state.scoreSubject}.`);
+    const s = students.find(x => x.id === studentId); if (!s) return;
+    s.subjects = s.subjects || [];
+    let sub = s.subjects.find(x => x.name.toLowerCase() === state.scoreSubject.toLowerCase());
+    if (!sub) { sub = { name: state.scoreSubject, coef: isPrimary() ? 1 : 2, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0 }; s.subjects.push(sub); }
+    sub[seqKey] = Math.max(0, Math.min(20, Number(value) || 0));
+    saveAll(); toast(`Saved ${s.name} — ${state.scoreSubject}: ${sub[seqKey]}/20`); render();
   }
 
   function getMenu() {
@@ -1859,101 +1736,6 @@
     return items;
   }
 
-  function openInvitesPage() {
-    state.page = 'invites'; render();
-    loadInviteCodes().then(() => { if (state.page === 'invites') render(); });
-  }
-
-  function getFilteredAdmissions() {
-    return schoolAdmissions().filter(a => {
-      if (state.admFilter !== 'ALL' && a.status !== state.admFilter) return false;
-      return matchQuery(state.search.adm, [a.name, a.ref, a.sex, a.guardian, a.phone, a.status, a.level, a.category, a.stream]);
-    });
-  }
-  function getFilteredClassList() {
-    let list = schoolStudents();
-    if (state.role === 'teacher') list = list.filter(s => isTeacherAssignedTo(s.level));
-    if (state.clsFilterLvl !== 'ALL') list = list.filter(s => s.level === state.clsFilterLvl);
-    return list.filter(s => matchQuery(state.search.cls, [s.name, s.id, s.sex, s.guardian, s.guardianPhone, s.level, s.category, s.stream]));
-  }
-  function getScoreSheetStudents() {
-    let list = schoolStudents();
-    if (state.role === 'teacher') list = list.filter(s => isTeacherAssignedTo(s.level));
-    else if (state.scoreClass !== 'ALL') list = list.filter(s => s.level === state.scoreClass);
-    const rows = list.map(s => {
-      const sub = (s.subjects || []).find(x => x.name.toLowerCase() === state.scoreSubject.toLowerCase()) || { name: state.scoreSubject, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, coef: isPrimary() ? 1 : 2 };
-      const s1 = Number(sub.s1 || 0), s2 = Number(sub.s2 || 0), avg = (s1 + s2) / 2;
-      return { s, sub, s1, s2, avg, coef: Number(sub.coef || 1), remark: avg >= 10 ? 'Pass' : 'Needs Help' };
-    });
-    rows.sort((a, b) => b.avg - a.avg);
-    rows.forEach((r, i) => r.rank = i + 1);
-    return rows.filter(r => matchQuery(state.search.scores, [r.s.name, r.s.id, state.scoreSubject, r.s.level]));
-  }
-
-  function updateStudentScore(studentId, seqKey, value) {
-    const s = students.find(x => x.id === studentId); if (!s) return;
-    if (isClassMarksLocked(s.level)) return toast(`Marks for ${s.level} are locked.`);
-    s.subjects = s.subjects || [];
-    let sub = s.subjects.find(x => x.name.toLowerCase() === state.scoreSubject.toLowerCase());
-    if (!sub) {
-      sub = { name: state.scoreSubject, coef: isPrimary() ? 1 : 2, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0 };
-      s.subjects.push(sub);
-    }
-    const num = Math.max(0, Math.min(20, Number(value) || 0));
-    sub[seqKey] = num;
-    saveAll();
-    toast(`Saved ${s.name} — ${state.scoreSubject} (${seqKey.toUpperCase()}): ${num}/20`);
-    render();
-  }
-
-  function addTeacherToRoster(e) {
-    e.preventDefault();
-    const prim = isPrimary();
-    const name = document.getElementById('trName').value.trim();
-    const phone = document.getElementById('trPhone').value.trim();
-    const email = document.getElementById('trEmail').value.trim();
-    const classLevel = document.getElementById('trClass').value;
-    if (!name) return toast('Enter teacher full name.');
-    // Enforce Primary/Nursery single-class rule
-    if (prim && teacherRoster.find(t => t.schoolId === state.schoolId && t.classLevel === classLevel)) {
-      if (!confirm(`${classLevel} already has a teacher assigned. In Primary/Nursery each teacher teaches one class only. Continue adding?`)) return;
-    }
-    const subjectsRaw = prim ? PRIMARY_ALL_SUBJECTS : (document.getElementById('trSubjects').value || '').split(',').map(x => x.trim()).filter(Boolean);
-    teacherRoster.unshift({ id: 'TR-' + Date.now(), schoolId: state.schoolId, name, phone, email, classLevel, subjects: subjectsRaw.length ? subjectsRaw : ['Mathematics'] });
-    saveAll();
-    toast(`${name} added to Teacher Roster (${classLevel}).`);
-    render();
-  }
-  function removeTeacherFromRoster(id) {
-    if (!confirm('Remove this teacher from the roster?')) return;
-    teacherRoster = teacherRoster.filter(t => t.id !== id);
-    saveAll(); render();
-  }
-
-  function saveFeeStandards() {
-    const std = {};
-    FEE_TYPES.forEach(ft => {
-      const el = document.getElementById('feeStd_' + ft.replace(/\s+/g, '_'));
-      std[ft] = Math.max(0, Number(el?.value || 0));
-    });
-    feeStandards[state.schoolId] = std;
-    saveAll();
-    toast(`Saved standard fee amounts! Total: ${totalStandardFee().toLocaleString()} XAF`);
-    render();
-  }
-
-  function saveTTExtrasConfig() {
-    const cfg = getTTConfig();
-    cfg.blockExtra = document.getElementById('ttWedExtra')?.checked ?? true;
-    cfg.extraDay = document.getElementById('ttExtraDay')?.value || 'Wed';
-    cfg.extraStart = document.getElementById('ttExtraStart')?.value || (isPrimary() ? '11:30' : '13:00');
-    cfg.extraEnd = document.getElementById('ttExtraEnd')?.value || (isPrimary() ? '12:30' : '15:00');
-    cfg.extraLabel = document.getElementById('ttExtraLabel')?.value.trim() || 'Extracurriculars (Sports / Clubs)';
-    saveAll();
-    toast('Extracurricular schedule updated!');
-    render();
-  }
-
   function render() {
     if (!currentUser) return;
     const sch = getSchool(), rLabel = roleLabel(), lt = learnerTitle(), lts = learnersTitle();
@@ -1966,191 +1748,97 @@
 
     const menu = getMenu();
     if (!menu.find(m => m.id === state.page)) state.page = 'dashboard';
-    document.getElementById('sidebarNav').innerHTML = menu.map(m => `<button type="button" class="nav-btn ${state.page===m.id?'active':''}" onclick="${m.id==='invites'?'openInvitesPage()':`state.page='${m.id}';render();`}">${m.label}</button>`).join('');
+    document.getElementById('sidebarNav').innerHTML = menu.map(m => `<button type="button" class="nav-btn ${state.page===m.id?'active':''}" onclick="state.page='${m.id}';render();">${m.label}</button>`).join('');
     document.getElementById('pageTitle').textContent = menu.find(m => m.id === state.page).label;
 
     const el = document.getElementById('appContent'), list = schoolStudents();
 
     if (state.page === 'dashboard') {
       const totalFees = ledger.filter(r => r.schoolId === state.schoolId && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
-      const discCount = discipline.filter(d => d.schoolId === state.schoolId).length;
-      const pendAdm = schoolAdmissions().filter(a => a.status === 'Pending').length;
-      const visAnn = schoolAnnouncements();
       el.innerHTML = `
         <div class="grid grid-4">
           <div class="card stat-card-blue"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>
-          <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${pendAdm}</div></div>
-          <div class="card stat-card-red"><div class="stat-label">Discipline &amp; Comments</div><div class="stat-value" style="color:var(--danger);">${discCount}</div></div>
-          ${state.role !== 'teacher' && state.role !== 'student'
-            ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#047857;">${totalFees.toLocaleString()} XAF</div></div>`
-            : `<div class="card stat-card-green"><div class="stat-label">Today's Date</div><div class="stat-value" style="font-size:1.1rem;color:#047857;">${todayCM()}</div></div>`}
+          <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${schoolAdmissions().filter(a=>a.status==='Pending').length}</div></div>
+          <div class="card stat-card-red"><div class="stat-label">Discipline Logs</div><div class="stat-value" style="color:var(--danger);">${discipline.filter(d=>d.schoolId===state.schoolId).length}</div></div>
+          <div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#047857;">${totalFees.toLocaleString()} XAF</div></div>
         </div>
-        ${state.role === 'teacher' ? `<div class="notice-lock"><strong>Teacher View Policy:</strong> Assigned class: <strong>${assignedClass()}</strong>${isPrimary() ? ' (Primary/Nursery rule: you teach <strong>ALL subjects</strong> in this one class only)' : ''}. You can input scores per sequence for your assigned class and subjects.</div>` : ''}
-        <div class="card">
-          <h3>Active School Letterhead (${sch.name}) — Strict Level Isolation Active</h3>
-          ${wrapDocSheet('PREVIEW HEADER BANNER', `<p style="font-size:9px;color:#475569;">All data shown in this portal is strictly isolated to <strong>${sch.name}</strong> (${sch.type.toUpperCase()} level).</p>`, sch)}
-        </div>
-        <div class="card">
-          <h3>Recent Announcements (${sch.name} Only)</h3>
-          ${visAnn.length ? visAnn.slice(0,3).map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <small>(${a.role})</small> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:3px;font-size:0.84rem;">${a.text}</p></div>`).join('') : '<p style="font-size:0.84rem;color:var(--muted);">No announcements yet for your school level.</p>'}
-        </div>`;
+        <div class="card"><h3>Active School Letterhead (${sch.name})</h3>${wrapDocSheet('PREVIEW HEADER BANNER', `<p style="font-size:9px;color:#475569;">Isolated to <strong>${sch.name}</strong> (${sch.type.toUpperCase()}).</p>`, sch)}</div>`;
 
     } else if (state.page === 'teachers' && canManageTeachers()) {
       const prim = isPrimary(sch);
-      const roster = teacherRoster.filter(t => t.schoolId === state.schoolId && matchQuery(state.search.roster, [t.name, t.classLevel, (t.subjects||[]).join(' '), t.phone, t.email]));
+      const roster = teacherRoster.filter(t => t.schoolId === state.schoolId);
       const classOptions = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
       el.innerHTML = `
         <div class="card no-print">
-          <h3>${leaderTitle()}'s Teacher Roster Management (${sch.name})</h3>
-          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
-            ${prim
-              ? '<strong>Primary / Nursery Rule:</strong> Every teacher teaches <strong>all subjects</strong> and is assigned to <strong>one and only one class</strong>.'
-              : 'Assign teachers to their respective class(es) and subjects taught.'}
-          </p>
+          <h3>Teachers &amp; Subject Assignment Roster (${sch.name})</h3>
           <form onsubmit="addTeacherToRoster(event)">
             <div class="grid grid-3">
-              <div class="form-group"><label>Teacher Full Name *</label><input type="text" id="trName" required placeholder="e.g. Mr. Mbah Paul" /></div>
-              <div class="form-group"><label>Phone (+237)</label><input type="tel" id="trPhone" value="+237" /></div>
-              <div class="form-group"><label>Email</label><input type="email" id="trEmail" placeholder="teacher@school.cm" /></div>
+              <div class="form-group"><label>Full Name *</label><input type="text" id="trName" required onblur="this.value=titleCaseName(this.value)" /></div>
+              <div class="form-group"><label>Phone (+2376XXXXXXXX)</label><input type="tel" id="trPhone" value="+237" /></div>
+              <div class="form-group"><label>Email</label><input type="email" id="trEmail" /></div>
               <div class="form-group"><label>Assigned Class *</label><select id="trClass">${classOptions.map(c => `<option>${c}</option>`).join('')}</select></div>
-              ${!prim ? `<div class="form-group"><label>Subjects Taught (comma-separated) *</label><input type="text" id="trSubjects" placeholder="Mathematics, Physics, Further Maths" required /></div>` : `<div class="form-group"><label>Subjects Taught</label><input type="text" value="All Subjects (Primary/Nursery Rule)" readonly style="background:#f8fafc;font-weight:700;" /></div>`}
-              <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Teacher</button></div>
+              ${!prim ? `<div class="form-group"><label>Subjects (comma-separated, custom allowed) *</label><input type="text" id="trSubjects" placeholder="Mathematics, Physics, Custom" required /></div>` : `<div class="form-group"><label>Subjects</label><input type="text" value="All Subjects" readonly style="background:#f8fafc;font-weight:700;" /></div>`}
+              <div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Assignment</button></div>
             </div>
           </form>
         </div>
-        ${renderSearchBar('roster', 'Search teachers by name, class, subject, phone, or email...', `${roster.length} shown`)}
-        <div class="card">
-          <h3>Teachers Directory (${roster.length})</h3>
-          <table><thead><tr><th>Name</th><th>Assigned Class</th><th>Subjects Taught</th><th>Contact</th><th class="no-print">Action</th></tr></thead>
-          <tbody>${roster.map(t => `<tr>
-            <td><strong>${t.name}</strong></td>
-            <td><span class="badge badge-info">${t.classLevel}</span></td>
-            <td><small>${prim ? 'All Subjects' : (t.subjects || []).join(', ')}</small></td>
-            <td><small>${t.phone || ''} ${t.email ? '<br/>' + t.email : ''}</small></td>
-            <td class="no-print"><button type="button" class="btn btn-danger btn-sm" onclick="removeTeacherFromRoster('${t.id}')">Remove</button></td>
-          </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No teachers added to the roster yet.</td></tr>'}</tbody></table>
-        </div>`;
+        <div class="card"><table><thead><tr><th>Name</th><th>Class</th><th>Subjects</th><th>Contact</th><th>Action</th></tr></thead>
+          <tbody>${roster.map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.classLevel}</td><td><small>${(t.subjects||[]).join(', ')}</small></td><td><small>${t.phone||''} ${t.email||''}</small></td><td><button type="button" class="btn btn-danger btn-sm" onclick="removeTeacherFromRoster('${t.id}')">Remove</button></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No teachers assigned yet.</td></tr>'}</tbody></table></div>`;
 
     } else if (state.page === 'invites' && canManageInvites()) {
       const filteredInv = getFilteredInvites();
-      const invFilterColors = { ALL: 'tab-slate', Active: 'tab-emerald', Used: 'tab-blue', Expired: 'tab-amber', Revoked: 'tab-rose' };
-      el.innerHTML = `
-        <div class="card no-print">
-          <h3>Generate Unique Identification Codes</h3>
-          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
-            Codes are <strong>one-time-use</strong>, expire after <strong>7 months if unused</strong>, and administrators can <strong>revoke any code</strong> if compromised.
-          </p>
-          <form onsubmit="handleGenerateInvites(event)">
-            <div class="grid grid-3" style="align-items:end;">
-              <div class="form-group" style="margin:0;">
-                <label>Role / Prefix *</label>
-                <select id="invRoleSel">
-                  <option value="TCHR|teacher">Teacher (TCHR-XXXXXX)</option>
-                  <option value="PUPL|student">Pupil — Primary (PUPL-XXXXXX)</option>
-                  <option value="STDT|student">Student — Secondary/Tech (STDT-XXXXXX)</option>
-                  <option value="PRPL|principal">Principal (PRPL-XXXXXX)</option>
-                  <option value="HTCR|headteacher">Head Teacher (HTCR-XXXXXX)</option>
-                  <option value="SEC|secretary">Secretary / IT (SEC-XXXXXX)</option>
-                  <option value="BRS|bursar">Bursar (BRS-XXXXXX)</option>
-                  <option value="DSC|discipline">Discipline Master (DSC-XXXXXX)</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin:0;"><label>Quantity (1 – 500) *</label><input type="number" id="invQty" value="1" min="1" max="500" required /></div>
-              <div class="form-group" style="margin:0;"><button type="submit" class="btn btn-emerald btn-block" id="invGenBtn">Generate Codes</button></div>
-            </div>
-          </form>
-        </div>
-        ${renderSearchBar('inv', 'Search by code, role, status, or school...', `${filteredInv.length} shown`)}
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <h3 style="margin:0;">Issued Identification Codes (${filteredInv.length})</h3>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${['ALL','Active','Used','Expired','Revoked'].map(st=>`<button type="button" class="tab-btn ${invFilterColors[st]} ${state.invFilter===st?'active':''}" onclick="state.invFilter='${st}';render();">${st === 'ALL' ? 'All' : st}</button>`).join('')}
-            </div>
-          </div>
-          <table><thead><tr><th>Code</th><th>Role</th><th>Status</th><th>Created</th><th>Expires</th><th class="no-print">Actions</th></tr></thead>
-          <tbody>${filteredInv.map(c => {
-            const st = inviteStatusOf(c);
-            return `<tr>
-              <td><span class="code-mono">${c.code}</span></td><td>${c.role}</td>
-              <td><span class="badge ${inviteStatusBadge(st)}">${st}</span></td>
-              <td><small>${formatDateCM(c.created_at)}</small></td><td><small>${formatDateCM(c.expires_at)}</small></td>
-              <td class="no-print" style="white-space:nowrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${c.code}')">Copy</button>
-                ${st !== 'Revoked' ? `<button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${c.code}')">Revoke</button>` : ''}
-              </td>
-            </tr>`;
-          }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No invite codes found.</td></tr>'}</tbody></table>
-        </div>`;
+      el.innerHTML = `<div class="card no-print"><h3>Generate Identification Codes</h3>
+        <form onsubmit="handleGenerateInvites(event)"><div class="grid grid-3" style="align-items:end;">
+          <div class="form-group" style="margin:0;"><label>Role</label><select id="invRoleSel"><option value="TCHR|teacher">Teacher</option><option value="PUPL|student">Pupil</option><option value="STDT|student">Student</option><option value="PRPL|principal">Principal</option><option value="HTCR|headteacher">Head Teacher</option><option value="SEC|secretary">Secretary</option><option value="BRS|bursar">Bursar</option><option value="DSC|discipline">Discipline Master</option></select></div>
+          <div class="form-group" style="margin:0;"><label>Quantity</label><input type="number" id="invQty" value="1" min="1" max="500" /></div>
+          <div class="form-group" style="margin:0;"><button type="submit" class="btn btn-emerald btn-block" id="invGenBtn">Generate Codes</button></div>
+        </div></form></div>
+        <div class="card"><table><thead><tr><th>Code</th><th>Role</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+          <tbody>${filteredInv.map(c => `<tr><td><span class="code-mono">${c.code}</span></td><td>${c.role}</td><td><span class="badge ${inviteStatusBadge(inviteStatusOf(c))}">${inviteStatusOf(c)}</span></td><td>${formatDateCM(c.created_at)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${c.code}')">Copy</button> <button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${c.code}')">Revoke</button></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No invite codes yet.</td></tr>'}</tbody></table></div>`;
 
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch);
-      const filteredAdm = getFilteredAdmissions();
-      const firstCat = Object.keys(SECONDARY_CATS)[0];
-      const customs = customSeries[sch.id] || [];
-      const admFilterColors = { ALL: 'tab-slate', Pending: 'tab-amber', Admitted: 'tab-emerald', Rejected: 'tab-rose' };
+      const filteredAdm = schoolAdmissions().filter(a => state.admFilter === 'ALL' || a.status === state.admFilter);
+      const admittedCount = getAdmittedList().length;
       el.innerHTML = `
         <div class="tab-bar no-print">
           <button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${schoolAdmissions().length})</button>
           <button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button>
         </div>
-        ${state.admTab === 'new' ? `
-        <div class="card">
-          <h3>New Admission Form — ${sch.name} (${sch.code || sch.id})</h3>
-          <form id="staffAdmissionForm" onsubmit="handleStaffAdmission(event)">
-            <div class="grid grid-2">
-              <div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required /></div>
-              <div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required /></div>
-              <div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" /></div>
-              <div class="form-group"><label>Sex *</label><select id="stAdmSex" required><option value="Male">Male</option><option value="Female">Female</option></select></div>
-              <div class="form-group"><label>Date of Birth (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div>
-              <div class="form-group"><label>${prim ? 'Class (Nursery 1 – Class 6)' : 'Level'} *</label>
-                <select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select>
-              </div>
-              ${!prim ? `
-              <div class="form-group"><label>Section / Category *</label>
-                <select id="stAdmCat" onchange="syncStaffAdmSeries()">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select>
-              </div>
-              <div class="form-group"><label>Series / Specialty *</label>
-                <select id="stAdmSeries" onchange="document.getElementById('stAdmCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')">
-                  ${[...SECONDARY_CATS[firstCat], ...customs].map(x=>`<option value="${x}">${x}</option>`).join('')}
-                  <option value="OTHER_CUSTOM">Other / Specify Custom Series or Specialty...</option>
-                </select>
-              </div>
-              <div class="form-group hidden" id="stAdmCustomSeriesWrap"><label>Specify Custom Series / Specialty *</label><input type="text" id="stAdmCustomSeries" placeholder="Enter custom series/specialty..." /></div>` : ''}
-              <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="stAdmGuard" required /></div>
-              <div class="form-group"><label>Guardian Phone (SMS &amp; WhatsApp) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div>
-              <div class="form-group"><label>Initial Status *</label>
-                <select id="stAdmStatus"><option value="Admitted">Admitted (Enroll Immediately)</option><option value="Pending">Pending Review</option></select>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button type="submit" class="btn btn-emerald" id="stAdmBtn">Save Admission Entry</button>
-              <button type="button" class="btn btn-outline" onclick="state.admTab='queue';render();">Cancel</button>
-            </div>
-          </form>
-        </div>` : `
-        ${renderSearchBar('adm', 'Search by learner name, ref #, sex, guardian, status, level...', `${filteredAdm.length} shown`)}
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <h3 style="margin:0;">Applicants List (${filteredAdm.length})</h3>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${['ALL','Pending','Admitted','Rejected'].map(st=>`<button type="button" class="tab-btn ${admFilterColors[st]} ${state.admFilter===st?'active':''}" onclick="state.admFilter='${st}';render();">${st === 'ALL' ? 'All' : st}</button>`).join('')}
-            </div>
+        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2">
+          <div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div>
+          <div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div>
+          <div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>
+          ${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}
+          <div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div>
+          <div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div>
+          <div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div>
+        </div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `
+        <div class="export-bar no-print">
+          <div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button>
           </div>
-          <table><thead><tr><th>Ref</th><th>${lt}</th><th>Sex</th><th>Class / Series</th><th>Guardian</th><th>Status</th><th>Decision</th></tr></thead>
-          <tbody>${filteredAdm.map(a=>`<tr><td>${a.ref}</td><td><strong>${a.name}</strong></td><td>${a.sex||'—'}</td><td>${a.level}${a.stream?'<br/><small>'+a.stream+'</small>':''}</td><td>${a.guardian}<br/><small>${a.phone}</small></td>
-            <td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td>
-            <td style="white-space:nowrap;">
-              ${a.status !== 'Admitted' ? `<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>` : ''}
-              ${a.status !== 'Rejected' ? `<button type="button" class="btn btn-danger btn-sm" onclick="decideAdmission('${a.ref}','Rejected')">Reject</button>` : ''}
-            </td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No applications found.</td></tr>'}</tbody></table>
-        </div>`}`;
+        </div>
+        <div class="card"><table><thead><tr><th>Ref</th><th>${lt}</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead>
+          <tbody>${filteredAdm.map(a => {
+            const msg = encodeURIComponent(admissionShareMessage(a, sch));
+            return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong></td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td>
+              <td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td>
+              <td style="white-space:nowrap;">
+                ${a.status!=='Admitted'?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}
+                ${a.status==='Admitted'?`<a class="btn-sms" href="sms:${cleanPhone(a.phone)}?body=${msg}">SMS</a> <a class="btn-wa" href="https://wa.me/${waPhone(a.phone)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+              </td></tr>`;
+          }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'academics') {
       el.innerHTML = `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-blue ${state.acadTab==='classlists'?'active':''}" onclick="state.acadTab='classlists';render();">Class Lists</button>
-        <button type="button" class="tab-btn tab-amber ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Entry (Per Sequence)</button>
+        <button type="button" class="tab-btn tab-amber ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Entry</button>
         <button type="button" class="tab-btn tab-emerald ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
         ${canAccessTranscripts() ? `<button type="button" class="tab-btn tab-purple ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
         <button type="button" class="tab-btn tab-teal ${state.acadTab==='timetable'?'active':''}" onclick="state.acadTab='timetable';render();">Timetable</button>
@@ -2159,141 +1847,120 @@
       const m = document.getElementById('acadMount');
 
       if (state.acadTab === 'classlists') {
-        const rows = getFilteredClassList();
-        m.innerHTML = `<div class="card"><h3>Class List (${rows.length} ${lts})</h3>
-          <table><thead><tr><th>ID</th><th>${lt}</th><th>Sex</th><th>Level</th><th>Track</th><th>Guardian</th><th>Status</th></tr></thead>
-          <tbody>${rows.map(s=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.sex||'—'}</td><td>${s.level}</td><td><small>${s.stream||''}</small></td><td>${s.guardian||''}</td><td><span class="badge badge-ok">Enrolled</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No learners enrolled yet.</td></tr>'}</tbody></table></div>`;
+        m.innerHTML = `<div class="card"><h3>Class List (${list.length} ${lts})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Sex</th><th>Level</th><th>Guardian</th></tr></thead>
+          <tbody>${list.map(s=>`<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.sex||'—'}</td><td>${s.level}</td><td>${s.guardian||''}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No learners enrolled yet.</td></tr>'}</tbody></table></div>`;
 
       } else if (state.acadTab === 'scores') {
-        const rows = getScoreSheetStudents();
-        const lvls = [...new Set(list.map(s=>s.level))];
         const mySubjs = assignedSubjects();
-        const seqKey = 's' + state.scoreSeq;
-        m.innerHTML = `
-          <div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            ${state.role !== 'teacher' ? `<label>Class: <select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l=>`<option ${state.scoreClass===l?'selected':''}>${l}</option>`).join('')}</select></label>` : `<span class="badge badge-info">Assigned Class: ${assignedClass()}</span>`}
-            <label>Subject: <select onchange="state.scoreSubject=this.value;render();">${mySubjs.map(s => `<option ${state.scoreSubject===s?'selected':''}>${s}</option>`).join('')}</select></label>
-            <label>Sequence: <select onchange="state.scoreSeq=this.value;render();">
-              ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${state.scoreSeq==n?'selected':''}>Sequence ${n}</option>`).join('')}
-            </select></label>
+        const lvls = [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        if (!mySubjs.length) {
+          m.innerHTML = `<div class="card"><div class="lock-banner">🔒 Anti-Fraud Lock: You are not assigned to any subject in the <strong>Teachers Roster</strong>. Only staff explicitly assigned to a subject may view or input/alter scores for it.</div></div>`;
+        } else {
+          if (!mySubjs.includes(state.scoreSubject)) state.scoreSubject = mySubjs[0];
+          const rows = getScoreSheetStudents();
+          const seqKey = 's' + state.scoreSeq;
+          m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <label>Class: <select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l=>`<option ${state.scoreClass===l?'selected':''}>${l}</option>`).join('')}</select></label>
+            <label>Subject: <select onchange="state.scoreSubject=this.value;render();">${mySubjs.map(s=>`<option ${state.scoreSubject===s?'selected':''}>${s}</option>`).join('')}</select></label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="promptAddCustomSubject(s=>{state.scoreSubject=s;render();})">+ Custom Subject</button>
+            <label>Sequence: <select onchange="state.scoreSeq=this.value;render();">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${state.scoreSeq==n?'selected':''}>Seq ${n}</option>`).join('')}</select></label>
           </div>
-          <div class="card">
-            <h3>Input Marks — ${state.scoreSubject} (Sequence ${state.scoreSeq} / 20)</h3>
-            <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Seq ${state.scoreSeq} Score (/20)</th><th>Seq 1 &amp; 2 Avg</th><th>Rank</th><th>Remark</th></tr></thead>
-            <tbody>${rows.map(r => {
-              const curVal = r.sub[seqKey] ?? 0;
-              return `<tr>
-                <td>${r.s.id}</td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td>
-                <td><input type="number" min="0" max="20" step="0.25" value="${curVal}" style="width:90px;font-weight:700;" onchange="updateStudentScore('${r.s.id}','${seqKey}',this.value)" /></td>
-                <td><strong>${r.avg.toFixed(1)}</strong></td><td>${r.rank}</td><td>${r.remark}</td>
-              </tr>`;
-            }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No learners in this class.</td></tr>'}</tbody></table>
-          </div>`;
+          <div class="card"><h3>${state.scoreSubject} — Seq ${state.scoreSeq} (/20)</h3>
+            <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Seq ${state.scoreSeq}</th><th>Avg</th><th>Grade</th><th>Rank</th></tr></thead>
+            <tbody>${rows.map(r=>`<tr><td>${r.s.id}</td><td><strong>${r.s.name}</strong></td><td>${r.s.level}</td><td><input type="number" min="0" max="20" step="0.25" value="${r.sub[seqKey]??0}" style="width:85px;" onchange="updateStudentScore('${r.s.id}','${seqKey}',this.value)"/></td><td>${r.avg.toFixed(1)}</td><td><strong>${r.grade}</strong></td><td>${r.rank}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
+        }
 
-      } else if (state.acadTab === 'timetable') {
-        const slots = schoolTTSlots();
-        const conflicts = getTTConflicts();
-        m.innerHTML = `
-          ${canEditTT() ? `<div class="card no-print">
-            <h3>Timetable &amp; Extracurricular Activities Configuration (${isPrimary() ? 'Primary / Nursery' : 'Secondary / Technical'})</h3>
-            <div class="grid grid-4" style="align-items:end;margin-bottom:10px;">
-              <label style="font-size:0.78rem;font-weight:700;"><input type="checkbox" id="ttWedExtra" ${cfg.blockExtra?'checked':''}/> Enable Extracurricular Slot</label>
-              <div class="form-group" style="margin:0;"><label>Day</label><select id="ttExtraDay">${cfg.days.map(d=>`<option ${cfg.extraDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
-              <div class="form-group" style="margin:0;"><label>Start Time</label><input type="time" id="ttExtraStart" value="${cfg.extraStart}"/></div>
-              <div class="form-group" style="margin:0;"><label>End Time</label><input type="time" id="ttExtraEnd" value="${cfg.extraEnd}"/></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="text" id="ttExtraLabel" value="${cfg.extraLabel}" placeholder="Extracurricular label..." style="flex:1;min-width:200px;"/>
-              <button type="button" class="btn btn-emerald btn-sm" onclick="saveTTExtrasConfig()">Save Extracurricular Schedule</button>
-            </div>
-          </div>` : ''}
-          <div class="card tt-wrap">
-            <h3>${sch.name} Timetable (${cfg.startTime}–${cfg.endTime}, ${cfg.duration}m/period)</h3>
-            ${cfg.blockExtra ? `<div class="policy-inline"><strong>Extracurricular Slot:</strong> ${cfg.extraDay} • ${cfg.extraStart}–${cfg.extraEnd} — ${cfg.extraLabel}</div>` : ''}
-            <table class="tt-table">
-              <thead><tr><th>Time</th>${cfg.days.map(d=>`<th>${d}</th>`).join('')}</tr></thead>
-              <tbody>
-                ${[1,2,3,4,5,6,7,8].map(p => `<tr>
-                  <td style="text-align:center;font-weight:700;">${getPeriodTimeRange(p, 1, cfg)}</td>
-                  ${cfg.days.map(d => {
-                    const pStart = parseTimeToMins(cfg.startTime) + (p - 1) * Number(cfg.duration);
-                    const pEnd = pStart + Number(cfg.duration);
-                    const exStart = parseTimeToMins(cfg.extraStart), exEnd = parseTimeToMins(cfg.extraEnd);
-                    if (cfg.blockExtra && d === cfg.extraDay && pStart < exEnd && pEnd > exStart) {
-                      return `<td><div class="tt-slot tt-extra">${cfg.extraLabel}<br/><small>${cfg.extraStart}–${cfg.extraEnd}</small></div></td>`;
-                    }
-                    const sl = slots.filter(x => x.day === d && p >= Number(x.period) && p < Number(x.period) + (Number(x.span)||1));
-                    return `<td>${sl.map(x => `<div class="tt-slot ${conflicts.has(x.id)?'tt-conflict':''}"><strong>${x.subject}</strong> (${x.level})<br/><small>${x.teacher}</small></div>`).join('') || '<small style="color:var(--muted);">—</small>'}</td>`;
-                  }).join('')}
-                </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>`;
+      } else if (state.acadTab === 'reportcards') {
+        const lvls = [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        const shown = list.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
+        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label>Term: <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select></label>
+          <label>Class: <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l=>`<option ${state.rcClass===l?'selected':''}>${l}</option>`).join('')}</select></label>
+        </div>
+        <div class="card"><h3>Report Cards (Cameroon Anglo-Saxon Matrix — Term ${state.rcTerm})</h3>
+          <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Term Avg (/20)</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead>
+          <tbody>${shown.map(s => {
+            const avg = studentTermAverage(s, state.rcTerm), g = angloSaxonGrade(avg);
+            return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td>${avg.toFixed(2)}</td><td><strong>${g.grade}</strong></td><td>${g.remark}</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openReportCardModal('${s.id}','${state.rcTerm}')">🖨 View / Print</button></td></tr>`;
+          }).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
 
-      } else if (state.acadTab === 'library') {
-        const allowedSecs = schoolLibSections();
-        const shown = schoolLibrary().filter(r => (state.libFilter === 'ALL' || r.section === state.libFilter) && matchQuery(state.search.lib, [r.heading, r.section, r.fileName, r.by]));
-        m.innerHTML = `${isStaff() ? `<div class="card no-print">
-          <h3>Upload to Digital Library (${isPrimary() ? 'Primary & Nursery: FSLC, Assignments & Others Only' : 'Secondary & Technical'})</h3>
-          <div class="grid grid-2" style="margin:8px 0;">
-            <input type="text" id="libHead" placeholder="Document / Resource Heading *"/>
-            <select id="libSec">${allowedSecs.map(s=>`<option>${s}</option>`).join('')}</select>
-            <input type="file" id="libFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"/>
-            <input type="url" id="libLink" placeholder="Paste YouTube or Google Drive Link (optional)"/>
-          </div>
-          <button type="button" class="btn btn-emerald btn-sm" onclick="uploadLib()">Upload / Save Resource</button>
-        </div>` : ''}
-          <div class="card no-print" style="display:flex;gap:7px;flex-wrap:wrap;">
-            <button type="button" class="tab-btn tab-slate ${state.libFilter==='ALL'?'active':''}" onclick="state.libFilter='ALL';render();">All</button>
-            ${allowedSecs.map(s=>`<button type="button" class="tab-btn tab-blue ${state.libFilter===s?'active':''}" onclick="state.libFilter='${s}';render();">${s}</button>`).join('')}
-          </div>
-          <div class="grid grid-2">${shown.map(r=>`<div class="card"><span class="badge badge-info">${r.section}</span><h3 style="margin-top:6px;">${r.heading}</h3><small>${r.fileName} • By ${r.by} (${formatDateCM(r.date)})</small></div>`).join('') || '<p style="color:var(--muted);">No library documents found for your school level.</p>'}</div>`;
+      } else if (state.acadTab === 'transcripts' && canAccessTranscripts()) {
+        const prim = isPrimary(sch);
+        const eligible = prim
+          ? list.filter(s => ['Nursery 2', 'Class 6'].includes(s.level))
+          : list;
+        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label>Term: <select onchange="state.trTerm=this.value;render();">
+            ${!prim ? `<option value="1" ${state.trTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.trTerm==='2'?'selected':''}>Term 2</option>` : ''}
+            <option value="3" ${state.trTerm==='3'?'selected':''}>Term 3</option>
+          </select></label>
+          ${prim ? `<span class="badge badge-warn">Nursery/Primary Rule: Transcripts are strictly for Nursery 2 &amp; Class 6 in Third Term only.</span>` : ''}
+        </div>
+        <div class="card"><h3>Official Transcripts (${eligible.length} eligible)</h3>
+          <table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Term Avg</th><th>Action</th></tr></thead>
+          <tbody>${eligible.map(s => {
+            const avg = studentTermAverage(s, prim ? '3' : state.trTerm);
+            return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td>${s.level}</td><td>${avg.toFixed(2)} / 20</td><td><button type="button" class="btn btn-primary btn-sm" onclick="openTranscriptModal('${s.id}','${prim?'3':state.trTerm}')">🖨 Generate Transcript</button></td></tr>`;
+          }).join('') || '<tr><td colspan="5" style="text-align:center;">No eligible learners for transcript.</td></tr>'}</tbody></table></div>`;
+
       } else {
-        m.innerHTML = `<div class="card"><p style="color:var(--muted);">Use the Print / Export tools to generate official ${state.acadTab}.</p></div>`;
+        m.innerHTML = `<div class="card"><p style="color:var(--muted);">Module active for ${sch.name}.</p></div>`;
       }
 
     } else if (state.page === 'ops') {
       if (state.role === 'student') state.opsTab = 'announcements';
       el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-emerald ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button>
-        <button type="button" class="tab-btn tab-rose ${state.opsTab==='discipline'?'active':''}" onclick="state.opsTab='discipline';render();">Discipline</button>
         <button type="button" class="tab-btn tab-blue ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button>
       </div>` : ''}<div id="opsMount"></div>`;
       const m = document.getElementById('opsMount');
       if (state.opsTab === 'announcements') {
-        const vis = schoolAnnouncements().filter(a => matchQuery(state.search.ann, [a.author, a.text]));
-        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name} Only)</h3><div class="grid grid-2" style="margin:8px 0;"><select id="annAud"><option>All</option><option>Staff Only</option></select><input type="text" id="annTxt" placeholder="Write announcement..."/></div><button type="button" class="btn btn-primary btn-sm" onclick="postAnn()">Post Announcement</button></div>` : ''}
-          <div class="card">${vis.map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:3px;">${a.text}</p></div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
+        const vis = schoolAnnouncements();
+        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name})</h3>
+          <div class="form-group"><label>Audience</label><select id="annAud"><option>All</option><option>Staff Only</option></select></div>
+          <div class="form-group"><label>Write Your Message</label><textarea id="annTxt" rows="6" placeholder="Write your full announcement message here..." style="width:100%;font-size:0.9rem;"></textarea></div>
+          <button type="button" class="btn btn-primary" onclick="postAnn()">Post Announcement</button></div>` : ''}
+          <div class="card">${vis.map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p></div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
       } else {
-        m.innerHTML = `<div class="card"><p style="color:var(--muted);">Date: <strong>${formatDateCM(state.rollDate)}</strong> — ${list.length} ${lts} enrolled.</p></div>`;
+        const lvls = state.role === 'teacher' ? assignedClasses() : [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])];
+        const activeLvl = lvls.includes(state.rollClass) ? state.rollClass : (lvls[0] || 'ALL');
+        const rollStudents = list.filter(s => activeLvl === 'ALL' || s.level === activeLvl);
+        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label>Date: <input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /></label>
+          <label>Class: <select onchange="state.rollClass=this.value;render();">${lvls.map(l=>`<option ${activeLvl===l?'selected':''}>${l}</option>`).join('')}</select></label>
+        </div>
+        <div class="card"><h3>Daily Roll Call — ${formatDateCM(state.rollDate)} (${activeLvl})</h3>
+          <table><thead><tr><th>ID</th><th>${lt}</th><th>Status</th></tr></thead>
+          <tbody>${rollStudents.map(s => {
+            const st = getRollStatus(s.id, s.level);
+            return `<tr><td>${s.id}</td><td><strong>${s.name}</strong></td><td><div class="att-btn-row">
+              <button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${s.id}','${s.level}','P')">Present</button>
+              <button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${s.id}','${s.level}','A')">Absent</button>
+              <button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${s.id}','${s.level}','L')">Late</button>
+            </div></td></tr>`;
+          }).join('') || '<tr><td colspan="3" style="text-align:center;">No learners in this class.</td></tr>'}</tbody></table></div>`;
       }
 
     } else if (state.page === 'fees') {
       if (!canCollectFees() && state.feesTab === 'collect') state.feesTab = 'receipts';
       const std = getFeeStandards();
       el.innerHTML = `<div class="tab-bar no-print">
-        ${canCollectFees() ? `<button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect / Record Payment</button>` : ''}
+        ${canCollectFees() ? `<button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect Payment</button>` : ''}
         ${canCollectFees() ? `<button type="button" class="tab-btn tab-purple ${state.feesTab==='standards'?'active':''}" onclick="state.feesTab='standards';render();">Fee Component Setup</button>` : ''}
         <button type="button" class="tab-btn tab-indigo ${state.feesTab==='receipts'?'active':''}" onclick="state.feesTab='receipts';render();">Receipts &amp; Register</button>
         ${isStaff() ? `<button type="button" class="tab-btn tab-amber ${state.feesTab==='balances'?'active':''}" onclick="state.feesTab='balances';render();">Balances by Category</button>` : ''}
       </div><div id="feesMount"></div>`;
       const m = document.getElementById('feesMount');
-
       if (state.feesTab === 'standards' && canCollectFees()) {
-        m.innerHTML = `<div class="card">
-          <h3>Set Standard Fee Amounts by Component (${sch.name})</h3>
-          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Set the default expected amount for each fee component. Remaining balances auto-calculate after each payment is recorded.</p>
-          <div class="grid grid-3">
-            ${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g, '_')}" value="${std[ft] || 0}" min="0" /></div>`).join('')}
-          </div>
+        m.innerHTML = `<div class="card"><h3>Fee Component Setup (${sch.name})</h3>
+          <div class="grid grid-3">${FEE_TYPES.map(ft=>`<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g,'_')}" value="${std[ft]||0}" min="0" /></div>`).join('')}</div>
           <p style="margin:8px 0;font-weight:800;color:var(--primary);">Total Standard Fee: ${totalStandardFee().toLocaleString()} XAF</p>
-          <button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Components</button>
-        </div>`;
+          <button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Components</button></div>`;
       } else if (state.feesTab === 'collect' && canCollectFees()) {
         m.innerHTML = `<div class="card"><h3>Collect Fee &amp; Issue Receipt</h3>
           <div class="grid grid-2" style="margin:8px 0;">
-            <select id="fStu">${list.map(s=>`<option value="${s.id}">${s.name} (${s.level}) — Total Bal: ${balOf(s).toLocaleString()} XAF</option>`).join('')}</select>
-            <select id="fType" onchange="const amt=document.getElementById('fAmt'); const stdVal=${JSON.stringify(std)}; if(amt) amt.value=stdVal[this.value]||'';">${FEE_TYPES.map(f=>`<option value="${f}">${f} (Std: ${Number(std[f]||0).toLocaleString()} XAF)</option>`).join('')}</select>
+            <select id="fStu">${list.map(s=>`<option value="${s.id}">${s.name} (${s.level}) — Owing: ${balOf(s).toLocaleString()} XAF</option>`).join('')}</select>
+            <select id="fType" onchange="const amt=document.getElementById('fAmt'); const sv=${JSON.stringify(std)}; if(amt) amt.value=sv[this.value]||'';">${FEE_TYPES.map(f=>`<option value="${f}">${f} (Default: ${Number(std[f]||0).toLocaleString()} XAF)</option>`).join('')}</select>
             <input type="number" id="fAmt" value="${std['Tuition']||''}" placeholder="Amount (XAF)"/>
             <select id="fMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Slip</option></select>
           </div>
@@ -2301,22 +1968,30 @@
       } else if (state.feesTab === 'receipts') {
         const recs = ledger.filter(r => r.schoolId === state.schoolId && (state.role !== 'student' || r.name === currentUser.name));
         m.innerHTML = `<div class="card"><h3>Fee Receipts Register (${recs.length})</h3>
-          <table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Fee Type</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody>${recs.map(r=>`<tr><td>${r.receiptNo}</td><td>${formatDateCM(r.date)}</td><td><strong>${r.name}</strong></td><td>${r.feeType}</td><td>${Number(r.amount).toLocaleString()} XAF</td><td><span class="badge ${r.status==='Active'?'badge-ok':'badge-danger'}">${r.status}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No receipts yet.</td></tr>'}</tbody></table></div>`;
+          <table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Fee Type</th><th>Amount</th><th>Share / PDF</th></tr></thead>
+          <tbody>${recs.map(r => {
+            const stu = students.find(x => x.id === r.studentId) || {};
+            const ph = stu.guardianPhone || '';
+            const msg = encodeURIComponent(`CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF for ${r.feeType} on ${formatDateCM(r.date)}. Remaining Balance: ${balOf(stu).toLocaleString()} XAF.`);
+            return `<tr><td>${r.receiptNo}</td><td>${formatDateCM(r.date)}</td><td><strong>${r.name}</strong></td><td>${r.feeType}</td><td>${Number(r.amount).toLocaleString()} XAF</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openReceiptModal('${r.receiptNo}')">📄 PDF / Print</button>
+                <a class="btn-sms" href="sms:${cleanPhone(ph)}?body=${msg}">SMS</a>
+                <a class="btn-wa" href="https://wa.me/${waPhone(ph)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+              </td></tr>`;
+          }).join('') || '<tr><td colspan="6" style="text-align:center;">No receipts yet.</td></tr>'}</tbody></table></div>`;
       } else {
-        m.innerHTML = `<div class="card"><h3>Balances by Category (Auto-Calculated)</h3>
+        m.innerHTML = `<div class="card"><h3>Balances by Category (Default − Paid)</h3>
           <table><thead><tr><th>${lt}</th><th>Class</th>${FEE_TYPES.map(ft=>`<th>${ft} Bal</th>`).join('')}<th>Total Owing</th></tr></thead>
-          <tbody>${list.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.level}</td>${FEE_TYPES.map(ft=>`<td>${balByCategory(s,ft).toLocaleString()}</td>`).join('')}<td><strong>${balOf(s).toLocaleString()} XAF</strong></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No learners enrolled.</td></tr>'}</tbody></table></div>`;
+          <tbody>${list.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.level}</td>${FEE_TYPES.map(ft=>`<td>${balByCategory(s,ft).toLocaleString()}</td>`).join('')}<td><strong>${balOf(s).toLocaleString()} XAF</strong></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;">No learners enrolled.</td></tr>'}</tbody></table></div>`;
       }
 
     } else if (state.page === 'profile') {
       el.innerHTML = `<div class="card"><h3>My User Profile</h3>
-        <div class="form-group"><label>Display Name</label><input type="text" id="profName" value="${currentUser.name}" /></div>
-        <div class="form-group"><label>Phone / WhatsApp</label><input type="tel" id="profPhone" value="${currentUser.phone}" /></div>
-        <div class="form-group"><label>Email Address</label><input type="email" value="${currentUser.email}" readonly style="background:#f8fafc;" /></div>
-        <div class="form-group"><label>Locked School &amp; Role</label><input type="text" value="${sch.name} (${sch.code || sch.id}) — ${rLabel}" readonly style="background:#f8fafc;font-weight:700;" /></div>
-        <button type="button" class="btn btn-emerald" onclick="saveProfile()">Save Profile</button>
-      </div>`;
+        <div class="form-group"><label>Display Name</label><input type="text" id="profName" value="${currentUser.name}" onblur="this.value=titleCaseName(this.value)" /></div>
+        <div class="form-group"><label>Phone (+2376XXXXXXXX)</label><input type="tel" id="profPhone" value="${currentUser.phone}" /></div>
+        <div class="form-group"><label>Email</label><input type="email" value="${currentUser.email}" readonly style="background:#f8fafc;" /></div>
+        <button type="button" class="btn btn-emerald" onclick="saveProfile()">Save Profile</button></div>`;
     }
   }
 
@@ -2333,12 +2008,6 @@
     }
     saveAll(); toast(`${a.name} marked as ${status}.`); render();
   }
-  function uploadLib() {
-    const h = document.getElementById('libHead').value.trim(); if (!h) return toast('Enter resource heading.');
-    const f = document.getElementById('libFile').files[0];
-    library.unshift({ id: 'L' + Date.now(), schoolId: state.schoolId, heading: h, section: document.getElementById('libSec').value, fileName: f ? f.name : 'External Link', by: currentUser.name, date: todayISO() });
-    saveAll(); toast('Resource added to Digital Library!'); render();
-  }
   function postAnn() {
     const txt = document.getElementById('annTxt').value.trim(); if (!txt) return;
     announcements.unshift({ id: Date.now(), schoolId: state.schoolId, author: currentUser.name, role: roleLabel(), audience: document.getElementById('annAud').value, date: todayISO(), text: txt });
@@ -2350,11 +2019,16 @@
     if (!s) return toast('Select a learner.');
     const rc = 'RCP-' + (1001 + ledger.length);
     ledger.unshift({ receiptNo: rc, schoolId: state.schoolId, studentId: s.id, name: s.name, level: s.level, feeType: document.getElementById('fType').value, amount: amt, method: document.getElementById('fMethod').value, receivedBy: `${currentUser.name} (${roleLabel()})`, status: 'Active', date: todayISO() });
-    saveAll(); toast(`Receipt ${rc} issued! Remaining balance auto-updated.`); state.feesTab = 'balances'; render();
+    saveAll(); toast(`Receipt ${rc} issued! Remaining balance updated.`); state.feesTab = 'balances'; render();
   }
   async function saveProfile() {
-    currentUser.name = document.getElementById('profName').value.trim() || currentUser.name;
-    currentUser.phone = document.getElementById('profPhone').value.trim();
+    const phRaw = document.getElementById('profPhone').value;
+    if (phRaw && phRaw.trim() !== '+237') {
+      const phCheck = validateCameroonPhone(phRaw);
+      if (!phCheck.ok) return toast(phCheck.error);
+      currentUser.phone = phCheck.phone;
+    }
+    currentUser.name = titleCaseName(document.getElementById('profName').value) || currentUser.name;
     if (sb) await sb.auth.updateUser({ data: { full_name: currentUser.name, phone: currentUser.phone } });
     toast('Profile saved!'); render();
   }
@@ -2362,11 +2036,9 @@
   (async function bootstrap() {
     syncSchoolDropdowns();
     await loadSchoolsFromSupabase();
-    const urlApply = new URLSearchParams(window.location.search).get('apply');
-    if (urlApply) { switchAuthTab('apply'); matchPublicSchoolCode(urlApply); }
     if (sb) {
       const { data } = await sb.auth.getSession();
-      if (data && data.session && data.session.user) await onSessionReady(data.session.user);
+      if (data?.session?.user) await onSessionReady(data.session.user);
     }
   })();
 </script>
