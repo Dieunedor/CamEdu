@@ -860,7 +860,7 @@
         name: f.name,
         type: f.type || 'application/octet-stream',
         size: f.size || 0,
-        dataUrl: (f.size <= 3 * 1024 * 1024) ? e.target.result : ''
+        dataUrl: (f.size <= 512 * 1024) ? e.target.result : ''
       });
       reader.onerror = () => resolve({ name: f.name, type: f.type || '', size: f.size || 0, dataUrl: '' });
       reader.readAsDataURL(f);
@@ -1250,7 +1250,7 @@
   function inviteStatusBadge(st) { return st === 'Active' ? 'badge-ok' : st === 'Used' ? 'badge-info' : st === 'Expired' ? 'badge-warn' : 'badge-danger'; }
   async function loadInviteCodes() {
     if (!canManageInvites()) return; inviteCodesError = '';
-    if (!sb) { inviteCodes = store.get('ce52p_invites', []); return; }
+    if (!sb) { inviteCodesError = 'Supabase is not configured; invite codes are unavailable.'; inviteCodes = []; return; }
     inviteCodesLoading = true;
     let query = sb.from('invite_codes').select('*').order('created_at', { ascending: false }).limit(500);
     if (state.role !== 'super_admin' && state.schoolId) query = query.eq('school_id', state.schoolId);
@@ -1533,21 +1533,6 @@
     if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
   }
 
-  async function resolveEmailFromIdentifier(raw) {
-    const trimmed = String(raw || '').trim();
-    if (!trimmed) return { ok: false, error: 'Enter your email address or +2376XXXXXXXX phone number.' };
-    if (trimmed.includes('@')) return { ok: true, email: trimmed.toLowerCase() };
-
-    const phCheck = validateCameroonPhone(trimmed);
-    if (!phCheck.ok) return { ok: false, error: phCheck.error };
-
-    if (!sb) return { ok: false, error: 'Cannot look up phone numbers without Supabase.' };
-    return {
-      ok: false,
-      error: 'Phone lookup is disabled before sign-in for privacy. Enter your registered email address instead.'
-    };
-  }
-
   function onPublicSchoolChange(val) {
     document.getElementById('pubCustomWrap').classList.toggle('hidden', val !== 'OTHER');
     const sch = val === 'OTHER' ? { type: 'secondary' } : getSchool(val), prim = isPrimOrNursType(sch.type);
@@ -1621,6 +1606,26 @@
       status: 'Pending Review',
       date: todayISO()
     };
+    if (sb) {
+      const { error: teachErr } = await sb.from('teacher_applications').insert([{
+        ref: app.ref,
+        school_id: sch.id === 'OTHER' ? null : sch.id,
+        school_code: app.schoolCode,
+        school_name: app.schoolName,
+        full_name: app.fullName,
+        phone: app.phone,
+        email: app.email,
+        qualification: app.qualification,
+        subjects: app.subjects,
+        levels: app.levels,
+        experience_years: app.experienceYears,
+        employment_type: app.employmentType,
+        summary: app.summary,
+        attachments: docAttachments.map(d => ({ name: d.name, type: d.type, size: d.size })),
+        status: 'Pending Review'
+      }]);
+      if (teachErr) console.warn('Teacher application DB insert:', teachErr.message);
+    }
     teacherApplications.unshift(app);
     saveAll();
     document.getElementById('publicTeachForm').reset();
@@ -1698,7 +1703,7 @@
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, phone, username: rawUsername }
+        data: { full_name: name, phone, username: rawUsername }
       }
     });
 
@@ -2113,7 +2118,13 @@
     const phRaw = document.getElementById('profPhone').value;
     if (phRaw && phRaw.trim() !== '+237') { const phCheck = validateCameroonPhone(phRaw); if (!phCheck.ok) return toast(phCheck.error); currentUser.phone = phCheck.phone; }
     currentUser.name = titleCaseName(document.getElementById('profName').value) || currentUser.name;
-    if (sb) await sb.auth.updateUser({ data: { full_name: currentUser.name, phone: currentUser.phone } });
+    if (sb) {
+      const { error: authErr } = await sb.auth.updateUser({ data: { full_name: currentUser.name, phone: currentUser.phone } });
+      if (authErr) return toast('Auth profile update failed: ' + authErr.message);
+      const { error: profErr } = await sb.from('profiles').update({ full_name: currentUser.name, phone: currentUser.phone }).eq('id', currentUser.id);
+      if (profErr) console.warn('Profiles table sync:', profErr.message);
+    }
+    saveAll();
     toast('Profile saved!'); render();
   }
 
