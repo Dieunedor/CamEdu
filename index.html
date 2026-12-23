@@ -1636,11 +1636,10 @@
     e.preventDefault(); showAuthMsg('', '');
     if (!sb) return showAuthMsg('Service is temporarily unavailable.');
     const identifier = document.getElementById('loginEmail').value.trim(), password = document.getElementById('loginPassword').value;
-    let resolvedEmail = identifier;
+    let resolvedEmail = identifier.toLowerCase();
     if (!identifier.includes('@')) {
       const phCheck = validateCameroonPhone(identifier); if (!phCheck.ok) return showAuthMsg(phCheck.error);
-      const { data: matchProf } = await sb.from('profiles').select('email').eq('phone', phCheck.phone).limit(1).maybeSingle();
-      resolvedEmail = (matchProf && matchProf.email) ? matchProf.email : phCheck.phone;
+      return showAuthMsg('Phone sign-in is disabled before authentication for privacy. Please sign in with your registered email address.');
     }
     const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
     if (error) { recordFailedLogin(); return showAuthMsg(error.message); }
