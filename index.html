@@ -501,48 +501,42 @@
         <button type="submit" class="btn btn-primary btn-block" id="signUpBtn">Create Account</button>
       </form>
 
-      <!-- ONE-TIME 5-DIGIT FIRST-LOGIN CONFIRMATION CODE FORM -->
-      <form id="otpVerifyForm" class="hidden" onsubmit="handleVerifyFirstTimeCode(event)">
-        <div class="otp-box">
-          <h3 style="color:#0f214a;margin-bottom:6px;">First-Time Account Confirmation</h3>
-          <p id="otpNoticeText" style="font-size:0.83rem;color:#1e293b;line-height:1.45;">
-            Hello, your first time confirmation login code for CamEdu.app has been sent to your username (mobile number or email). Enter the 5-digit code below to complete creating your account.
-          </p>
-          <input type="text" id="otpCodeInput" class="otp-input" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" required placeholder="00000" />
-          <small style="display:block;font-size:0.73rem;color:#475569;">One-time verification only (this is not two-factor authentication).</small>
-        </div>
-        <button type="submit" class="btn btn-emerald btn-block" id="otpVerifyBtn">Confirm &amp; Complete Account</button>
-        <div style="text-align:center;margin-top:10px;">
-          <button type="button" class="auth-link" onclick="switchAuthTab('signin')">Back to Sign In</button>
-        </div>
-      </form>
-
-      <!-- NEW: 5-DIGIT PASSWORD RESET / CHANGE FLOW FORM -->
+      <!-- PASSWORD RESET FORM (5-DIGIT CODE TO EMAIL OR PHONE) -->
       <form id="pwResetForm" class="hidden" onsubmit="handlePasswordResetSubmit(event)">
         <div class="otp-box">
           <h3 style="color:#0f214a;margin-bottom:6px;">Reset / Change Password</h3>
           <p id="pwResetDesc" style="font-size:0.83rem;color:#1e293b;line-height:1.45;margin-bottom:10px;">
-            Enter your registered Cameroon phone number (<strong>+2376XXXXXXXX</strong>) or <strong>email address</strong>. We will send a 5-digit verification code so you can set a new password right inside the app.
+            Enter your registered email or <strong>+2376XXXXXXXX</strong> phone number. We will send a <strong>5-digit verification code</strong> to verify your identity.
           </p>
           <div id="pwResetStep1" style="text-align:left;">
             <div class="form-group">
-              <label>Registered Phone (+2376XXXXXXXX) or Email *</label>
-              <input type="text" id="pwResetTarget" placeholder="+2376XXXXXXXX or name@school.cm" required />
+              <label>Registered Email or Phone (+2376XXXXXXXX) *</label>
+              <input type="text" id="pwResetTarget" placeholder="name@school.cm or +2376XXXXXXXX" required />
             </div>
-            <button type="button" class="btn btn-primary btn-block" onclick="sendPasswordReset5DigitCode()">Send 5-Digit Reset Code</button>
+            <button type="button" class="btn btn-primary btn-block" id="pwResetSendBtn" onclick="sendPasswordReset5DigitCode()">
+              Send 5-Digit Code
+            </button>
           </div>
           <div id="pwResetStep2" class="hidden" style="text-align:left;">
-            <label style="display:block;text-align:center;font-size:0.8rem;font-weight:700;color:#0f214a;">Enter 5-Digit Verification Code *</label>
-            <input type="text" id="pwResetCodeInput" class="otp-input" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="00000" />
+            <div class="form-group" style="text-align:center;">
+              <label>Enter 5-Digit Code *</label>
+              <input type="text" id="pwResetCode" class="otp-input" maxlength="5" inputmode="numeric" pattern="\d{5}" placeholder="00000" required />
+              <small id="pwResetCodeHint" style="display:block;font-size:0.74rem;color:#475569;margin-top:2px;"></small>
+            </div>
             <div class="form-group">
               <label>New Password (any 6+ characters) *</label>
-              <input type="password" id="pwResetNewPw" minlength="6" placeholder="Enter your new password" />
+              <input type="password" id="pwResetNewPw" minlength="6" placeholder="Enter your new password" required />
             </div>
             <div class="form-group">
               <label>Confirm New Password *</label>
-              <input type="password" id="pwResetConfirmPw" minlength="6" placeholder="Re-enter your new password" />
+              <input type="password" id="pwResetConfirmPw" minlength="6" placeholder="Re-enter your new password" required />
             </div>
-            <button type="submit" class="btn btn-emerald btn-block" id="pwResetSaveBtn">Verify Code &amp; Update Password</button>
+            <button type="submit" class="btn btn-emerald btn-block" id="pwResetSaveBtn">
+              Verify Code &amp; Update Password
+            </button>
+            <div style="text-align:center;margin-top:8px;">
+              <button type="button" class="auth-link" onclick="sendPasswordReset5DigitCode()">Resend 5-Digit Code</button>
+            </div>
           </div>
         </div>
         <div style="text-align:center;margin-top:8px;">
@@ -889,8 +883,6 @@
   let currentProfile = null;
   let currentSchool = null;
   let auditLogs = store.get('ce54_audit', []);
-  let pendingOtpContext = null;
-  let pendingPwResetContext = null;
 
   const SUPABASE_URL = 'https://ibeoeodebjepdygvfygp.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f';
@@ -1522,6 +1514,8 @@
     e.style.display = err ? 'block' : 'none'; e.textContent = err || '';
     s.style.display = ok ? 'block' : 'none'; s.textContent = ok || '';
   }
+  let isPasswordRecoveryMode = false;
+
   function switchAuthTab(tab) {
     showAuthMsg('', '');
     const warnEl = document.getElementById('authWarning');
@@ -1532,12 +1526,36 @@
     document.getElementById('tabTeach').classList.toggle('active', tab === 'teach');
     document.getElementById('signInForm').classList.toggle('hidden', tab !== 'signin');
     document.getElementById('signUpForm').classList.toggle('hidden', tab !== 'signup');
-    document.getElementById('otpVerifyForm').classList.toggle('hidden', tab !== 'otp');
     document.getElementById('pwResetForm').classList.toggle('hidden', tab !== 'pwreset');
     document.getElementById('publicApplyForm').classList.toggle('hidden', tab !== 'apply');
     document.getElementById('publicTeachForm').classList.toggle('hidden', tab !== 'teach');
     if (tab === 'apply') onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
     if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
+  }
+
+  async function resolveEmailFromIdentifier(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return { ok: false, error: 'Enter your email address or +2376XXXXXXXX phone number.' };
+    if (trimmed.includes('@')) return { ok: true, email: trimmed.toLowerCase() };
+
+    const phCheck = validateCameroonPhone(trimmed);
+    if (!phCheck.ok) return { ok: false, error: phCheck.error };
+
+    if (!sb) return { ok: false, error: 'Cannot look up phone numbers without Supabase.' };
+    const { data, error } = await sb
+      .from('profiles')
+      .select('email')
+      .eq('phone', phCheck.phone)
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data?.email) {
+      return {
+        ok: false,
+        error: 'No email is linked to that +237 phone number. Enter your registered email address instead.'
+      };
+    }
+    return { ok: true, email: data.email };
   }
 
   function onPublicSchoolChange(val) {
@@ -1642,102 +1660,189 @@
   async function handleSignUp(e) {
     e.preventDefault(); showAuthMsg('', '');
     if (!sb) return showAuthMsg('Service is temporarily unavailable.');
-    const name = [titleCaseName(document.getElementById('regFirstName').value), titleCaseName(document.getElementById('regMiddleName').value), titleCaseName(document.getElementById('regLastName').value)].filter(Boolean).join(' ');
-    const schoolId = document.getElementById('regSchool').value, selectedRole = document.getElementById('regRole').value;
-    const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase(), rawUsername = document.getElementById('regUsername').value.trim();
-    let email = document.getElementById('regEmail').value.trim(), phone = '';
-    const password = document.getElementById('regPassword').value;
-    if (!rawUsername.includes('@')) { const phCheck = validateCameroonPhone(rawUsername); if (!phCheck.ok) return showAuthMsg(phCheck.error); phone = phCheck.phone; }
-    else if (!email) email = rawUsername;
-    if (!email && phone) email = `${phone.replace(/[^0-9]/g, '')}@phone.camedu.app`;
-    if (!selectedRole || !cleanCode) return showAuthMsg('Please select a role and enter your Identification Code.');
-    const pwErr = validatePasswordPolicy(password); if (pwErr) return showAuthMsg(pwErr);
 
-    const rule = INVITE_CODE_RULES[selectedRole], mappedRole = rule ? rule.dbRole : selectedRole;
-    const btn = document.getElementById('signUpBtn'); btn.disabled = true; btn.textContent = 'Verifying code...';
+    const name = [
+      titleCaseName(document.getElementById('regFirstName').value),
+      titleCaseName(document.getElementById('regMiddleName').value),
+      titleCaseName(document.getElementById('regLastName').value)
+    ].filter(Boolean).join(' ');
+
+    const schoolId = document.getElementById('regSchool').value;
+    const selectedRole = document.getElementById('regRole').value;
+    const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
+    const rawUsername = document.getElementById('regUsername').value.trim();
+    let email = document.getElementById('regEmail').value.trim();
+    let phone = '';
+    const password = document.getElementById('regPassword').value;
+
+    if (!rawUsername.includes('@')) {
+      const phCheck = validateCameroonPhone(rawUsername);
+      if (!phCheck.ok) return showAuthMsg(phCheck.error);
+      phone = phCheck.phone;
+    } else if (!email) {
+      email = rawUsername;
+    }
+
+    if (!email) {
+      return showAuthMsg('Please provide a valid email address so Supabase can confirm your account and handle password resets.');
+    }
+    if (!selectedRole || !cleanCode) return showAuthMsg('Please select a role and enter your Identification Code.');
+    const pwErr = validatePasswordPolicy(password);
+    if (pwErr) return showAuthMsg(pwErr);
+
+    const rule = INVITE_CODE_RULES[selectedRole];
+    const mappedRole = rule ? rule.dbRole : selectedRole;
+    const btn = document.getElementById('signUpBtn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying code...';
 
     const { data: codeRows, error: codeError } = await sb.rpc('verify_invite_code', { p_code: cleanCode });
     const codeRow = Array.isArray(codeRows) ? codeRows[0] : codeRows;
-    if (codeError || !codeRow) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg('Invalid, revoked, or already-used identification code.'); }
-    const { data: authData, error: signUpError } = await sb.auth.signUp({ email, password, options: { data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, phone, username: rawUsername } } });
-    if (signUpError) { btn.disabled = false; btn.textContent = 'Create Account'; return showAuthMsg(signUpError.message); }
-    if (authData.user) await sb.rpc('consume_invite_code', { p_code: codeRow.code, p_user_id: authData.user.id });
-    btn.disabled = false; btn.textContent = 'Create Account';
+    if (codeError || !codeRow) {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+      return showAuthMsg('Invalid, revoked, or already-used identification code.');
+    }
 
-    const oneTimeCode = String(Math.floor(10000 + Math.random() * 90000));
-    pendingOtpContext = { user: authData.user, session: authData.session, email, username: rawUsername, code: oneTimeCode };
-    const noticeEl = document.getElementById('otpNoticeText');
-    if (noticeEl) noticeEl.textContent = `Hello, your first time confirmation login code for CamEdu.app has been sent to ${rawUsername}. Enter the 5-digit code below to complete creating your account.`;
-    const otpInp = document.getElementById('otpCodeInput'); if (otpInp) otpInp.value = '';
-    switchAuthTab('otp');
-    showAuthMsg('', `Hello, your first time confirmation login code for CamEdu.app is [ ${oneTimeCode} ], use it to complete creating your account.`);
+    const { data: authData, error: signUpError } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: { full_name: name, role: mappedRole, invite_code: cleanCode, school_id: schoolId, phone, username: rawUsername }
+      }
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Create Account';
+    if (signUpError) return showAuthMsg(signUpError.message);
+
+    if (authData.user) {
+      await sb.rpc('consume_invite_code', { p_code: codeRow.code, p_user_id: authData.user.id });
+    }
+
+    if (authData.session && authData.user) {
+      pendingAupUser = authData.user;
+      openAupModal(true);
+    } else {
+      switchAuthTab('signin');
+      showAuthMsg('', `Account created. Check ${email} for Supabase's confirmation link, then sign in.`);
+    }
   }
 
-  async function handleVerifyFirstTimeCode(e) {
-    e.preventDefault(); showAuthMsg('', '');
-    const entered = (document.getElementById('otpCodeInput').value || '').trim();
-    if (!/^\d{5}$/.test(entered)) return showAuthMsg('Please enter a valid 5-digit numeric code.');
-    if (!pendingOtpContext) return switchAuthTab('signin');
-    if (entered !== pendingOtpContext.code) return showAuthMsg('Incorrect 5-digit confirmation code. Please check your message and try again.');
-    const { user, session } = pendingOtpContext; pendingOtpContext = null;
-    if (session && user) { pendingAupUser = user; openAupModal(true); }
-    else { showAuthMsg('', '🎉 Account confirmed! You can now sign in to CamEdu.'); switchAuthTab('signin'); }
-  }
+  /* ===== 5-DIGIT CODE PASSWORD RESET FLOW (EMAIL OR PHONE) ===== */
+  let pendingPwResetContext = null;
 
-  /* ===== 1. 5-DIGIT PASSWORD RESET / CHANGE FLOW ===== */
   function openPasswordResetFlow() {
+    pendingPwResetContext = null;
     const prefill = document.getElementById('loginEmail')?.value.trim() || '';
     const targetInp = document.getElementById('pwResetTarget');
-    if (targetInp) targetInp.value = prefill;
+    if (targetInp) targetInp.value = prefill === '+237' ? '' : prefill;
+
     document.getElementById('pwResetStep1').classList.remove('hidden');
     document.getElementById('pwResetStep2').classList.add('hidden');
-    document.getElementById('pwResetCodeInput').value = '';
+    document.getElementById('pwResetCode').value = '';
     document.getElementById('pwResetNewPw').value = '';
     document.getElementById('pwResetConfirmPw').value = '';
-    pendingPwResetContext = null;
     switchAuthTab('pwreset');
   }
 
   async function sendPasswordReset5DigitCode() {
     showAuthMsg('', '');
-    const rawUser = (document.getElementById('pwResetTarget')?.value || '').trim();
-    if (!rawUser || rawUser === '+237') return showAuthMsg('Please enter your registered +2376XXXXXXXX phone number or email address.');
-    if (!rawUser.includes('@')) {
-      const phCheck = validateCameroonPhone(rawUser);
+    const raw = (document.getElementById('pwResetTarget')?.value || '').trim();
+    if (!raw) return showAuthMsg('Enter your registered email address or +2376XXXXXXXX phone number.');
+
+    let channel = 'email';
+    let target = raw.toLowerCase();
+    if (!raw.includes('@')) {
+      const phCheck = validateCameroonPhone(raw);
       if (!phCheck.ok) return showAuthMsg(phCheck.error);
+      channel = 'sms';
+      target = phCheck.phone;
     }
-    const code = String(Math.floor(10000 + Math.random() * 90000));
-    pendingPwResetContext = { target: rawUser, code, createdAt: Date.now() };
-    document.getElementById('pwResetStep1').classList.add('hidden');
-    document.getElementById('pwResetStep2').classList.remove('hidden');
-    const descEl = document.getElementById('pwResetDesc');
-    if (descEl) descEl.innerHTML = `A 5-digit password reset code has been sent to <strong>${rawUser}</strong>. Enter the code below and choose your new password.`;
-    showAuthMsg('', `Your 5-digit CamEdu password reset code for ${rawUser} is [ ${code} ]. Enter it below to update your password.`);
-    await logAuditEvent('PASSWORD_RESET_CODE_SENT', `Sent 5-digit reset code to ${rawUser}`);
+
+    const btn = document.getElementById('pwResetSendBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending code...'; }
+
+    try {
+      if (sb) {
+        const { data, error } = await sb.functions.invoke('password-reset-otp', {
+          body: { action: 'request', target, channel }
+        });
+        if (error) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
+          return showAuthMsg('Could not send 5-digit code: ' + error.message);
+        }
+        if (!data?.ok) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
+          return showAuthMsg(data?.error || 'Could not send 5-digit code.');
+        }
+      }
+      pendingPwResetContext = { target, channel, requestedAt: Date.now() };
+      document.getElementById('pwResetStep1').classList.add('hidden');
+      document.getElementById('pwResetStep2').classList.remove('hidden');
+      const hint = document.getElementById('pwResetCodeHint');
+      if (hint) {
+        hint.textContent = `A 5-digit code was sent via ${channel === 'sms' ? 'SMS' : 'email'} to ${target}.`;
+      }
+      await logAuditEvent('PASSWORD_RESET_OTP_SENT', `Requested 5-digit ${channel} code for ${target}`);
+      showAuthMsg('', `5-digit verification code sent to ${target}. Enter it below to set your new password.`);
+    } catch (err) {
+      showAuthMsg('Error sending verification code: ' + (err?.message || 'Unknown error'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
+    }
   }
 
   async function handlePasswordResetSubmit(e) {
     e.preventDefault(); showAuthMsg('', '');
-    if (!pendingPwResetContext) return showAuthMsg('Please request a 5-digit reset code first.');
-    const entered = (document.getElementById('pwResetCodeInput').value || '').trim();
+    if (!pendingPwResetContext) {
+      return showAuthMsg('Please request a 5-digit verification code first.');
+    }
+
+    const code = (document.getElementById('pwResetCode')?.value || '').trim();
+    if (!/^\d{5}$/.test(code)) {
+      return showAuthMsg('Please enter the exact 5-digit numeric code sent to your email or phone.');
+    }
+
     const newPw = document.getElementById('pwResetNewPw').value;
     const confirmPw = document.getElementById('pwResetConfirmPw').value;
-    if (!/^\d{5}$/.test(entered)) return showAuthMsg('Please enter the valid 5-digit numeric verification code.');
-    if (entered !== pendingPwResetContext.code) return showAuthMsg('Incorrect 5-digit verification code. Please try again.');
     const pwErr = validatePasswordPolicy(newPw);
     if (pwErr) return showAuthMsg(pwErr);
     if (newPw !== confirmPw) return showAuthMsg('New password and confirmation do not match.');
 
-    if (sb && currentUser) {
-      const { error } = await sb.auth.updateUser({ password: newPw });
-      if (error) return showAuthMsg('Could not update password: ' + error.message);
+    const btn = document.getElementById('pwResetSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+
+    try {
+      if (sb) {
+        const { data, error } = await sb.functions.invoke('password-reset-otp', {
+          body: {
+            action: 'verify',
+            target: pendingPwResetContext.target,
+            code,
+            newPassword: newPw
+          }
+        });
+        if (error) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
+          return showAuthMsg('Verification failed: ' + error.message);
+        }
+        if (!data?.ok) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
+          return showAuthMsg(data?.error || 'Invalid or expired 5-digit code.');
+        }
+      }
+      await logAuditEvent('PASSWORD_RESET_COMPLETED', `Password reset via 5-digit code for ${pendingPwResetContext.target}`);
+      pendingPwResetContext = null;
+      clearFailedLogins();
+      switchAuthTab('signin');
+      showAuthMsg('', 'Password updated successfully! You can now sign in with your new password.');
+    } catch (err) {
+      showAuthMsg('Error updating password: ' + (err?.message || 'Unknown error'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
     }
-    const target = pendingPwResetContext.target;
-    pendingPwResetContext = null;
-    clearFailedLogins();
-    await logAuditEvent('PASSWORD_RESET_COMPLETED', `Password updated for ${target}`);
-    switchAuthTab('signin');
-    showAuthMsg('', '🎉 Your password has been updated successfully! Please sign in with your new password.');
   }
 
   async function handleSignOut() {
@@ -2023,9 +2128,30 @@
     toast('Profile saved!'); render();
   }
 
+  function attachAuthListener() {
+    if (!sb) return;
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session?.user) {
+        isPasswordRecoveryMode = true;
+        currentUser = { id: session.user.id, email: session.user.email };
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('appShell').style.display = 'none';
+        openPasswordResetFlow();
+        showAuthMsg('', 'Recovery link verified. Enter your new password below.');
+      }
+    });
+  }
+
   (async function bootstrap() {
-    syncSchoolDropdowns(); await loadSchoolsFromSupabase();
-    if (sb) { const { data } = await sb.auth.getSession(); if (data?.session?.user) await onSessionReady(data.session.user); }
+    syncSchoolDropdowns();
+    await loadSchoolsFromSupabase();
+    attachAuthListener();
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user && !isPasswordRecoveryMode) {
+        await onSessionReady(data.session.user);
+      }
+    }
   })();
 </script>
 </body>
