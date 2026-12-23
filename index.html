@@ -1542,20 +1542,10 @@
     if (!phCheck.ok) return { ok: false, error: phCheck.error };
 
     if (!sb) return { ok: false, error: 'Cannot look up phone numbers without Supabase.' };
-    const { data, error } = await sb
-      .from('profiles')
-      .select('email')
-      .eq('phone', phCheck.phone)
-      .limit(1)
-      .maybeSingle();
-
-    if (error || !data?.email) {
-      return {
-        ok: false,
-        error: 'No email is linked to that +237 phone number. Enter your registered email address instead.'
-      };
-    }
-    return { ok: true, email: data.email };
+    return {
+      ok: false,
+      error: 'Phone lookup is disabled before sign-in for privacy. Enter your registered email address instead.'
+    };
   }
 
   function onPublicSchoolChange(val) {
