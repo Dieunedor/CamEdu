@@ -851,7 +851,7 @@
   function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
 
-  /* ===== NEW: FILE ATTACHMENT HELPER FOR PERMITTED ROLES / TARGET AUDIENCE ===== */
+  /* ===== FILE UPLOAD, SIGNED URL HYDRATION & CHIPS ===== */
   function readFilesAsAttachments(fileList) {
     const files = Array.from(fileList || []);
     return Promise.all(files.map(f => new Promise(resolve => {
@@ -867,15 +867,40 @@
     })));
   }
 
+  async function uploadFilesToStorage(fileList, folder, schoolCode = 'GENERAL') {
+    const files = Array.from(fileList || []);
+    if (!files.length) return [];
+    if (!sb) return readFilesAsAttachments(fileList);
+
+    const uploaded = [];
+    for (const f of files) {
+      const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const path = `${folder}/${schoolCode || 'GENERAL'}/${safeName}`;
+      const { error } = await sb.storage.from('camEdu-uploads').upload(path, f, { upsert: false });
+      if (error) throw new Error(`Upload failed for ${f.name}: ${error.message}`);
+      uploaded.push({ name: f.name, type: f.type || 'application/octet-stream', size: f.size || 0, path });
+    }
+    return uploaded;
+  }
+
+  async function hydrateAttachmentUrls(list) {
+    if (!Array.isArray(list) || !list.length || !sb) return list || [];
+    return Promise.all(list.map(async item => {
+      if (typeof item === 'string' || !item.path || item.dataUrl) return item;
+      const { data } = await sb.storage.from('camEdu-uploads').createSignedUrl(item.path, 3600);
+      return { ...item, signedUrl: data?.signedUrl || '' };
+    }));
+  }
+
   function renderAttachmentChips(list) {
     if (!Array.isArray(list) || !list.length) return '<small style="color:#64748b;">None</small>';
     return `<div class="att-chip-list">` + list.map(item => {
       if (typeof item === 'string') return `<span class="att-chip">📎 ${item}</span>`;
       const name = item.name || 'Attachment';
-      if (item.dataUrl) {
-        return `<a class="att-chip" href="${item.dataUrl}" download="${name}" target="_blank" rel="noopener" title="View or download ${name}">📎 ${name}</a>`;
-      }
-      return `<span class="att-chip">📎 ${name}</span>`;
+      const href = item.signedUrl || item.dataUrl || '';
+      return href
+        ? `<a class="att-chip" href="${href}" download="${name}" target="_blank" rel="noopener" title="View or download ${name}">📎 ${name}</a>`
+        : `<span class="att-chip">📎 ${name}</span>`;
     }).join('') + `</div>`;
   }
 
@@ -916,7 +941,6 @@
   let inactivityTimer = null;
   let pendingAupUser = null;
 
-  /* ===== 2. FAILED LOGIN WARNING (AFTER 3 ATTEMPTS) ===== */
   function getLockoutState() { return store.get('ce54_lockout', { fails: 0, lockedUntil: 0 }); }
   function recordFailedLogin() {
     const st = getLockoutState();
@@ -1166,7 +1190,6 @@
   function canEditSubjectScore(subjectName) { return subjectName ? assignedSubjects().some(s => s.toLowerCase() === String(subjectName).toLowerCase()) : false; }
   function isTeacherAssignedTo(level) { const cls = assignedClasses(); return !cls.length ? state.role !== 'teacher' : cls.includes(level); }
   function isStaff() { return state.role !== 'student'; }
-  /* 3. Student admission & teacher job applications strictly accessible to Principal, Head Teacher & Secretary / IT */
   function canAdmit() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageTeacherApps() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
   function canManageInvites() { return ['super_admin', 'principal', 'headteacher', 'secretary'].includes(state.role); }
@@ -1313,7 +1336,7 @@
   }
   function copyShareText() { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(window._lastShareMsg || '').then(() => toast('Message copied!')); closeModal('shareModal'); }
 
-  function getAdmittedList() { return schoolAdmissions().filter(a => a.status === 'Admitted'); }
+  function getAdmittedList() { return schoolAdmissions().filter(a => a.status === 'Admitted' || a.status === 'accepted'); }
   function exportAdmittedExcel() {
     const admitted = getAdmittedList(); if (!admitted.length) return toast('No admitted pupils/students to export yet.');
     const sch = getSchool(), cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (dd/mm/yyyy)'];
@@ -1462,24 +1485,52 @@
     saveAll(); toast('Syllabus topic added.'); render();
   }
   function updateSyllabusStatus(id, status) { const it = syllabusItems.find(x => x.id === id); if (it) { it.status = status; saveAll(); render(); } }
+
   async function uploadToSyllabusLibrary(e) {
     e.preventDefault();
     const title = document.getElementById('libTitle').value.trim();
+    const subject = document.getElementById('libSubj').value.trim();
+    const classLevel = document.getElementById('libClass').value;
+    const category = document.getElementById('libCat').value;
     const fileInput = document.getElementById('libFile');
-    const attachments = await readFilesAsAttachments(fileInput?.files);
-    syllabusLibrary.unshift({
+    const sch = getSchool(state.schoolId);
+    let attachments = [];
+    try {
+      attachments = await uploadFilesToStorage(fileInput?.files, 'syllabus', sch.code || state.schoolId);
+    } catch (err) {
+      return toast(err.message || 'Syllabus upload failed.');
+    }
+    const row = {
       id: 'LIB-' + Date.now(),
       schoolId: state.schoolId,
       title,
-      subject: document.getElementById('libSubj').value.trim(),
-      classLevel: document.getElementById('libClass').value,
-      category: document.getElementById('libCat').value,
+      subject,
+      classLevel,
+      category,
       fileName: attachments[0]?.name || 'Attached_Plan.pdf',
       attachments,
       teacherName: currentUser.name,
       date: todayISO(),
       views: 0
-    });
+    };
+    if (sb) {
+      const { data, error } = await sb.from('syllabus_library').insert([{
+        school_id: state.schoolId || null,
+        title,
+        subject,
+        class_level: classLevel,
+        category,
+        file_name: row.fileName,
+        attachments,
+        teacher_name: currentUser.name
+      }]).select().single();
+      if (error) {
+        console.warn('Syllabus library DB insert:', error.message);
+      } else if (data?.id) {
+        row.id = data.id;
+      }
+    }
+    syllabusLibrary.unshift(row);
     saveAll(); toast(`Uploaded "${title}"!`); render();
   }
 
@@ -1560,18 +1611,44 @@
     const sch = sel === 'OTHER' ? { id: 'SCH-CUST-' + Date.now(), name: customName, code: 'CUSTOM', type: 'secondary' } : getSchool(sel), prim = isPrimOrNursType(sch.type);
     const ref = 'ADM-2026-' + Math.floor(1000 + Math.random() * 9000);
     const fullName = [titleCaseName(document.getElementById('pubFirstName').value), titleCaseName(document.getElementById('pubMiddleName').value), titleCaseName(document.getElementById('pubLastName').value)].filter(Boolean).join(' ');
-    const docAttachments = await readFilesAsAttachments(document.getElementById('pubDocs')?.files);
+    const btn = document.getElementById('pubApplyBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Uploading & Submitting...'; }
+    let docAttachments = [];
+    try {
+      docAttachments = await uploadFilesToStorage(document.getElementById('pubDocs')?.files, 'admissions', sch.code || sch.id);
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Submit Admission Request'; }
+      return showAuthMsg(err.message || 'Document upload failed.');
+    }
     const payload = {
       ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name: fullName,
       sex: document.getElementById('pubSex').value, dob: document.getElementById('pubDob').value,
       level: document.getElementById('pubLvl').value, category: prim ? '' : document.getElementById('pubCat').value,
       stream: prim ? '' : document.getElementById('pubSeries').value, guardian: titleCaseName(document.getElementById('pubGuard').value),
       phone: phCheck.phone, documents: docAttachments, routedTo: ['Principal', 'Head Teacher', 'Secretary / IT'],
-      status: 'Pending', date: todayISO()
+      status: 'pending', date: todayISO()
     };
     if (sb) {
-      const { error } = await sb.from('admissions').insert([{ ref: payload.ref, school_code: payload.schoolCode, school_name: payload.schoolName, applicant_name: payload.name, sex: payload.sex, dob: payload.dob || null, level: payload.level, category: payload.category, stream: payload.stream, guardian_name: payload.guardian, guardian_phone: payload.phone, status: 'Pending' }]);
+      const { error } = await sb.from('admissions').insert([{
+        school_id: sel === 'OTHER' ? null : sch.id,
+        ref: payload.ref,
+        school_code: payload.schoolCode,
+        school_name: payload.schoolName,
+        applicant_name: payload.name,
+        sex: payload.sex,
+        dob: payload.dob || null,
+        level: payload.level,
+        category: payload.category,
+        stream: payload.stream,
+        guardian_name: payload.guardian,
+        guardian_phone: payload.phone,
+        documents: docAttachments,
+        status: 'pending'
+      }]);
+      if (btn) { btn.disabled = false; btn.textContent = 'Submit Admission Request'; }
       if (error) return showAuthMsg('Could not submit online: ' + error.message);
+    } else if (btn) {
+      btn.disabled = false; btn.textContent = 'Submit Admission Request';
     }
     admissions.unshift(payload); saveAll();
     document.getElementById('publicApplyForm').reset();
@@ -1585,7 +1662,15 @@
     const phCheck = validateCameroonPhone(document.getElementById('teachPhone').value);
     if (!phCheck.ok) return showAuthMsg(phCheck.error);
     const sch = getSchool(schId);
-    const docAttachments = await readFilesAsAttachments(document.getElementById('teachDocs')?.files);
+    const btn = document.getElementById('teachApplyBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Uploading & Submitting...'; }
+    let docAttachments = [];
+    try {
+      docAttachments = await uploadFilesToStorage(document.getElementById('teachDocs')?.files, 'teacher-apps', sch.code || sch.id);
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Submit Teaching Application'; }
+      return showAuthMsg(err.message || 'Document upload failed.');
+    }
     const app = {
       id: 'TAPP-' + Date.now(),
       ref: 'TCH-2026-' + Math.floor(1000 + Math.random() * 9000),
@@ -1608,8 +1693,8 @@
     };
     if (sb) {
       const { error: teachErr } = await sb.from('teacher_applications').insert([{
-        ref: app.ref,
         school_id: sch.id === 'OTHER' ? null : sch.id,
+        ref: app.ref,
         school_code: app.schoolCode,
         school_name: app.schoolName,
         full_name: app.fullName,
@@ -1621,11 +1706,12 @@
         experience_years: app.experienceYears,
         employment_type: app.employmentType,
         summary: app.summary,
-        attachments: docAttachments.map(d => ({ name: d.name, type: d.type, size: d.size })),
+        attachments: docAttachments,
         status: 'Pending Review'
       }]);
       if (teachErr) console.warn('Teacher application DB insert:', teachErr.message);
     }
+    if (btn) { btn.disabled = false; btn.textContent = 'Submit Teaching Application'; }
     teacherApplications.unshift(app);
     saveAll();
     document.getElementById('publicTeachForm').reset();
@@ -1684,8 +1770,6 @@
     const pwErr = validatePasswordPolicy(password);
     if (pwErr) return showAuthMsg(pwErr);
 
-    const rule = INVITE_CODE_RULES[selectedRole];
-    const mappedRole = rule ? rule.dbRole : selectedRole;
     const btn = document.getElementById('signUpBtn');
     btn.disabled = true;
     btn.textContent = 'Verifying code...';
@@ -1854,6 +1938,69 @@
     switchAuthTab('signin');
   }
 
+  async function syncSchoolSubmissionsFromSupabase() {
+    if (!sb || !state.schoolId) return;
+    const sch = getSchool(state.schoolId);
+
+    const { data: admRows } = await sb.from('admissions')
+      .select('*')
+      .or(`school_code.eq.${sch.code || ''},school_name.eq.${sch.name}`)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(admRows)) {
+      admissions = await Promise.all(admRows.map(async r => ({
+        ref: r.ref, schoolId: state.schoolId, schoolName: r.school_name, schoolCode: r.school_code,
+        name: r.applicant_name, sex: r.sex, dob: r.dob, level: r.level, category: r.category,
+        stream: r.stream, guardian: r.guardian_name, phone: r.guardian_phone,
+        documents: await hydrateAttachmentUrls(r.documents || []),
+        status: r.status || 'pending', date: (r.created_at || '').slice(0, 10)
+      })));
+    }
+
+    const { data: teachRows } = await sb.from('teacher_applications')
+      .select('*')
+      .eq('school_name', sch.name)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(teachRows)) {
+      teacherApplications = await Promise.all(teachRows.map(async r => ({
+        id: r.id, ref: r.ref, schoolId: state.schoolId, schoolCode: r.school_code, schoolName: r.school_name,
+        fullName: r.full_name, phone: r.phone, email: r.email, qualification: r.qualification,
+        subjects: r.subjects, levels: r.levels, experienceYears: r.experience_years,
+        employmentType: r.employment_type, summary: r.summary,
+        attachments: await hydrateAttachmentUrls(r.attachments || []),
+        status: r.status || 'Pending Review', date: (r.created_at || '').slice(0, 10)
+      })));
+    }
+
+    const { data: annRows } = await sb.from('announcements')
+      .select('*')
+      .eq('school_id', state.schoolId)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(annRows)) {
+      announcements = await Promise.all(annRows.map(async r => ({
+        id: r.id, schoolId: state.schoolId, author: r.author_name || r.author || 'Staff',
+        role: r.role || '', audience: r.audience || 'All',
+        date: (r.created_at || r.date || '').slice(0, 10),
+        text: r.body || r.text || '',
+        attachments: await hydrateAttachmentUrls(r.attachments || [])
+      })));
+    }
+
+    const { data: libRows } = await sb.from('syllabus_library')
+      .select('*')
+      .eq('school_id', state.schoolId)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(libRows)) {
+      syllabusLibrary = await Promise.all(libRows.map(async r => ({
+        id: r.id, schoolId: state.schoolId, title: r.title, subject: r.subject,
+        classLevel: r.class_level, category: r.category, fileName: r.file_name,
+        attachments: await hydrateAttachmentUrls(r.attachments || []),
+        teacherName: r.teacher_name, date: (r.created_at || '').slice(0, 10), views: 0
+      })));
+    }
+
+    saveAll();
+  }
+
   async function onSessionReady(user) {
     const meta = user.user_metadata || {}; let profile = null;
     if (sb) { const { data } = await sb.from('profiles').select('role, school_id, full_name, status').eq('id', user.id).single(); profile = data; currentProfile = data; }
@@ -1863,6 +2010,7 @@
     if (sb && resolvedSchoolId) { const { data: schoolRow } = await sb.from('schools').select('*').eq('id', resolvedSchoolId).single(); if (schoolRow) currentSchool = normalizeSchoolRow(schoolRow); }
     currentUser = { id: user.id, email: user.email, name: resolvedName, phone: meta.phone || '', role: resolvedRole, schoolId: resolvedSchoolId };
     state.role = currentUser.role; state.schoolId = resolvedSchoolId; state.scoreSubject = assignedSubjects()[0] || '';
+    await syncSchoolSubmissionsFromSupabase();
     document.getElementById('authScreen').style.display = 'none'; document.getElementById('appShell').style.display = 'flex';
     const sch = getSchool(); document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
     if (canManageInvites()) loadInviteCodes(); resetInactivityTimer(); render();
@@ -1969,7 +2117,7 @@
       const showSensitive = canViewSensitiveDashboardStats();
       el.innerHTML = `<div class="grid grid-4">
         ${showSensitive ? `<div class="card stat-card-blue"><div class="stat-label">${lts} Enrolled</div><div class="stat-value">${list.length}</div></div>` : ''}
-        <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${schoolAdmissions().filter(a=>a.status==='Pending').length}</div></div>
+        <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value" style="color:#b45309;">${schoolAdmissions().filter(a=>a.status==='Pending' || a.status==='pending').length}</div></div>
         <div class="card stat-card-red"><div class="stat-label">Discipline Logs</div><div class="stat-value" style="color:var(--danger);">${discipline.filter(d=>d.schoolId===state.schoolId).length}</div></div>
         ${showSensitive ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="font-size:1.22rem;color:#0d9488;">${totalFees.toLocaleString()} XAF</div></div>` : ''}
       </div><div class="card"><h3>Active School Letterhead (${sch.name})</h3>${wrapDocSheet('PREVIEW HEADER BANNER', `<p style="font-size:9px;color:#475569;">Isolated to <strong>${sch.name}</strong> (${sch.type.toUpperCase()}).</p>`, sch)}</div>`;
@@ -1992,7 +2140,7 @@
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch), filteredAdm = schoolAdmissions().filter(a => state.admFilter === 'ALL' || a.status === state.admFilter), admittedCount = getAdmittedList().length;
       el.innerHTML = `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${schoolAdmissions().length})</button><button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button></div>
-        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${renderAttachmentChips(a.documents)}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${a.status==='Admitted'?'badge-ok':a.status==='Rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${a.status!=='Admitted'?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${a.status==='Admitted'?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
+        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); const isAdmitted = a.status === 'Admitted' || a.status === 'accepted'; return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${renderAttachmentChips(a.documents)}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${isAdmitted?'badge-ok':a.status==='Rejected' || a.status==='rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${!isAdmitted?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${isAdmitted?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'academics') {
       el.innerHTML = `<div class="tab-bar no-print">
@@ -2062,7 +2210,7 @@
       if (state.role === 'student') state.opsTab = 'announcements';
       el.innerHTML = `${isStaff() ? `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-emerald ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button><button type="button" class="tab-btn tab-purple ${state.opsTab==='rollmatrix'?'active':''}" onclick="state.opsTab='rollmatrix';render();">📊 Bi-Weekly Roll Call</button><button type="button" class="tab-btn tab-blue ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements</button></div>` : ''}<div id="opsMount"></div>`;
       const m = document.getElementById('opsMount');
-      if (state.opsTab === 'announcements') m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name})</h3><div class="form-group"><label>Audience</label><select id="annAud"><option>All</option><option>Staff Only</option></select></div><div class="form-group"><label>Message</label><textarea id="annTxt" rows="6" style="width:100%;"></textarea></div><div class="form-group"><label>Attach Files (Optional — visible to target audience)</label><input type="file" id="annDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></div><button type="button" class="btn btn-primary" onclick="postAnn()">Post Announcement</button></div>` : ''}<div class="card">${schoolAnnouncements().map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p>${a.attachments?.length ? `<div style="margin-top:6px;">${renderAttachmentChips(a.attachments)}</div>` : ''}</div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
+      if (state.opsTab === 'announcements') m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Send Announcement (${sch.name})</h3><div class="form-group"><label>Audience</label><select id="annAud"><option>All</option><option>Staff Only</option></select></div><div class="form-group"><label>Message</label><textarea id="annTxt" rows="6" style="width:100%;"></textarea></div><div class="form-group"><label>Attach Files (Optional — visible to target audience)</label><input type="file" id="annDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx" /></div><button type="button" class="btn btn-primary" id="postAnnBtn" onclick="postAnn()">Post Announcement</button></div>` : ''}<div class="card">${schoolAnnouncements().map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${a.author}</strong> <span class="badge ${a.audience==='All'?'badge-ok':'badge-warn'}">${a.audience}</span> <small>${formatDateCM(a.date)}</small><p style="margin-top:4px;white-space:pre-wrap;">${a.text}</p>${a.attachments?.length ? `<div style="margin-top:6px;">${renderAttachmentChips(a.attachments)}</div>` : ''}</div>`).join('') || '<p style="color:var(--muted);">No announcements yet.</p>'}</div>`;
       else if (state.opsTab === 'rollmatrix') {
         const lvls = state.role === 'teacher' ? assignedClasses() : [...new Set([...(isPrimary() ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...list.map(s=>s.level)])], activeLvl = lvls.includes(state.rollClass) ? state.rollClass : (lvls[0] || 'ALL'), rollStudents = list.filter(s => activeLvl === 'ALL' || s.level === activeLvl), dates = getRecentDatesISO(14);
         m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;"><div style="display:flex;gap:10px;flex-wrap:wrap;"><input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /><select onchange="state.rollClass=this.value;render();">${lvls.map(l=>`<option ${activeLvl===l?'selected':''}>${l}</option>`).join('')}</select></div><button type="button" class="btn btn-emerald" onclick="submitBiWeeklyRollCall('${activeLvl}')">📤 Send 2-Week Roll Call</button></div><div class="card"><h3>Matrix — ${activeLvl}</h3><div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates.map(d=>`<th style="text-align:center;font-size:0.66rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}<th>P/A/L</th></tr></thead><tbody>${rollStudents.map(s => { let p=0,a=0,l=0; const cells = dates.map(d => { const st = getRollStatus(s.id, s.level, d); if (st==='P') p++; else if (st==='A') a++; else l++; return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join(''); return `<tr><td><strong>${s.name}</strong></td>${cells}<td><strong>${p}P/${a}A/${l}L</strong></td></tr>`; }).join('') || `<tr><td colspan="${dates.length+2}" style="text-align:center;">No learners.</td></tr>`}</tbody></table></div></div>`;
@@ -2091,22 +2239,51 @@
     if (status === 'Admitted' && !students.find(s => s.name === a.name && s.schoolId === a.schoolId)) students.push({ id: (isPrimary(getSchool(a.schoolId))?'PU-':'ST-') + Math.floor(400+Math.random()*500), schoolId: a.schoolId, name: a.name, sex: a.sex, category: a.category, level: a.level, stream: a.stream, guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(a.schoolId), feeBreakdown: { ...getFeeStandards(a.schoolId) }, subjects: [] });
     saveAll(); toast(`${a.name} marked as ${status}.`); render();
   }
+
   async function postAnn() {
     const txt = document.getElementById('annTxt').value.trim();
     if (!txt) return;
-    const attachments = await readFilesAsAttachments(document.getElementById('annDocs')?.files);
-    announcements.unshift({
+    const audience = document.getElementById('annAud').value;
+    const sch = getSchool(state.schoolId);
+    const btn = document.getElementById('postAnnBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Posting...'; }
+    let attachments = [];
+    try {
+      attachments = await uploadFilesToStorage(document.getElementById('annDocs')?.files, 'announcements', sch.code || state.schoolId);
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Post Announcement'; }
+      return toast(err.message || 'Attachment upload failed.');
+    }
+    const row = {
       id: Date.now(),
       schoolId: state.schoolId,
       author: currentUser.name,
       role: roleLabel(),
-      audience: document.getElementById('annAud').value,
+      audience,
       date: todayISO(),
       text: txt,
       attachments
-    });
+    };
+    if (sb) {
+      const { data, error } = await sb.from('announcements').insert([{
+        school_id: state.schoolId || null,
+        author_name: currentUser.name,
+        role: roleLabel(),
+        audience,
+        body: txt,
+        attachments
+      }]).select().single();
+      if (error) {
+        console.warn('Announcement DB insert:', error.message);
+      } else if (data?.id) {
+        row.id = data.id;
+      }
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'Post Announcement'; }
+    announcements.unshift(row);
     saveAll(); toast('Announcement posted!'); render();
   }
+
   function recordFee() {
     const amt = Number(document.getElementById('fAmt').value); if (!amt || amt <= 0) return toast('Enter a valid amount.');
     const s = students.find(x => x.id === document.getElementById('fStu')?.value); if (!s) return toast('Select a learner.');
