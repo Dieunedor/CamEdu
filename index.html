@@ -568,7 +568,7 @@
               <option value="Female">Female</option>
             </select>
           </div>
-          <div class="form-group"><label>Date of Birth (dd/mm/yyyy)</label><input type="date" id="pubDob" /></div>
+          <div class="form-group"><label>Date of Birth (dd/mm/yy)</label><input type="date" id="pubDob" /></div>
           <div class="form-group"><label id="pubLvlLbl">Class / Level *</label><select id="pubLvl" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubCatWrap"><label>Section / Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubSeriesWrap"><label>Series / Specialty *</label><select id="pubSeries" onchange="document.getElementById('pubCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')"></select></div>
@@ -841,12 +841,20 @@
   function formatDateCM(input) {
     if (!input) return '—';
     const str = String(input).trim();
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) return str;
+    if (/^\d{2}\/\d{2}\/\d{2}$/.test(str)) return str;
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+      const [d, m, y] = str.split('/');
+      return `${d}/${m}/${y.slice(-2)}`;
+    }
     const iso = str.slice(0, 10);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y.slice(-2)}`;
+    }
     const dt = new Date(str);
     if (isNaN(dt.getTime())) return str;
-    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    const yy = String(dt.getFullYear()).slice(-2);
+    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${yy}`;
   }
   function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
@@ -1339,7 +1347,7 @@
   function getAdmittedList() { return schoolAdmissions().filter(a => a.status === 'Admitted' || a.status === 'accepted'); }
   function exportAdmittedExcel() {
     const admitted = getAdmittedList(); if (!admitted.length) return toast('No admitted pupils/students to export yet.');
-    const sch = getSchool(), cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (dd/mm/yyyy)'];
+    const sch = getSchool(), cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (dd/mm/yy)'];
     const csv = [cols, ...admitted.map(a => [a.ref, a.name, a.sex || '', a.level, a.stream || '', a.guardian, a.phone, formatDateCM(a.date)])].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `${sch.name.replace(/[^a-z0-9]/gi, '_')}_Admission_List.csv`; a.click();
     toast(`Exported ${admitted.length} admitted ${learnersTitle().toLowerCase()} to Excel/CSV.`);
@@ -1782,12 +1790,19 @@
       return showAuthMsg('Invalid, revoked, or already-used identification code.');
     }
 
+    const resolvedSchoolId = schoolId && schoolId !== 'OTHER' ? schoolId : null;
     const { data: authData, error: signUpError } = await sb.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: name, phone, username: rawUsername }
+        data: {
+          full_name: name,
+          phone,
+          username: rawUsername,
+          role: selectedRole,
+          school_id: resolvedSchoolId
+        }
       }
     });
 
@@ -1843,18 +1858,19 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Sending code...'; }
 
     try {
-      if (sb) {
-        const { data, error } = await sb.functions.invoke('password-reset-otp', {
-          body: { action: 'request', target, channel }
-        });
-        if (error) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
-          return showAuthMsg('Could not send 5-digit code: ' + error.message);
-        }
-        if (!data?.ok) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
-          return showAuthMsg(data?.error || 'Could not send 5-digit code.');
-        }
+      if (!sb) {
+        return showAuthMsg('Supabase client is not initialized; password reset is unavailable.');
+      }
+      const { data, error } = await sb.functions.invoke('password-reset-otp', {
+        body: { action: 'request', target, channel }
+      });
+      if (error) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
+        return showAuthMsg('Could not send 5-digit code: ' + error.message);
+      }
+      if (!data?.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Send 5-Digit Code'; }
+        return showAuthMsg(data?.error || 'Could not send 5-digit code.');
       }
       pendingPwResetContext = { target, channel, requestedAt: Date.now() };
       document.getElementById('pwResetStep1').classList.add('hidden');
@@ -1893,23 +1909,24 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
 
     try {
-      if (sb) {
-        const { data, error } = await sb.functions.invoke('password-reset-otp', {
-          body: {
-            action: 'verify',
-            target: pendingPwResetContext.target,
-            code,
-            newPassword: newPw
-          }
-        });
-        if (error) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
-          return showAuthMsg('Verification failed: ' + error.message);
+      if (!sb) {
+        return showAuthMsg('Supabase client is not initialized; password reset is unavailable.');
+      }
+      const { data, error } = await sb.functions.invoke('password-reset-otp', {
+        body: {
+          action: 'verify',
+          target: pendingPwResetContext.target,
+          code,
+          newPassword: newPw
         }
-        if (!data?.ok) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
-          return showAuthMsg(data?.error || 'Invalid or expired 5-digit code.');
-        }
+      });
+      if (error) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
+        return showAuthMsg('Verification failed: ' + error.message);
+      }
+      if (!data?.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify Code & Update Password'; }
+        return showAuthMsg(data?.error || 'Invalid or expired 5-digit code.');
       }
       await logAuditEvent('PASSWORD_RESET_COMPLETED', `Password reset via 5-digit code for ${pendingPwResetContext.target}`);
       pendingPwResetContext = null;
@@ -2140,7 +2157,7 @@
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch), filteredAdm = schoolAdmissions().filter(a => state.admFilter === 'ALL' || a.status === state.admFilter), admittedCount = getAdmittedList().length;
       el.innerHTML = `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${schoolAdmissions().length})</button><button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button></div>
-        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yyyy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); const isAdmitted = a.status === 'Admitted' || a.status === 'accepted'; return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${renderAttachmentChips(a.documents)}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${isAdmitted?'badge-ok':a.status==='Rejected' || a.status==='rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${!isAdmitted?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${isAdmitted?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
+        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${sch.name}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = admissionShareMessage(a, sch).replace(/'/g, "\\'"); const isAdmitted = a.status === 'Admitted' || a.status === 'accepted'; return `<tr><td>${a.ref}</td><td><strong>${a.name}</strong>${renderAttachmentChips(a.documents)}</td><td>${a.level}</td><td>${a.guardian}<br/><small>${a.phone}</small></td><td><span class="badge ${isAdmitted?'badge-ok':a.status==='Rejected' || a.status==='rejected'?'badge-danger':'badge-warn'}">${a.status}</span></td><td style="white-space:nowrap;">${!isAdmitted?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${a.ref}','Admitted')">Approve</button>`:''}${isAdmitted?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${a.name.replace(/'/g,"\\'")}',message:'${msg}',phone:'${a.phone}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'academics') {
       el.innerHTML = `<div class="tab-bar no-print">
