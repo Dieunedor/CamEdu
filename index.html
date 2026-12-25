@@ -36,6 +36,7 @@
   <meta property="og:type" content="website" />
   <!-- Supabase JS Client v2 (Production) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       /* Concept 2: Deep Royal Atlantic */
@@ -418,7 +419,8 @@
       .content { padding: 0 !important; max-width: none !important; }
       .modal-bg.open { position: static; background: none; padding: 0; display: block !important; width: auto; height: auto; }
       .modal-box { max-width: none; max-height: none; box-shadow: none; padding: 0; overflow: visible; width: 100%; }
-      .doc-sheet { margin: 0 0 6px 0; }
+      .doc-sheet { margin: 0 0 6px 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .doc-banner, .lh-box, .doc-table th, .doc-logo-img, svg { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
   </style>
 </head>
@@ -454,9 +456,9 @@
       <!-- SIGN IN FORM -->
       <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="off">
         <div class="form-group">
-          <label>Registered Email Address *</label>
-          <input type="email" id="loginEmail" required placeholder="name@school.cm" value="" autocomplete="off" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Sign in with your registered <strong>email address</strong>.</small>
+          <label>Registered Email or Phone (+2376*****) *</label>
+          <input type="text" id="loginEmail" required placeholder="your email or +2376*****" value="" autocomplete="off" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Sign in with your registered <strong>email address</strong> or <strong>+2376***** phone number</strong> (accepts +2376*****, 2376*****, or 6*****).</small>
         </div>
         <div class="form-group">
           <label>Password *</label>
@@ -515,13 +517,13 @@
           <small class="invite-code-hint" id="regInviteCodeHint"></small>
         </div>
         <div class="form-group">
-          <label>Username: +2376XXXXXXXX or Email *</label>
-          <input type="text" id="regUsername" required placeholder="+2376XXXXXXXX or name@school.cm" value="+237" onfocus="if(this.value==='')this.value='+237';" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using either this <strong>+2376XXXXXXXX number</strong> or your <strong>email address</strong>.</small>
+          <label>Username: +2376***** or Email *</label>
+          <input type="text" id="regUsername" required placeholder="your email or +2376*****" value="+237" onfocus="if(this.value==='')this.value='+237';" />
+          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">You can sign in using either this <strong>+2376***** number</strong> (+2376*****, 2376*****, or 6*****) or your <strong>email address</strong>.</small>
         </div>
         <div class="form-group">
           <label>Contact Email (optional if using +237 phone above)</label>
-          <input type="email" id="regEmail" placeholder="name@school.cm" />
+          <input type="text" id="regEmail" placeholder="your email or +2376*****" />
         </div>
         <div class="form-group">
           <label>Password (any 6+ characters) *</label>
@@ -540,8 +542,8 @@
           </p>
           <div id="pwResetStep1" style="text-align:left;">
             <div class="form-group">
-              <label>Registered Email or Phone (+2376XXXXXXXX) *</label>
-              <input type="text" id="pwResetTarget" placeholder="name@school.cm or +2376XXXXXXXX" />
+              <label>Registered Email or Phone (+2376*****) *</label>
+              <input type="text" id="pwResetTarget" placeholder="your email or +2376*****" />
             </div>
             <button type="button" class="btn btn-primary btn-block" id="pwResetSendBtn" onclick="sendPasswordReset5DigitCode()">
               Send 5-Digit Code
@@ -598,7 +600,7 @@
               <option value="Female">Female</option>
             </select>
           </div>
-          <div class="form-group"><label>Date of Birth (dd/mm/yy)</label><input type="date" id="pubDob" /></div>
+          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="date" id="pubDob" /></div>
           <div class="form-group"><label id="pubLvlLbl">Class / Level *</label><select id="pubLvl" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubCatWrap"><label>Section / Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubSeriesWrap"><label>Series / Specialty *</label><select id="pubSeries" onchange="document.getElementById('pubCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')"></select></div>
@@ -743,12 +745,16 @@
   <!-- DOCUMENT PREVIEW MODAL -->
   <div class="modal-bg" id="docModal">
     <div class="modal-box">
-      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
         <h3 style="color:var(--primary);" id="docModalTitle">Document Preview</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="docModalWaBtn" onclick="shareCurrentDocViaWhatsAppPDF()">💬 WhatsApp PDF</button>
           <button type="button" class="btn btn-emerald btn-sm" onclick="window.print()">Print / Save PDF</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('docModal')">Close</button>
         </div>
+      </div>
+      <div class="no-print" style="font-size:0.74rem;color:#0f766e;background:#f0fdfa;border:1px solid #5eead4;border-radius:7px;padding:6px 10px;margin-bottom:10px;">
+        💡 <strong>Tip:</strong> When printing or saving as PDF, please keep <strong>Background graphics</strong> enabled in your browser print settings so letterhead colors and logos appear accurately.
       </div>
       <div id="docModalBody"></div>
     </div>
@@ -928,32 +934,54 @@
     return String(str || '').trim().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
   }
 
+  function normalizeCameroonPhone(raw) {
+    let cleaned = String(raw || '').replace(/[\s\-()]/g, '');
+    if (!cleaned) return '';
+    if (/^6\d{8}$/.test(cleaned)) cleaned = '+237' + cleaned;
+    else if (/^2376\d{8}$/.test(cleaned)) cleaned = '+' + cleaned;
+    return cleaned;
+  }
+
   function validateCameroonPhone(raw) {
-    const cleaned = String(raw || '').replace(/[\s\-()]/g, '');
-    if (!cleaned) return { ok: false, error: 'Phone number is required (+2376XXXXXXXX).' };
+    const cleaned = normalizeCameroonPhone(raw);
+    if (!cleaned) return { ok: false, error: 'Phone number is required (+2376*****, 2376*****, or 6*****).' };
     if (!/^\+2376\d{8}$/.test(cleaned)) {
-      return { ok: false, error: 'Invalid phone number. It must start with +237 followed by 6 and contain exactly 9 digits after +237 (e.g. +237671234567).' };
+      return { ok: false, error: 'Invalid phone number. Accepts +2376*****, 2376*****, or 6***** (9 digits starting with 6, e.g. +237671234567).' };
     }
     return { ok: true, phone: cleaned };
+  }
+
+  function phoneToSyntheticEmail(phone) {
+    const norm = normalizeCameroonPhone(phone);
+    return `${norm.replace(/^\+/, '')}@phone.camedu.local`;
+  }
+
+  function maskSyntheticEmail(emailOrPhone, fallbackPhone = '') {
+    const raw = String(emailOrPhone || '').trim();
+    if (raw.toLowerCase().endsWith('@phone.camedu.local')) {
+      if (fallbackPhone) return fallbackPhone;
+      const digits = raw.split('@')[0].replace(/\D/g, '');
+      return digits ? `+${digits}` : '—';
+    }
+    return raw || fallbackPhone || '—';
   }
 
   function formatDateCM(input) {
     if (!input) return '—';
     const str = String(input).trim();
-    if (/^\d{2}\/\d{2}\/\d{2}$/.test(str)) return str;
-    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) return str;
+    if (/^\d{2}\/\d{2}\/\d{2}$/.test(str)) {
       const [d, m, y] = str.split('/');
-      return `${d}/${m}/${y.slice(-2)}`;
+      return `${d}/${m}/20${y}`;
     }
     const iso = str.slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
       const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y.slice(-2)}`;
+      return `${d}/${m}/${y}`;
     }
     const dt = new Date(str);
     if (isNaN(dt.getTime())) return str;
-    const yy = String(dt.getFullYear()).slice(-2);
-    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${yy}`;
+    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
   }
   function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
@@ -1397,7 +1425,7 @@
     const fullName = (currentUser && currentUser.name) ? currentUser.name : 'User';
     greetEl.innerHTML = `Hello <strong>${esc(fullName)}</strong>`;
     const now = new Date();
-    const dStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    const dStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     dtEl.textContent = `${dStr}, ${tStr}`;
   }
@@ -1508,13 +1536,71 @@
     store.set('ce55_payroll_records', payrollRecords); store.set('ce55_events', schoolEvents); store.set('ce55_avatars', userAvatars); store.set('ce55_roll_submissions', rollCallSubmissions);
   }
 
-  function openShareModal({ title, description, message, phone = '', onPrint = null }) {
+  let _currentDocMeta = { fileName: 'CamEdu_Document.pdf', message: '', phone: '' };
+
+  async function shareDocumentAsPDFViaWhatsApp({ element, fileName = 'CamEdu_Document.pdf', message = '', phone = '' }) {
+    const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    if (typeof html2pdf === 'undefined' || !element) {
+      toast('PDF generator unavailable — opening WhatsApp instead.');
+      const phWa = waPhone(phone), enc = encodeURIComponent(message || '');
+      window.open(phWa ? `https://wa.me/${phWa}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener');
+      return;
+    }
+    toast('Generating PDF for WhatsApp...');
+    try {
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: safeFileName,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+      const pdfFile = new File([pdfBlob], safeFileName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({ title: safeFileName, text: message || '', files: [pdfFile] });
+        toast('PDF shared!');
+        return;
+      }
+      // Fallback: Download PDF + Open WhatsApp (wa.me)
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = safeFileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const phWa = waPhone(phone), enc = encodeURIComponent((message ? message + '\n\n' : '') + `[Attached PDF downloaded: ${safeFileName}]`);
+      window.open(phWa ? `https://wa.me/${phWa}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener');
+      toast('PDF downloaded! Attach it in the opened WhatsApp chat.');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      toast('Could not generate PDF: ' + (err?.message || 'Unknown error'));
+    }
+  }
+
+  function shareCurrentDocViaWhatsAppPDF() {
+    const bodyEl = document.getElementById('docModalBody');
+    const title = _currentDocMeta.fileName || (document.getElementById('docModalTitle')?.textContent || 'CamEdu_Document') + '.pdf';
+    return shareDocumentAsPDFViaWhatsApp({
+      element: bodyEl,
+      fileName: title.endsWith('.pdf') ? title : `${title}.pdf`,
+      message: _currentDocMeta.message || document.getElementById('docModalTitle')?.textContent || 'CamEdu Document',
+      phone: _currentDocMeta.phone || ''
+    });
+  }
+
+  function openShareModal({ title, description, message, phone = '', onPrint = null, onWhatsAppPdf = null }) {
     document.getElementById('shareModalTitle').textContent = title || 'Share / Export';
     document.getElementById('shareModalDesc').textContent = description || 'Choose how you would like to send or export:';
     const enc = encodeURIComponent(message || ''), phClean = cleanPhone(phone), phWa = waPhone(phone);
-    window._lastShareMsg = message || ''; window._lastSharePrint = typeof onPrint === 'function' ? onPrint : null;
+    window._lastShareMsg = message || '';
+    window._lastSharePrint = typeof onPrint === 'function' ? onPrint : null;
+    window._lastShareWaPdf = typeof onWhatsAppPdf === 'function' ? onWhatsAppPdf : null;
     document.getElementById('shareModalActions').innerHTML = `
-      <a class="btn" style="background:#0d9488;color:#fff;" href="${phWa ? `https://wa.me/${phWa}?text=${enc}` : `https://wa.me/?text=${enc}`}" target="_blank" rel="noopener" onclick="closeModal('shareModal')">💬 Send via WhatsApp</a>
+      ${onWhatsAppPdf ? `<button type="button" class="btn" style="background:#0d9488;color:#fff;" onclick="closeModal('shareModal');if(window._lastShareWaPdf)window._lastShareWaPdf();">📄 Share PDF via WhatsApp</button>` : ''}
+      <a class="btn" style="background:#0d9488;color:#fff;" href="${phWa ? `https://wa.me/${phWa}?text=${enc}` : `https://wa.me/?text=${enc}`}" target="_blank" rel="noopener" onclick="closeModal('shareModal')">💬 Send Text via WhatsApp</a>
       <a class="btn" style="background:#0284c7;color:#fff;" href="${phClean ? `sms:${phClean}?body=${enc}` : `sms:?body=${enc}`}" onclick="closeModal('shareModal')">📩 Send via SMS / Text</a>
       ${onPrint ? `<button type="button" class="btn btn-primary" onclick="closeModal('shareModal');if(window._lastSharePrint)window._lastSharePrint();">🖨 Print / Save as PDF</button>` : ''}
       <button type="button" class="btn btn-outline" onclick="copyShareText()">📋 Copy Text Message</button>
@@ -1526,7 +1612,7 @@
   function getAdmittedList() { return schoolAdmissions().filter(a => a.status === 'Admitted' || a.status === 'accepted'); }
   function exportAdmittedExcel() {
     const admitted = getAdmittedList(); if (!admitted.length) return toast('No admitted pupils/students to export yet.');
-    const sch = getSchool(), cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (dd/mm/yy)'];
+    const sch = getSchool(), cols = ['Ref', 'Name', 'Sex', 'Class / Level', 'Section / Series', 'Parent / Guardian', 'Phone', 'Date (DD/MM/YYYY)'];
     const csv = [cols, ...admitted.map(a => [a.ref, a.name, a.sex || '', a.level, a.stream || '', a.guardian, a.phone, formatDateCM(a.date)])].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `${sch.name.replace(/[^a-z0-9]/gi, '_')}_Admission_List.csv`; a.click();
     toast(`Exported ${admitted.length} admitted ${learnersTitle().toLowerCase()} to Excel/CSV.`);
@@ -1537,6 +1623,7 @@
     const body = `<table class="doc-table"><thead><tr><th>#</th><th>Ref</th><th>${lt} Name</th><th>Sex</th><th>Class / Level</th><th>Guardian</th><th>Phone</th></tr></thead><tbody>${admitted.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(a.ref)}</td><td><strong>${esc(a.name)}</strong></td><td style="text-align:center;">${esc(a.sex || '—')}</td><td>${esc(a.level)}</td><td>${esc(a.guardian)}</td><td>${esc(a.phone)}</td></tr>`).join('')}</tbody></table><p style="font-size:8.5px;margin-top:6px;"><strong>Total Admitted:</strong> ${admitted.length}</p>`;
     document.getElementById('docModalTitle').textContent = `Official Admission List — ${sch.name}`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL ADMISSION LIST (${admitted.length})`, body, sch);
+    _currentDocMeta = { fileName: `${sch.name}_Admission_List.pdf`, message: `Official Admission List — ${sch.name} (${admitted.length} admitted)`, phone: '' };
     document.getElementById('docModal').classList.add('open');
   }
   function admissionShareMessage(a, sch = getSchool()) { return `Congratulations! ${a.name} (${a.ref}) has been ADMITTED into ${a.level} at ${sch.name}. Please contact the school office for registration details.`; }
@@ -1548,6 +1635,7 @@
     const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Level:</strong> ${esc(s.level)}${s.stream ? ' — ' + esc(s.stream) : ''}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(s.guardianPhone || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><table class="doc-table"><thead><tr><th>Subject</th><th>Coef</th><th>Term ${term} Avg (/20)</th><th>Weighted</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table><div style="display:flex;justify-content:space-between;background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;"><span>Term Average: ${avg20.toFixed(2)} / 20</span><span>Grade: ${info.grade} (GPA ${info.gpa})</span><span>Remark: ${info.remark}</span></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
     document.getElementById('docModalTitle').textContent = `Report Card — ${s.name} (Term ${term})`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${term}`, body, sch);
+    _currentDocMeta = { fileName: `ReportCard_${s.name}_Term${term}.pdf`, message: `Official Term ${term} Report Card for ${s.name} (${s.level}) — Average: ${avg20.toFixed(2)}/20 (${info.grade})`, phone: s.guardianPhone || '' };
     document.getElementById('docModal').classList.add('open');
   }
 
@@ -1559,6 +1647,7 @@
     const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>ID:</strong> ${esc(s.id)}</div><div><strong>Class / Level:</strong> ${esc(s.level)}</div><div><strong>Academic Period:</strong> Term ${term}</div></div><table class="doc-table"><thead><tr><th>Subject</th><th>Coef</th><th>Score (/20)</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${(s.subjects || []).map(sub => { const a = termAvgForSubject(sub, term), g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(a); return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${sub.coef || 1}</td><td style="text-align:center;">${a === null ? '—' : a.toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`; }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No subject scores recorded.</td></tr>'}</tbody></table><div style="background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;margin-top:6px;">Cumulative Average: ${avg20.toFixed(2)} / 20 &nbsp;|&nbsp; Grade: ${info.grade} &nbsp;|&nbsp; Decision: ${info.pass ? 'PROMOTED / QUALIFIED' : 'NEEDS REVIEW'}</div><div class="sig-row"><div class="sig-box">Secretary / Registrar</div><div class="sig-box">${leaderTitle(sch)} (Stamp &amp; Sign)</div></div>`;
     document.getElementById('docModalTitle').textContent = `Official Transcript — ${s.name}`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL ACADEMIC TRANSCRIPT — TERM ${term}`, body, sch);
+    _currentDocMeta = { fileName: `Transcript_${s.name}_Term${term}.pdf`, message: `Official Academic Transcript for ${s.name} (${s.level}) — Term ${term}`, phone: s.guardianPhone || '' };
     document.getElementById('docModal').classList.add('open');
   }
 
@@ -1568,12 +1657,21 @@
     const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;margin-bottom:10px;"><div><strong>Receipt #:</strong> ${esc(r.receiptNo)}</div><div><strong>Date:</strong> ${formatDateCM(r.date)}</div><div><strong>${lt}:</strong> ${esc(r.name)} (${esc(r.level)})</div><div><strong>Fee Component:</strong> ${esc(r.feeType)}</div><div><strong>Amount Paid:</strong> <span style="font-size:12px;color:#0d9488;font-weight:800;">${Number(r.amount).toLocaleString()} XAF</span></div><div><strong>Payment Method:</strong> ${esc(r.method)}</div><div><strong>Received By:</strong> ${esc(r.receivedBy)}</div><div><strong>Remaining Balance:</strong> ${balOf(s).toLocaleString()} XAF</div></div><div class="sig-row"><div class="sig-box">Bursar / Cashier</div><div class="sig-box">Parent / Guardian</div></div>`;
     document.getElementById('docModalTitle').textContent = `Official Fee Receipt — ${r.receiptNo}`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL FEE RECEIPT (${esc(r.receiptNo)})`, body, sch);
+    _currentDocMeta = { fileName: `Receipt_${r.receiptNo}_${r.name}.pdf`, message: `CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF on ${formatDateCM(r.date)}.`, phone: s.guardianPhone || '' };
     document.getElementById('docModal').classList.add('open');
   }
   function shareReceipt(receiptNo) {
     const r = ledger.find(x => x.receiptNo === receiptNo); if (!r) return;
     const stu = students.find(x => x.id === r.studentId) || {};
-    openShareModal({ title: `Share Receipt ${r.receiptNo}`, description: `Send receipt for ${r.name}:`, message: `CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF for ${r.feeType} on ${formatDateCM(r.date)}. Remaining Balance: ${balOf(stu).toLocaleString()} XAF.`, phone: stu.guardianPhone || '', onPrint: () => openReceiptModal(receiptNo) });
+    const msg = `CamEdu Fee Receipt ${r.receiptNo} for ${r.name} (${r.level}): Paid ${Number(r.amount).toLocaleString()} XAF for ${r.feeType} on ${formatDateCM(r.date)}. Remaining Balance: ${balOf(stu).toLocaleString()} XAF.`;
+    openShareModal({
+      title: `Share Receipt ${r.receiptNo}`,
+      description: `Send receipt for ${r.name}:`,
+      message: msg,
+      phone: stu.guardianPhone || '',
+      onPrint: () => openReceiptModal(receiptNo),
+      onWhatsAppPdf: () => { openReceiptModal(receiptNo); setTimeout(() => shareCurrentDocViaWhatsAppPDF(), 120); }
+    });
   }
 
   async function setRollStatus(studentId, level, status) {
@@ -1683,8 +1781,24 @@
     days.forEach(d => { const daySlots = slots.filter(s => s.day === d).sort((a, b) => Number(a.period) - Number(b.period)); if (daySlots.length) { lines.push(`${d}:`); daySlots.forEach(s => lines.push(`• P${s.period} (${getPeriodTimeRange(s.period, s.span, cfg)}): ${s.subject} [${s.level}] - ${s.teacher || 'Staff'}${s.room ? ' (' + s.room + ')' : ''}`)); } });
     if (lines.length <= 3) lines.push('No periods scheduled yet.'); return lines.join('\n');
   }
-  function openTimetablePrintModal() { const sch = getSchool(), title = getTTTitleLabel(); document.getElementById('docModalTitle').textContent = title; document.getElementById('docModalBody').innerHTML = wrapDocSheet(title, buildTimetableGridHTML(getFilteredTTSlots(), getTTConfig(), true), sch); document.getElementById('docModal').classList.add('open'); }
-  function openTimetableShareModal() { const title = getTTTitleLabel(), phone = state.ttView === 'teacher' ? getTTTeacherPhone(state.ttTeacherFilter) : ''; openShareModal({ title: `Share Timetable`, description: phone ? `Sending to ${state.ttTeacherFilter} (${phone}):` : 'Choose how to export or share:', message: buildTimetableShareText(getFilteredTTSlots(), getTTConfig(), title), phone, onPrint: openTimetablePrintModal }); }
+  function openTimetablePrintModal() {
+    const sch = getSchool(), title = getTTTitleLabel();
+    document.getElementById('docModalTitle').textContent = title;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(title, buildTimetableGridHTML(getFilteredTTSlots(), getTTConfig(), true), sch);
+    _currentDocMeta = { fileName: `${title.replace(/\s+/g, '_')}.pdf`, message: title, phone: state.ttView === 'teacher' ? getTTTeacherPhone(state.ttTeacherFilter) : '' };
+    document.getElementById('docModal').classList.add('open');
+  }
+  function openTimetableShareModal() {
+    const title = getTTTitleLabel(), phone = state.ttView === 'teacher' ? getTTTeacherPhone(state.ttTeacherFilter) : '';
+    openShareModal({
+      title: `Share Timetable`,
+      description: phone ? `Sending to ${state.ttTeacherFilter} (${phone}):` : 'Choose how to export or share:',
+      message: buildTimetableShareText(getFilteredTTSlots(), getTTConfig(), title),
+      phone,
+      onPrint: openTimetablePrintModal,
+      onWhatsAppPdf: () => { openTimetablePrintModal(); setTimeout(() => shareCurrentDocViaWhatsAppPDF(), 120); }
+    });
+  }
 
   function teacherSignIn(slotId) {
     const slot = schoolTTSlots().find(s => s.id === slotId); if (!slot) return;
@@ -2048,7 +2162,7 @@
     const apps = schoolTeacherApplications();
     if (!apps.length) return toast('No teaching applications to export yet.');
     const sch = getSchool();
-    const cols = ['Ref', 'Date (dd/mm/yy)', 'Full Name', 'Phone', 'Email', 'Qualification', 'Subjects', 'Levels', 'Experience (Yrs)', 'Employment Type', 'Status', 'Attachments'];
+    const cols = ['Ref', 'Date (DD/MM/YYYY)', 'Full Name', 'Phone', 'Email', 'Qualification', 'Subjects', 'Levels', 'Experience (Yrs)', 'Employment Type', 'Status', 'Attachments'];
     const rows = apps.map(a => [
       a.ref, formatDateCM(a.date), a.fullName, a.phone, a.email, a.qualification,
       a.subjects, a.levels, a.experienceYears, a.employmentType, a.status,
@@ -2108,7 +2222,7 @@
     let resolvedEmail = identifier.toLowerCase();
     if (!identifier.includes('@')) {
       const phCheck = validateCameroonPhone(identifier); if (!phCheck.ok) return showAuthMsg(phCheck.error);
-      return showAuthMsg('Phone sign-in is disabled before authentication for privacy. Please sign in with your registered email address.');
+      resolvedEmail = phoneToSyntheticEmail(phCheck.phone);
     }
     const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
     if (error) { recordFailedLogin(); return showAuthMsg(error.message); }
@@ -2129,7 +2243,8 @@
     const selectedRole = document.getElementById('regRole').value;
     const cleanCode = (document.getElementById('regInviteCode').value || '').trim().toUpperCase();
     const rawUsername = document.getElementById('regUsername').value.trim();
-    let email = document.getElementById('regEmail').value.trim();
+    let rawEmailInput = document.getElementById('regEmail').value.trim();
+    let email = '';
     let phone = '';
     const password = document.getElementById('regPassword').value;
 
@@ -2137,12 +2252,25 @@
       const phCheck = validateCameroonPhone(rawUsername);
       if (!phCheck.ok) return showAuthMsg(phCheck.error);
       phone = phCheck.phone;
-    } else if (!email) {
-      email = rawUsername;
+    } else if (!rawEmailInput) {
+      rawEmailInput = rawUsername;
     }
 
+    if (rawEmailInput) {
+      if (rawEmailInput.includes('@')) {
+        email = rawEmailInput.toLowerCase();
+      } else {
+        const phCheck2 = validateCameroonPhone(rawEmailInput);
+        if (!phCheck2.ok) return showAuthMsg(phCheck2.error);
+        if (!phone) phone = phCheck2.phone;
+      }
+    }
+
+    if (!email && phone) {
+      email = phoneToSyntheticEmail(phone);
+    }
     if (!email) {
-      return showAuthMsg('Please provide a valid email address so Supabase can confirm your account and handle password resets.');
+      return showAuthMsg('Please provide a valid email address or Cameroon +2376***** phone number.');
     }
     if (!selectedRole || !cleanCode) return showAuthMsg('Please select a role and enter your Identification Code.');
     const pwErr = validatePasswordPolicy(password);
@@ -2161,6 +2289,7 @@
     }
 
     const resolvedSchoolId = schoolId && schoolId !== 'OTHER' ? schoolId : null;
+    const isSynthetic = email.toLowerCase().endsWith('@phone.camedu.local');
     const { data: authData, error: signUpError } = await sb.auth.signUp({
       email,
       password,
@@ -2169,7 +2298,7 @@
         data: {
           full_name: name,
           phone,
-          username: rawUsername,
+          username: phone || rawUsername,
           role: selectedRole,
           school_id: resolvedSchoolId
         }
@@ -2193,7 +2322,7 @@
       openAupModal(true);
     } else {
       switchAuthTab('signin');
-      showAuthMsg('', `Account created. Check ${email} for Supabase's confirmation link, then sign in.`);
+      showAuthMsg('', isSynthetic ? `Account created with ${phone}. You can now sign in.` : `Account created. Check ${email} for Supabase's confirmation link, then sign in.`);
     }
   }
 
@@ -2533,10 +2662,10 @@
     const meta = user.user_metadata || {}; let profile = null;
     if (sb) { const { data } = await sb.from('profiles').select('role, school_id, full_name, status').eq('id', user.id).single(); profile = data; currentProfile = data; }
     const resolvedRole = (profile && profile.role) || meta.role;
-    const resolvedName = titleCaseName((profile && profile.full_name) || meta.full_name || user.email.split('@')[0]);
+    const resolvedName = titleCaseName((profile && profile.full_name) || meta.full_name || maskSyntheticEmail(user.email, meta.phone).split('@')[0]);
     const resolvedSchoolId = (profile && profile.school_id) || meta.school_id || '';
     if (sb && resolvedSchoolId) { const { data: schoolRow } = await sb.from('schools').select('*').eq('id', resolvedSchoolId).single(); if (schoolRow) currentSchool = normalizeSchoolRow(schoolRow); }
-    currentUser = { id: user.id, email: user.email, name: resolvedName, phone: meta.phone || '', role: resolvedRole, schoolId: resolvedSchoolId };
+    currentUser = { id: user.id, email: maskSyntheticEmail(user.email, meta.phone), name: resolvedName, phone: meta.phone || '', role: resolvedRole, schoolId: resolvedSchoolId };
     state.role = currentUser.role; state.schoolId = resolvedSchoolId; state.scoreSubject = assignedSubjects()[0] || '';
     await syncSchoolSubmissionsFromSupabase();
     document.getElementById('authScreen').style.display = 'none'; document.getElementById('appShell').style.display = 'flex';
@@ -2688,7 +2817,7 @@
     } else if (state.page === 'admissions') {
       const prim = isPrimary(sch), filteredAdm = schoolAdmissions().filter(a => state.admFilter === 'ALL' || a.status === state.admFilter), admittedCount = getAdmittedList().length;
       el.innerHTML = `<div class="tab-bar no-print"><button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Applicants Queue (${schoolAdmissions().length})</button><button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New Admission Form</button></div>
-        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (dd/mm/yy)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${esc(sch.name)}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = escJs(admissionShareMessage(a, sch)); const isAdmitted = a.status === 'Admitted' || a.status === 'accepted'; return `<tr><td>${esc(a.ref)}</td><td><strong>${esc(a.name)}</strong>${renderAttachmentChips(a.documents)}</td><td>${esc(a.level)}</td><td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td><td><span class="badge ${isAdmitted?'badge-ok':a.status==='Rejected' || a.status==='rejected'?'badge-danger':'badge-warn'}">${esc(a.status)}</span></td><td style="white-space:nowrap;">${!isAdmitted?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Admitted')">Approve</button>`:''}${isAdmitted?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${escJs(a.name)}',message:'${msg}',phone:'${escJs(a.phone)}'})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
+        ${state.admTab === 'new' ? `<div class="card"><h3>New Admission Form</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-2"><div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB (DD/MM/YYYY)</label><input type="date" id="stAdmDob" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series</label><select id="stAdmSeries">${SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]].map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div><div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option value="Admitted">Admitted</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn btn-emerald">Save Admission Entry</button></form></div>` : `<div class="export-bar no-print"><div style="font-size:0.83rem;font-weight:800;color:var(--primary);">Admitted List (${admittedCount}):</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">📊 Export Excel / CSV</button></div></div><div class="card"><h3>Admission Applications &amp; Documents</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Visible strictly to the <strong>Principal, Head Teacher, and Secretary / IT</strong> of ${esc(sch.name)}.</p><table><thead><tr><th>Ref</th><th>${lt} &amp; Attachments</th><th>Class</th><th>Guardian</th><th>Status</th><th>Decision / Notify</th></tr></thead><tbody>${filteredAdm.map(a => { const msg = escJs(admissionShareMessage(a, sch)); const isAdmitted = a.status === 'Admitted' || a.status === 'accepted'; return `<tr><td>${esc(a.ref)}</td><td><strong>${esc(a.name)}</strong>${renderAttachmentChips(a.documents)}</td><td>${esc(a.level)}</td><td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td><td><span class="badge ${isAdmitted?'badge-ok':a.status==='Rejected' || a.status==='rejected'?'badge-danger':'badge-warn'}">${esc(a.status)}</span></td><td style="white-space:nowrap;">${!isAdmitted?`<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Admitted')">Approve</button>`:''}${isAdmitted?`<button type="button" class="btn btn-primary btn-sm" onclick="openShareModal({title:'Notify Guardian',description:'Send admission notice for ${escJs(a.name)}',message:'${msg}',phone:'${escJs(a.phone)}',onPrint:printAdmittedList,onWhatsAppPdf:()=>{printAdmittedList();setTimeout(()=>shareCurrentDocViaWhatsAppPDF(),120);}})">📤 Send</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'academics') {
       el.innerHTML = `<div class="tab-bar no-print">
@@ -2704,109 +2833,97 @@
       if (state.acadTab === 'classlists') m.innerHTML = `<div class="card"><h3>Class List (${list.length} ${lts})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Sex</th><th>Level</th><th>Guardian</th></tr></thead><tbody>${list.map(s=>`<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.sex||'—')}</td><td>${esc(s.level)}</td><td>${esc(s.guardian||'')}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No learners enrolled yet.</td></tr>'}</tbody></table></div>`;
       else if (state.acadTab === 'scores') {
         const mySubjs = assignedSubjects(), lvls = [...new Set([...lvlsAll, ...list.map(s=>s.level)])];
-        if (!mySubjs.length) m.innerHTML = `<div class="card"><div class="lock-banner">🔒 Anti-Fraud Lock: You are not assigned to any subject in the <strong>Teachers Roster</strong>.</div></div>`;
-        else {
-          if (!mySubjs.includes(state.scoreSubject)) state.scoreSubject = mySubjs[0];
-          const rows = getScoreSheetStudents(), seqKey = 's' + state.scoreSeq;
-          m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><label>Class: <select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l=>`<option ${state.scoreClass===l?'selected':''}>${l}</option>`).join('')}</select></label><label>Subject: <select onchange="state.scoreSubject=this.value;render();">${mySubjs.map(s=>`<option ${state.scoreSubject===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label><button type="button" class="btn btn-outline btn-sm" onclick="promptAddCustomSubject(s=>{state.scoreSubject=s;render();})">+ Custom Subject</button><label>Sequence: <select onchange="state.scoreSeq=this.value;render();">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${state.scoreSeq==n?'selected':''}>Seq ${n}</option>`).join('')}</select></label><label>Max Scale: <input type="number" value="${state.scoreMax}" min="5" max="100" style="width:70px;" onchange="state.scoreMax=Number(this.value)||20;render();" /></label></div><div class="card"><h3>${esc(state.scoreSubject)} — Seq ${state.scoreSeq} (/${state.scoreMax})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Seq ${state.scoreSeq}</th><th>Avg (/20)</th><th>Grade</th><th>Rank</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.s.id)}</td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td><td><input type="number" min="0" max="${state.scoreMax}" step="0.25" value="${r.sub[seqKey] !== null && r.sub[seqKey] !== undefined ? ((Number(r.sub[seqKey])/20)*state.scoreMax).toFixed(1) : ''}" placeholder="Missing" style="width:85px;" onchange="updateStudentScore('${escJs(r.s.id)}','${seqKey}',this.value)"/></td><td>${r.avg.toFixed(1)}</td><td><strong>${r.grade}</strong></td><td>${r.rank}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
-        }
+        if (!mySubjs.length) m.innerHTML = `<div class="card"><div class="lock-banner">🔒 Anti-Fraud Lock: You are not assigned to any subject in the <strong>Teachers Roster</strong>. Only teachers explicitly assigned to a subject may enter or edit its scores.</div></div>`;
+        else { if (!mySubjs.includes(state.scoreSubject)) state.scoreSubject = mySubjs[0]; const rows = getScoreSheetStudents(), editable = canEditSubjectScore(state.scoreSubject); m.innerHTML = `<div class="card no-print"><h3>Score Entry (${esc(state.scoreSubject)})</h3><div class="grid grid-3"><div class="form-group"><label>Assigned Subject</label><select onchange="state.scoreSubject=this.value;render();">${mySubjs.map(x=>`<option ${state.scoreSubject===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div class="form-group"><label>Class</label><select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Assigned</option>${lvls.map(c=>`<option ${state.scoreClass===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="form-group"><label>Max Scale</label><input type="number" value="${state.scoreMax}" min="5" max="100" onchange="state.scoreMax=Number(this.value)||20;render();" /></div></div></div><div class="card"><table><thead><tr><th>Rank</th><th>${lt}</th><th>Seq 1</th><th>Seq 2</th><th>Avg (/20)</th><th>Grade</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.rank}</strong></td><td><strong>${esc(r.s.name)}</strong></td><td><input type="number" step="0.5" style="width:74px;" value="${r.sub.s1!==null?Number(r.sub.s1).toFixed(1):''}" ${editable?'':'disabled'} onchange="updateStudentScore('${escJs(r.s.id)}','s1',this.value)" /></td><td><input type="number" step="0.5" style="width:74px;" value="${r.sub.s2!==null?Number(r.sub.s2).toFixed(1):''}" ${editable?'':'disabled'} onchange="updateStudentScore('${escJs(r.s.id)}','s2',this.value)" /></td><td><strong>${r.avg.toFixed(1)}</strong></td><td><span class="badge ${r.avg>=10?'badge-ok':'badge-danger'}">${r.grade}</span></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No learners in this selection.</td></tr>'}</tbody></table></div>`; }
       } else if (state.acadTab === 'reportcards') {
-        const lvls = [...new Set([...lvlsAll, ...list.map(s=>s.level)])], shown = list.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
-        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><label>Term: <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select></label><label>Class: <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l=>`<option ${state.rcClass===l?'selected':''}>${l}</option>`).join('')}</select></label></div><div class="card"><h3>Report Cards (Term ${state.rcTerm})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Avg (/20)</th><th>Grade</th><th>Remark</th><th>Action</th></tr></thead><tbody>${shown.map(s => { const avg = studentTermAverage(s, state.rcTerm), g = angloSaxonGrade(avg); return `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${avg.toFixed(2)}</td><td><strong>${g.grade}</strong></td><td>${g.remark}</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openReportCardModal('${escJs(s.id)}','${state.rcTerm}')">🖨 View / Print</button></td></tr>`; }).join('') || '<tr><td colspan="7" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>`;
+        const filteredRC = list.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
+        m.innerHTML = `<div class="card"><h3>Official Report Cards (Term ${state.rcTerm})</h3><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;" class="no-print"><select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select><select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${lvlsAll.map(c=>`<option ${state.rcClass===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><table><thead><tr><th>${lt}</th><th>Class</th><th>Term Avg (/20)</th><th>Grade</th><th>Action</th></tr></thead><tbody>${filteredRC.map(s => { const avg = studentTermAverage(s, state.rcTerm), g = angloSaxonGrade(avg); return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><strong>${avg.toFixed(2)}</strong></td><td><span class="badge ${g.pass?'badge-ok':'badge-danger'}">${g.grade}</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openReportCardModal('${escJs(s.id)}','${state.rcTerm}')">View / Print Report Card</button></td></tr>`; }).join('') || '<tr><td colspan="5" style="text-align:center;">No learners available.</td></tr>'}</tbody></table></div>`;
       } else if (state.acadTab === 'transcripts' && canAccessTranscripts()) {
-        const prim = isPrimary(sch), eligible = prim ? list.filter(s => ['Nursery 2', 'Class 6'].includes(s.level)) : list;
-        m.innerHTML = `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><label>Term: <select onchange="state.trTerm=this.value;render();">${!prim ? `<option value="1" ${state.trTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.trTerm==='2'?'selected':''}>Term 2</option>` : ''}<option value="3" ${state.trTerm==='3'?'selected':''}>Term 3</option></select></label></div><div class="card"><h3>Official Transcripts (${eligible.length})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Avg</th><th>Action</th></tr></thead><tbody>${eligible.map(s => `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${studentTermAverage(s, prim ? '3' : state.trTerm).toFixed(2)} / 20</td><td><button type="button" class="btn btn-primary btn-sm" onclick="openTranscriptModal('${escJs(s.id)}','${prim?'3':state.trTerm}')">🖨 Generate Transcript</button></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No eligible learners.</td></tr>'}</tbody></table></div>`;
+        const prim = isPrimary(sch), eligibleTr = list.filter(s => prim ? ['Nursery 2', 'Class 6'].includes(s.level) : true).filter(s => state.trClass === 'ALL' || s.level === state.trClass);
+        m.innerHTML = `<div class="card"><h3>Official Transcripts</h3>${prim ? `<div class="notice-lock"><strong>Primary / Nursery Rule:</strong> Official transcripts are strictly restricted to <strong>Nursery 2</strong> and <strong>Class 6</strong> in the <strong>Third Term (Term 3)</strong>.</div>` : ''}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;" class="no-print"><select onchange="state.trTerm=this.value;render();" ${prim?'disabled':''}><option value="1" ${state.trTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.trTerm==='2'?'selected':''}>Term 2</option><option value="3" ${prim||state.trTerm==='3'?'selected':''}>Term 3</option></select></div><table><thead><tr><th>${lt}</th><th>Class</th><th>Avg (/20)</th><th>Action</th></tr></thead><tbody>${eligibleTr.map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><strong>${studentTermAverage(s, prim ? '3' : state.trTerm).toFixed(2)}</strong></td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openTranscriptModal('${escJs(s.id)}','${prim?'3':state.trTerm}')">Generate Transcript</button></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;">No eligible ${prim?'Nursery 2 / Class 6 ':''}learners found.</td></tr>`}</tbody></table></div>`;
       } else if (state.acadTab === 'leaderboard') {
-        const ranked = computeRankings(list, state.rcTerm).slice(0, 10), top = ranked[0];
-        m.innerHTML = `<div class="card"><h3>🏆 Academic Excellence Leaderboard (Term ${state.rcTerm})</h3>${top ? `<div style="background:linear-gradient(135deg,#f0fdfa,#f0f9ff);border:1.5px solid #5eead4;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;"><div style="font-size:2rem;">🥇</div><div><div style="font-size:0.74rem;font-weight:800;color:#0d9488;text-transform:uppercase;">Overall Best Student</div><div style="font-size:1.15rem;font-weight:900;color:var(--primary);">${esc(top.s.name)}</div><div style="font-size:0.82rem;color:var(--muted);">${esc(top.s.level)} • <strong>${top.avg.toFixed(2)} / 20</strong></div></div></div>` : ''}<table><thead><tr><th>Pos</th><th>${lt}</th><th>Class</th><th>Average (/20)</th><th>Grade</th></tr></thead><tbody>${ranked.map(r => `<tr><td><strong>#${r.pos}</strong></td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td><td>${r.avg.toFixed(2)}</td><td><span class="badge badge-ok">${angloSaxonGrade(r.avg).grade}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No ranked results yet.</td></tr>'}</tbody></table></div>`;
+        const ranked = computeRankings(list, state.rcTerm);
+        const top3 = ranked.slice(0, 3);
+        m.innerHTML = `<div class="card"><h3>🏆 Excellence Leaderboard (Term ${state.rcTerm})</h3>
+          <div class="grid grid-3" style="margin-bottom:14px;">${top3.map((r, i) => `<div class="card" style="background:${i===0?'#fffbeb':i===1?'#f1f5f9':'#fff1f2'};border:2px solid ${i===0?'#d97706':i===1?'#94a3b8':'#e11d48'};text-align:center;margin:0;"><div style="font-size:1.7rem;">${i===0?'🥇':i===1?'🥈':'🥉'}</div><strong>${esc(r.s.name)}</strong><br/><small>${esc(r.s.level)}</small><div style="font-size:1.25rem;font-weight:900;color:var(--primary);margin-top:4px;">${r.avg.toFixed(2)} / 20</div></div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">Enter scores to display the podium.</p>'}</div>
+          <table><thead><tr><th>Rank</th><th>${lt}</th><th>Class</th><th>Term Average</th><th>Grade</th></tr></thead><tbody>${ranked.map(r => `<tr><td><strong>#${r.pos}</strong></td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td><td><strong>${r.avg.toFixed(2)} / 20</strong></td><td><span class="badge ${angloSaxonGrade(r.avg).pass?'badge-ok':'badge-danger'}">${angloSaxonGrade(r.avg).grade}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No scores recorded yet.</td></tr>'}</tbody></table></div>`;
       } else if (state.acadTab === 'syllabuslib') {
-        const docs = syllabusLibrary.filter(d => d.schoolId === state.schoolId);
-        m.innerHTML = `${isStaff() ? `<div class="card no-print"><h3>Upload Syllabus / Teaching Plan</h3><form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-3"><div class="form-group"><label>Title *</label><input type="text" id="libTitle" required/></div><div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required/></div><div class="form-group"><label>Class *</label><select id="libClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Category</label><select id="libCat"><option>Syllabus</option><option>Scheme of Work</option><option>Lesson Plan</option><option>Past Paper</option></select></div><div class="form-group"><label>Attach File *</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png" onchange="handleManagedFileSelect('libFile','libFilePreview',5,'.pdf,.doc,.docx,.ppt,.pptx,.jpg,.png')" required /><div id="libFilePreview"></div></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">Upload Document</button></div></div></form></div>` : ''}<div class="card"><h3>Digital Syllabus Library (${docs.length})</h3><table><thead><tr><th>Title</th><th>Subject &amp; Class</th><th>Category</th><th>File / Attachment</th><th>Uploaded By</th></tr></thead><tbody>${docs.map(d => `<tr><td><strong>${esc(d.title)}</strong></td><td>${esc(d.subject)} • ${esc(d.classLevel)}</td><td><span class="badge badge-info">${esc(d.category)}</span></td><td>${(d.attachments && d.attachments.length) ? renderAttachmentChips(d.attachments) : `<small>${esc(d.fileName)}</small>`}</td><td><small>${esc(d.teacherName)} (${formatDateCM(d.date)})</small></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No syllabus documents uploaded yet.</td></tr>'}</tbody></table></div>`;
-      } else if (state.acadTab === 'timetable') {
-        const tNames = getTTTeacherNames(), allSubjs = getAllSchoolSubjects();
-        if (!state.ttClassFilter) state.ttClassFilter = lvlsAll[0]; if (!state.ttTeacherFilter && tNames.length) state.ttTeacherFilter = tNames[0];
-        const conflictsCount = getTTConflicts().size, slots = getFilteredTTSlots();
-        m.innerHTML = `<div class="export-bar no-print"><div class="tt-sub-tabs"><button type="button" class="tab-btn tab-blue ${state.ttView==='general'?'active':''}" onclick="state.ttView='general';render();">General</button><button type="button" class="tab-btn tab-emerald ${state.ttView==='class'?'active':''}" onclick="state.ttView='class';render();">Class</button><button type="button" class="tab-btn tab-purple ${state.ttView==='teacher'?'active':''}" onclick="state.ttView='teacher';render();">Teacher</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openTimetablePrintModal()">🖨 Print / PDF</button><button type="button" class="btn btn-emerald btn-sm" onclick="openTimetableShareModal()">📤 Share Timetable</button></div></div>
-        ${state.ttView === 'class' ? `<div class="card no-print"><label>Class: <select onchange="state.ttClassFilter=this.value;render();">${lvlsAll.map(c=>`<option ${state.ttClassFilter===c?'selected':''}>${c}</option>`).join('')}</select></label></div>` : ''}
-        ${state.ttView === 'teacher' ? `<div class="card no-print"><label>Teacher: <select onchange="state.ttTeacherFilter=this.value;render();">${tNames.map(t=>`<option ${state.ttTeacherFilter===t?'selected':''}>${esc(t)}</option>`).join('') || '<option value="">No teachers yet</option>'}</select></label></div>` : ''}
-        ${canEditTT() ? `<div class="card no-print"><h3>School Timetable Settings</h3><form onsubmit="saveTTConfig(event)"><div class="grid grid-3" style="margin-bottom:10px;"><div class="form-group"><label>Start Time</label><input type="time" id="ttCfgStart" value="${esc(cfg.startTime)}" /></div><div class="form-group"><label>End Time</label><input type="time" id="ttCfgEnd" value="${esc(cfg.endTime)}" /></div><div class="form-group"><label>Duration (mins)</label><input type="number" id="ttCfgDur" min="15" max="120" value="${Number(cfg.duration)||50}" /></div></div><div class="form-group"><label>Active Days</label><div style="display:flex;gap:8px;flex-wrap:wrap;">${ALL_DAYS.map(d=>`<label class="tt-day-check"><input type="checkbox" id="ttDay_${d}" ${(cfg.days||[]).includes(d)?'checked':''}/> ${d}</label>`).join('')}</div></div><div class="grid grid-4" style="align-items:end;margin-top:8px;"><div class="form-group"><label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ttCfgBlockExtra" style="width:auto;" ${cfg.blockExtra?'checked':''}/> Block Extracurriculars</label><input type="text" id="ttCfgExtraLabel" value="${esc(cfg.extraLabel||'Extracurriculars')}" /></div><div class="form-group"><label>Day</label><select id="ttCfgExtraDay">${ALL_DAYS.map(d=>`<option ${cfg.extraDay===d?'selected':''}>${d}</option>`).join('')}</select></div><div class="form-group"><label>Start</label><input type="time" id="ttCfgExtraStart" value="${esc(cfg.extraStart||'13:00')}" /></div><div class="form-group"><label>End</label><input type="time" id="ttCfgExtraEnd" value="${esc(cfg.extraEnd||'15:00')}" /></div></div><button type="submit" class="btn btn-primary btn-sm">Save Settings</button></form></div>
-        <div class="card no-print"><h3>Add Timetable Period</h3><form onsubmit="addTTSlot(event)"><div class="grid grid-3"><div class="form-group"><label>Class *</label><select id="ttSlotClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Day *</label><select id="ttSlotDay">${(cfg.days||['Mon','Tue','Wed','Thu','Fri']).map(d=>`<option>${d}</option>`).join('')}</select></div><div class="form-group"><label>Start Period # *</label><input type="number" id="ttSlotPeriod" min="1" max="${getPeriodCount(cfg)}" value="1" required /></div><div class="form-group"><label>Span</label><select id="ttSlotSpan"><option value="1">1 Period</option><option value="2">2 Periods</option><option value="3">3 Periods</option></select></div><div class="form-group"><label>Type</label><select id="ttSlotType"><option value="Theory">Theory</option><option value="Practical">Practical / Lab</option></select></div><div class="form-group"><label>Group</label><select id="ttSlotGroup"><option value="All">Whole Class</option><option value="Group A">Group A</option><option value="Group B">Group B</option></select></div><div class="form-group"><label>Subject *</label><input type="text" id="ttSlotSubject" list="ttSubjList" required /><datalist id="ttSubjList">${allSubjs.map(s=>`<option value="${escAttr(s)}">`).join('')}</datalist></div><div class="form-group"><label>Teacher</label><input type="text" id="ttSlotTeacher" list="ttTeachList" /><datalist id="ttTeachList">${tNames.map(t=>`<option value="${escAttr(t)}">`).join('')}</datalist></div><div class="form-group"><label>Room / Lab</label><input type="text" id="ttSlotRoom" /></div></div><button type="submit" class="btn btn-emerald btn-sm">+ Add Period</button></form></div>` : ''}
-        <div class="card"><h3>${esc(getTTTitleLabel())}</h3>${conflictsCount > 0 ? `<div class="lock-banner">⚠️ ${conflictsCount} conflicting slot(s) detected (double-booked teacher or room).</div>` : ''}${buildTimetableGridHTML(slots, cfg, false)}</div>`;
+        const libs = syllabusLibrary.filter(x => x.schoolId === state.schoolId);
+        m.innerHTML = `<div class="card no-print"><h3>📚 Syllabus &amp; Lesson Plans Library</h3><form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-3"><div class="form-group"><label>Resource Title *</label><input type="text" id="libTitle" required placeholder="e.g. Form 5 Physics Term 1 Plan" /></div><div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required placeholder="Physics" /></div><div class="form-group"><label>Class Level</label><select id="libClass">${lvlsAll.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="form-group"><label>Category</label><select id="libCat"><option>Syllabus</option><option>Lesson Plan</option><option>Past Exam</option><option>Study Guide</option></select></div><div class="form-group"><label>Attach File (PDF/Doc/Image)</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleManagedFileSelect('libFile','libFilePreview',5,'.pdf,.doc,.docx,.jpg,.jpeg,.png')" /><div id="libFilePreview"></div></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Upload Resource</button></div></div></form></div>
+          <div class="card"><table><thead><tr><th>Title</th><th>Subject &amp; Class</th><th>Category</th><th>Uploaded By</th><th>File</th></tr></thead><tbody>${libs.map(x => `<tr><td><strong>${esc(x.title)}</strong></td><td>${esc(x.subject)} (${esc(x.classLevel)})</td><td><span class="badge badge-info">${esc(x.category)}</span></td><td>${esc(x.teacherName)}<br/><small>${formatDateCM(x.date)}</small></td><td>${renderAttachmentChips(x.attachments || (x.fileName ? [x.fileName] : []))}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No library resources uploaded yet.</td></tr>'}</tbody></table></div>`;
+      } else {
+        const teachers = getTTTeacherNames(), allSlots = getFilteredTTSlots(), conflicts = getTTConflicts();
+        if (!state.ttClassFilter) state.ttClassFilter = lvlsAll[0]; if (!state.ttTeacherFilter && teachers.length) state.ttTeacherFilter = teachers[0];
+        m.innerHTML = `<div class="card no-print"><div class="tt-view-bar"><div class="tt-sub-tabs"><button type="button" class="tab-btn tab-blue ${state.ttView==='general'?'active':''}" onclick="state.ttView='general';render();">General Master</button><button type="button" class="tab-btn tab-emerald ${state.ttView==='class'?'active':''}" onclick="state.ttView='class';render();">By Class</button><button type="button" class="tab-btn tab-purple ${state.ttView==='teacher'?'active':''}" onclick="state.ttView='teacher';render();">By Teacher</button>${canEditTT() ? `<button type="button" class="tab-btn tab-amber ${state.ttView==='setup'?'active':''}" onclick="state.ttView='setup';render();">⚙️ Setup</button>` : ''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openTimetablePrintModal()">🖨 Print / PDF</button><button type="button" class="btn btn-emerald btn-sm" onclick="openTimetableShareModal()">📤 Share</button></div></div>${state.ttView==='class'?`<select onchange="state.ttClassFilter=this.value;render();">${lvlsAll.map(c=>`<option ${state.ttClassFilter===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}${state.ttView==='teacher'?`<select onchange="state.ttTeacherFilter=this.value;render();">${teachers.length?teachers.map(t=>`<option ${state.ttTeacherFilter===t?'selected':''}>${esc(t)}</option>`).join(''):'<option value="">No teachers yet</option>'}</select>`:''}</div>
+          ${conflicts.size ? `<div class="lock-banner no-print">⚠️ ${conflicts.size} conflict(s) detected: a teacher or room is double-booked.</div>` : ''}
+          ${state.ttView==='setup' && canEditTT() ? `<div class="card"><h3>Timetable Settings</h3><form onsubmit="saveTTConfig(event)"><div class="form-group"><label>School Days</label><div style="display:flex;gap:8px;flex-wrap:wrap;">${ALL_DAYS.map(d=>`<label class="tt-day-check"><input type="checkbox" id="ttDay_${d}" ${cfg.days.includes(d)?'checked':''} /> ${d}</label>`).join('')}</div></div><div class="grid grid-3"><div class="form-group"><label>Start Time</label><input type="time" id="ttCfgStart" value="${escAttr(cfg.startTime)}" /></div><div class="form-group"><label>End Time</label><input type="time" id="ttCfgEnd" value="${escAttr(cfg.endTime)}" /></div><div class="form-group"><label>Minutes / Period</label><input type="number" id="ttCfgDur" value="${cfg.duration}" min="15" max="120" /></div></div><div class="grid grid-4"><div class="form-group" style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ttCfgBlockExtra" ${cfg.blockExtra?'checked':''} style="width:auto;" /><label style="margin:0;">Block Extracurriculars</label></div><div class="form-group"><label>Day</label><select id="ttCfgExtraDay">${ALL_DAYS.map(d=>`<option ${cfg.extraDay===d?'selected':''}>${d}</option>`).join('')}</select></div><div class="form-group"><label>Start</label><input type="time" id="ttCfgExtraStart" value="${escAttr(cfg.extraStart)}" /></div><div class="form-group"><label>End</label><input type="time" id="ttCfgExtraEnd" value="${escAttr(cfg.extraEnd)}" /></div></div><div class="form-group"><label>Extracurricular Label</label><input type="text" id="ttCfgExtraLabel" value="${escAttr(cfg.extraLabel)}" /></div><button type="submit" class="btn btn-emerald">Save Settings</button></form></div>` : `${canEditTT() ? `<div class="card no-print"><h3>Add Period / Practical Slot</h3><form onsubmit="addTTSlot(event)"><div class="grid grid-3"><div class="form-group"><label>Class</label><select id="ttSlotClass">${lvlsAll.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="form-group"><label>Day</label><select id="ttSlotDay">${cfg.days.map(d=>`<option>${d}</option>`).join('')}</select></div><div class="form-group"><label>Start Period</label><select id="ttSlotPeriod">${Array.from({length:getPeriodCount(cfg)},(_,i)=>`<option value="${i+1}">P${i+1} (${getPeriodTimeRange(i+1,1,cfg)})</option>`).join('')}</select></div><div class="form-group"><label>Span</label><select id="ttSlotSpan"><option value="1">1 Period</option><option value="2">2 Periods (Double)</option><option value="3">3 Periods</option></select></div><div class="form-group"><label>Type</label><select id="ttSlotType"><option>Theory</option><option>Practical</option><option>Workshop</option></select></div><div class="form-group"><label>Group</label><select id="ttSlotGroup"><option>All</option><option>Group A</option><option>Group B</option></select></div><div class="form-group"><label>Subject *</label><input type="text" id="ttSlotSubject" list="allSubjectsList" required /><datalist id="allSubjectsList">${getAllSchoolSubjects().map(x=>`<option value="${escAttr(x)}">`).join('')}</datalist></div><div class="form-group"><label>Teacher</label><input type="text" id="ttSlotTeacher" list="allTeachersList" /><datalist id="allTeachersList">${teachers.map(t=>`<option value="${escAttr(t)}">`).join('')}</datalist></div><div class="form-group"><label>Room / Lab</label><input type="text" id="ttSlotRoom" placeholder="Lab 1" /></div></div><button type="submit" class="btn btn-emerald">+ Add Period</button></form></div>` : ''}<div class="card"><h3>${esc(getTTTitleLabel())}</h3>${buildTimetableGridHTML(allSlots, cfg, false)}</div>`}`;
       }
 
     } else if (state.page === 'lessons') {
-      const lvlsAll = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS, allSubjs = getAllSchoolSubjects();
-      const mySessions = lessonSessions.filter(s => s.schoolId === state.schoolId && (canManagePayroll() || s.teacherName === currentUser.name));
-      const myReports = lessonReports.filter(r => r.schoolId === state.schoolId && (canManagePayroll() || r.teacherName === currentUser.name));
-      const mySyllabus = syllabusItems.filter(x => x.schoolId === state.schoolId);
-      const completedSyl = mySyllabus.filter(x => x.status === 'Completed').length, sylPct = mySyllabus.length ? Math.round((completedSyl / mySyllabus.length) * 100) : 0;
+      const mySessions = lessonSessions.filter(x => x.schoolId === state.schoolId && (canManagePayroll() || x.teacherId === currentUser.id));
+      const myReports = lessonReports.filter(x => x.schoolId === state.schoolId && (canManagePayroll() || x.teacherId === currentUser.id));
+      const mySyllabus = syllabusItems.filter(x => x.schoolId === state.schoolId && (canManagePayroll() || x.teacherId === currentUser.id));
+      const doneCount = mySyllabus.filter(x => x.status === 'Completed').length, pct = mySyllabus.length ? Math.round((doneCount / mySyllabus.length) * 100) : 0;
+      const todayDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+      const todaySlots = schoolTTSlots().filter(s => s.day === todayDay || state.role === 'teacher');
+      const lvlsAll = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
       el.innerHTML = `<div class="tab-bar no-print">
-        <button type="button" class="tab-btn tab-blue ${state.lessonsTab==='signin'?'active':''}" onclick="state.lessonsTab='signin';render();">Class Attendance (Sign In / Out)</button>
+        <button type="button" class="tab-btn tab-blue ${state.lessonsTab==='signin'?'active':''}" onclick="state.lessonsTab='signin';render();">Class Sign-In / Sign-Out</button>
         <button type="button" class="tab-btn tab-emerald ${state.lessonsTab==='reports'?'active':''}" onclick="state.lessonsTab='reports';render();">Lesson Reports (${myReports.length})</button>
-        <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='syllabus'?'active':''}" onclick="state.lessonsTab='syllabus';render();">Syllabus Tracker (${sylPct}%)</button>
+        <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='syllabus'?'active':''}" onclick="state.lessonsTab='syllabus';render();">Syllabus Tracker (${pct}%)</button>
       </div>
-      ${state.lessonsTab === 'signin' ? `<div class="card"><h3>Timetable-Integrated Class Sign-In / Sign-Out</h3><p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Select your scheduled period to sign in when starting class and sign out when finished. Verified durations feed directly into the Payroll module.</p><table><thead><tr><th>Class &amp; Subject</th><th>Day / Period</th><th>Room</th><th>Action</th></tr></thead><tbody>${schoolTTSlots().filter(s => canManagePayroll() || (s.teacher||'').toLowerCase() === currentUser.name.toLowerCase()).map(s => { const active = lessonSessions.find(ls => ls.slotId === s.id && ls.date === todayISO() && ls.status === 'In Progress'); return `<tr><td><strong>${esc(s.subject)}</strong><br/><small>${esc(s.level)}</small></td><td>${esc(s.day)} P${s.period} (${getPeriodTimeRange(s.period, s.span, cfg)})</td><td>${esc(s.room||'—')}</td><td>${active ? `<button type="button" class="btn btn-danger btn-sm" onclick="teacherSignOut('${escJs(active.id)}')">Sign Out (In: ${esc(active.signInTime)})</button>` : `<button type="button" class="btn btn-emerald btn-sm" onclick="teacherSignIn('${escJs(s.id)}')">Sign In to Class</button>`}</td></tr>`; }).join('') || '<tr><td colspan="4" style="text-align:center;">No scheduled periods found for you in the Timetable yet.</td></tr>'}</tbody></table></div>
-      <div class="card"><h3>Recent Signed Sessions</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Sign In</th><th>Sign Out</th><th>Duration</th><th>Status</th></tr></thead><tbody>${mySessions.map(ls => `<tr><td>${formatDateCM(ls.date)}</td><td><strong>${esc(ls.teacherName)}</strong></td><td>${esc(ls.classLevel)} • ${esc(ls.subject)}</td><td>${esc(ls.signInTime)}</td><td>${esc(ls.signOutTime||'—')}</td><td>${ls.durationMins ? ls.durationMins + ' min' : '—'}</td><td><span class="badge ${ls.status==='Completed'?'badge-ok':'badge-warn'}">${esc(ls.status)}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No lesson sessions recorded yet.</td></tr>'}</tbody></table></div>`
-      : state.lessonsTab === 'reports' ? `<div class="card no-print"><h3>Submit Class Lesson Report</h3><form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3"><div class="form-group"><label>Date</label><input type="date" id="lrDate" value="${todayISO()}" required /></div><div class="form-group"><label>Class *</label><select id="lrClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" list="lrSubjList" required /><datalist id="lrSubjList">${allSubjs.map(s=>`<option value="${escAttr(s)}">`).join('')}</datalist></div><div class="form-group"><label>Topic / Lesson Title *</label><input type="text" id="lrTopic" required /></div><div class="form-group"><label>Learning Objectives</label><input type="text" id="lrObj" /></div><div class="form-group"><label>Status</label><select id="lrStatus"><option value="Submitted">Submitted</option><option value="Draft">Draft</option></select></div></div><div class="grid grid-2"><div class="form-group"><label>Summary of Lesson Taught *</label><textarea id="lrSummary" rows="2" required></textarea></div><div class="form-group"><label>Activities / Homework Given</label><textarea id="lrAct" rows="2"></textarea></div><div class="form-group"><label>Challenges / Student Difficulty</label><textarea id="lrChal" rows="2"></textarea></div><div class="form-group"><label>Next Planned Topic</label><input type="text" id="lrNext" /></div></div><button type="submit" class="btn btn-emerald btn-sm">Save Lesson Report</button></form></div>
-      <div class="card"><h3>Submitted Lesson Reports (${myReports.length})</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic &amp; Summary</th><th>Status</th></tr></thead><tbody>${myReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td><strong>${esc(r.teacherName)}</strong></td><td>${esc(r.classLevel)}<br/><small>${esc(r.subject)}</small></td><td><strong>${esc(r.topic)}</strong><br/><small>${esc(r.summary)}</small></td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No lesson reports submitted yet.</td></tr>'}</tbody></table></div>`
-      : `<div class="card no-print"><h3>Add Syllabus Topic</h3><form onsubmit="addSyllabusTopic(event)"><div class="grid grid-4" style="align-items:end;"><div class="form-group"><label>Class</label><select id="sylClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject</label><input type="text" id="sylSubj" list="sylSubjList" required /><datalist id="sylSubjList">${allSubjs.map(s=>`<option value="${escAttr(s)}">`).join('')}</datalist></div><div class="form-group"><label>Topic *</label><input type="text" id="sylTopic" required /></div><div class="form-group"><label>Expected Periods</label><input type="number" id="sylPeriods" value="2" min="1" /></div></div><button type="submit" class="btn btn-primary btn-sm">+ Add Topic</button></form></div>
-      <div class="card"><h3>Overall Syllabus Coverage: ${sylPct}%</h3><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${sylPct}%;"></div></div><table><thead><tr><th>Class &amp; Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead><tbody>${mySyllabus.map(it => `<tr><td>${esc(it.classLevel)} • <strong>${esc(it.subject)}</strong></td><td>${esc(it.topic)}</td><td>${it.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${escJs(it.id)}',this.value)"><option ${it.status==='Not Started'?'selected':''}>Not Started</option><option ${it.status==='In Progress'?'selected':''}>In Progress</option><option ${it.status==='Completed'?'selected':''}>Completed</option></select></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">No syllabus topics added yet.</td></tr>'}</tbody></table></div>`}`;
+      ${state.lessonsTab==='signin' ? `<div class="card"><h3>Scheduled Classes — Sign In / Sign Out (${todayDay}, ${todayCM()})</h3><table><thead><tr><th>Time</th><th>Class &amp; Subject</th><th>Teacher</th><th>Action</th></tr></thead><tbody>${todaySlots.map(s => { const activeSess = lessonSessions.find(ls => ls.slotId === s.id && ls.date === todayISO() && !ls.signOutTime); return `<tr><td><strong>${getPeriodTimeRange(s.period, s.span, cfg)}</strong></td><td>${esc(s.level)} — <strong>${esc(s.subject)}</strong></td><td>${esc(s.teacher||'Staff')}</td><td>${activeSess ? `<button type="button" class="btn btn-danger btn-sm" onclick="teacherSignOut('${escJs(activeSess.id)}')">Sign Out (In: ${activeSess.signInTime})</button>` : `<button type="button" class="btn btn-emerald btn-sm" onclick="teacherSignIn('${escJs(s.id)}')">Sign In to Class</button>`}</td></tr>`; }).join('') || '<tr><td colspan="4" style="text-align:center;">No timetable slots scheduled for today yet.</td></tr>'}</tbody></table></div><div class="card"><h3>Teaching Session History</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Sign In</th><th>Sign Out</th><th>Duration</th><th>Status</th></tr></thead><tbody>${mySessions.map(x => `<tr><td>${formatDateCM(x.date)}</td><td>${esc(x.teacherName)}</td><td>${esc(x.classLevel)} — ${esc(x.subject)}</td><td>${esc(x.signInTime)}</td><td>${esc(x.signOutTime||'—')}</td><td>${x.durationMins?x.durationMins+' min':'—'}</td><td><span class="badge ${x.status==='Completed'?'badge-ok':'badge-warn'}">${esc(x.status)}</span></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No sessions recorded yet.</td></tr>'}</tbody></table></div>` : ''}
+      ${state.lessonsTab==='reports' ? `<div class="card no-print"><h3>Submit Class Lesson Report</h3><form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3"><div class="form-group"><label>Date</label><input type="date" id="lrDate" value="${todayISO()}" required /></div><div class="form-group"><label>Class *</label><select id="lrClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics" /></div></div><div class="form-group"><label>Lesson Topic *</label><input type="text" id="lrTopic" required /></div><div class="grid grid-2"><div class="form-group"><label>Objectives</label><textarea id="lrObj" rows="2"></textarea></div><div class="form-group"><label>Summary of Content Covered</label><textarea id="lrSummary" rows="2"></textarea></div><div class="form-group"><label>Activities / Assessments</label><textarea id="lrAct" rows="2"></textarea></div><div class="form-group"><label>Challenges / Follow-Up</label><textarea id="lrChal" rows="2"></textarea></div></div><div class="grid grid-2"><div class="form-group"><label>Next Planned Topic</label><input type="text" id="lrNext" /></div><div class="form-group"><label>Status</label><select id="lrStatus"><option>Submitted</option><option>Draft</option></select></div></div><button type="submit" class="btn btn-emerald">Save Lesson Report</button></form></div><div class="card"><h3>Submitted Lesson Reports</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead><tbody>${myReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${esc(r.teacherName)}</td><td>${esc(r.classLevel)} — ${esc(r.subject)}</td><td><strong>${esc(r.topic)}</strong><br/><small>${esc(r.summary)}</small></td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No lesson reports yet.</td></tr>'}</tbody></table></div>` : ''}
+      ${state.lessonsTab==='syllabus' ? `<div class="card"><h3>Syllabus Coverage Progress: ${pct}%</h3><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;"></div></div><small>${doneCount} of ${mySyllabus.length} syllabus topics completed.</small></div><div class="card no-print"><h3>Add Syllabus Topic</h3><form onsubmit="addSyllabusTopic(event)"><div class="grid grid-4"><div class="form-group"><label>Class</label><select id="sylClass">${lvlsAll.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="sylSubj" required /></div><div class="form-group"><label>Topic *</label><input type="text" id="sylTopic" required /></div><div class="form-group"><label>Periods</label><input type="number" id="sylPeriods" value="2" min="1" /></div></div><button type="submit" class="btn btn-emerald">+ Add Topic</button></form></div><div class="card"><table><thead><tr><th>Class / Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead><tbody>${mySyllabus.map(it => `<tr><td>${esc(it.classLevel)} — ${esc(it.subject)}</td><td><strong>${esc(it.topic)}</strong></td><td>${it.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${escJs(it.id)}',this.value)"><option ${it.status==='Not Started'?'selected':''}>Not Started</option><option ${it.status==='In Progress'?'selected':''}>In Progress</option><option ${it.status==='Completed'?'selected':''}>Completed</option></select></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">No syllabus topics added yet.</td></tr>'}</tbody></table></div>` : ''}`;
 
     } else if (state.page === 'payroll' && canViewPayrollTab()) {
-      const tNames = getTTTeacherNames();
-      const myPayslips = payrollRecords.filter(p => p.schoolId === state.schoolId && (canManagePayroll() || p.teacherName === currentUser.name));
+      const teachers = getTTTeacherNames().length ? getTTTeacherNames() : [currentUser.name];
+      const allSessions = lessonSessions.filter(x => x.schoolId === state.schoolId && x.status === 'Completed' && (canManagePayroll() || x.teacherName === currentUser.name));
+      const summary = {}; allSessions.forEach(s => { summary[s.teacherName] = (summary[s.teacherName] || 0) + (Number(s.durationMins) || 0); });
+      const slips = payrollRecords.filter(p => p.schoolId === state.schoolId && (canManagePayroll() || p.teacherName === currentUser.name));
       el.innerHTML = `<div class="tab-bar no-print">
-        <button type="button" class="tab-btn tab-blue ${state.payrollTab==='hours'?'active':''}" onclick="state.payrollTab='hours';render();">Taught Hours Summary</button>
-        ${canManagePayroll() ? `<button type="button" class="tab-btn tab-amber ${state.payrollTab==='config'?'active':''}" onclick="state.payrollTab='config';render();">Salary Models &amp; Rates</button>` : ''}
-        <button type="button" class="tab-btn tab-emerald ${state.payrollTab==='slips'?'active':''}" onclick="state.payrollTab='slips';render();">Payslips (${myPayslips.length})</button>
+        <button type="button" class="tab-btn tab-blue ${state.payrollTab==='hours'?'active':''}" onclick="state.payrollTab='hours';render();">Teaching Hours</button>
+        ${canManagePayroll() ? `<button type="button" class="tab-btn tab-amber ${state.payrollTab==='config'?'active':''}" onclick="state.payrollTab='config';render();">Salary Configuration</button>` : ''}
+        <button type="button" class="tab-btn tab-emerald ${state.payrollTab==='slips'?'active':''}" onclick="state.payrollTab='slips';render();">Payslips (${slips.length})</button>
       </div>
-      ${state.payrollTab === 'hours' ? `<div class="card"><h3>Approved Hours Taught (from Class Sign-In / Sign-Out)</h3><table><thead><tr><th>Teacher</th><th>Sessions</th><th>Total Hours</th><th>Model</th>${canManagePayroll()?'<th>Action</th>':''}</tr></thead><tbody>${tNames.filter(n => canManagePayroll() || n === currentUser.name).map(name => { const sess = lessonSessions.filter(ls => ls.schoolId === state.schoolId && ls.teacherName === name && ls.status === 'Completed'); const hrs = (sess.reduce((a, b) => a + Number(b.durationMins || 0), 0) / 60).toFixed(2); const cfgS = getTeacherSalaryConfig(name); return `<tr><td><strong>${esc(name)}</strong></td><td>${sess.length}</td><td><strong>${hrs} hrs</strong></td><td>${esc(cfgS.model)}</td>${canManagePayroll()?`<td><button type="button" class="btn btn-emerald btn-sm" onclick="generatePayrollPayslip('${escJs(name)}','Current Month',${hrs})">Generate Payslip</button></td>`:''}</tr>`; }).join('') || '<tr><td colspan="5" style="text-align:center;">No teachers found yet.</td></tr>'}</tbody></table></div>`
-      : state.payrollTab === 'config' && canManagePayroll() ? `<div class="card"><h3>Configure Teacher Payment Model</h3><form onsubmit="saveTeacherSalaryConfig(event)"><div class="grid grid-3"><div class="form-group"><label>Teacher *</label><select id="salTeacher" required>${tNames.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><div class="form-group"><label>Payment Model</label><select id="salModel"><option>Hourly</option><option>Per-period</option><option>Monthly</option><option>Contract</option><option>Mixed</option></select></div><div class="form-group"><label>Rate (Hourly / Per-period)</label><input type="number" id="salRate" value="2000" min="0" /></div><div class="form-group"><label>Monthly / Base Salary</label><input type="number" id="salBase" value="0" min="0" /></div><div class="form-group"><label>Allowances</label><input type="number" id="salAllow" value="0" min="0" /></div><div class="form-group"><label>Deductions</label><input type="number" id="salDed" value="0" min="0" /></div><div class="form-group"><label>Currency</label><select id="salCurr"><option>FCFA</option><option>XAF</option></select></div></div><button type="submit" class="btn btn-primary btn-sm">Save Salary Config</button></form></div>`
-      : `<div class="card"><h3>Official Payslips (${myPayslips.length})</h3><table><thead><tr><th>Ref</th><th>Teacher</th><th>Period</th><th>Hours</th><th>Net Salary</th><th>Status</th><th>Action</th></tr></thead><tbody>${myPayslips.map(p => `<tr><td>${esc(p.ref)}</td><td><strong>${esc(p.teacherName)}</strong></td><td>${esc(p.periodLabel)}</td><td>${p.approvedHours} hrs</td><td><strong style="color:#0d9488;">${p.net.toLocaleString()} ${esc(p.currency)}</strong></td><td><span class="badge badge-ok">${esc(p.status)}</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openPayslipModal('${escJs(p.id)}')">🖨 View / Print</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No payslips generated yet.</td></tr>'}</tbody></table></div>`}`;
+      ${state.payrollTab==='hours' ? `<div class="card"><h3>Verified Teaching Hours Summary</h3><table><thead><tr><th>Teacher</th><th>Completed Hours</th>${canManagePayroll()?'<th>Generate Payslip</th>':''}</tr></thead><tbody>${Object.entries(summary).map(([tName, mins]) => { const hrs = (mins / 60).toFixed(2); return `<tr><td><strong>${esc(tName)}</strong></td><td><strong>${hrs} hrs</strong> (${mins} min)</td>${canManagePayroll()?`<td><button type="button" class="btn btn-emerald btn-sm" onclick="generatePayrollPayslip('${escJs(tName)}','${new Date().toISOString().slice(0,7)}',${hrs})">Finalize Payslip</button></td>`:''}</tr>`; }).join('') || '<tr><td colspan="3" style="text-align:center;">No completed teaching sessions logged yet.</td></tr>'}</tbody></table></div>` : ''}
+      ${state.payrollTab==='config' && canManagePayroll() ? `<div class="card"><h3>Configure Teacher Salary Structure</h3><form onsubmit="saveTeacherSalaryConfig(event)"><div class="grid grid-3"><div class="form-group"><label>Teacher</label><select id="salTeacher">${teachers.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><div class="form-group"><label>Payment Model</label><select id="salModel"><option>Hourly</option><option>Per-period</option><option>Monthly</option><option>Contract</option><option>Mixed</option></select></div><div class="form-group"><label>Currency</label><select id="salCurr"><option>FCFA</option><option>XAF</option></select></div><div class="form-group"><label>Rate (per hr/period)</label><input type="number" id="salRate" value="2000" min="0" /></div><div class="form-group"><label>Monthly / Base Salary</label><input type="number" id="salBase" value="0" min="0" /></div><div class="form-group"><label>Allowances</label><input type="number" id="salAllow" value="0" min="0" /></div><div class="form-group"><label>Deductions</label><input type="number" id="salDed" value="0" min="0" /></div></div><button type="submit" class="btn btn-emerald">Save Salary Configuration</button></form></div>` : ''}
+      ${state.payrollTab==='slips' ? `<div class="card"><h3>Salary Statements / Payslips</h3><table><thead><tr><th>Ref</th><th>Teacher</th><th>Period</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>Action</th></tr></thead><tbody>${slips.map(p => `<tr><td><strong>${esc(p.ref)}</strong></td><td>${esc(p.teacherName)}</td><td>${esc(p.periodLabel)}</td><td>${p.gross.toLocaleString()}</td><td style="color:#e11d48;">−${p.deductions.toLocaleString()}</td><td><strong style="color:#0d9488;">${p.net.toLocaleString()} ${esc(p.currency)}</strong></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openPayslipModal('${escJs(p.id)}')">View / Print</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">No payslips generated yet.</td></tr>'}</tbody></table></div>` : ''}`;
 
     } else if (state.page === 'ops') {
-      const lvlsAll = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS, rcLvls = [...new Set([...lvlsAll, ...list.map(s=>s.level)])];
-      const shownRoll = list.filter(s => state.rollClass === 'ALL' || s.level === state.rollClass), dates14 = getRecentDatesISO(14);
+      const lvls = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+      const dates14 = getRecentDatesISO(14);
+      const classStu = list.filter(s => state.rollClass === 'ALL' || s.level === state.rollClass);
+      const mySubs = rollCallSubmissions.filter(x => x.schoolId === state.schoolId);
       el.innerHTML = `<div class="tab-bar no-print">
-        <button type="button" class="tab-btn tab-blue ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call &amp; 14-Day Grid</button>
-        <button type="button" class="tab-btn tab-rose ${state.opsTab==='discipline'?'active':''}" onclick="state.opsTab='discipline';render();">Discipline</button>
-        <button type="button" class="tab-btn tab-purple ${state.opsTab==='announcements'?'active':''}" onclick="state.opsTab='announcements';render();">Announcements &amp; Files</button>
+        <button type="button" class="tab-btn tab-blue ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">14-Day Roll Call</button>
+        <button type="button" class="tab-btn tab-amber ${state.opsTab==='submissions'?'active':''}" onclick="state.opsTab='submissions';render();">Submitted Registers (${mySubs.length})</button>
+        <button type="button" class="tab-btn tab-emerald ${state.opsTab==='ann'?'active':''}" onclick="state.opsTab='ann';render();">Announcements &amp; Messages</button>
       </div>
-      ${state.opsTab === 'rollcall' ? `<div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><label>Date: <input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /></label><label>Class: <select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${rcLvls.map(l=>`<option ${state.rollClass===l?'selected':''}>${l}</option>`).join('')}</select></label></div><button type="button" class="btn btn-emerald btn-sm" onclick="submitBiWeeklyRollCall('${state.rollClass==='ALL'?rcLvls[0]:state.rollClass}')">📤 Submit 14-Day Roll Call</button></div>
-      <div class="card"><h3>Daily Attendance (${formatDateCM(state.rollDate)})</h3><table><thead><tr><th>ID</th><th>${lt}</th><th>Class</th><th>Mark (P / A / L)</th></tr></thead><tbody>${shownRoll.map(s => { const cur = getRollStatus(s.id, s.level); return `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><div class="att-btn-row"><button type="button" class="att-btn ${cur==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">P</button><button type="button" class="att-btn ${cur==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">A</button><button type="button" class="att-btn ${cur==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">L</button></div></td></tr>`; }).join('') || '<tr><td colspan="4" style="text-align:center;">No learners found.</td></tr>'}</tbody></table></div>
-      <div class="card"><h3>2-Week (14-Day) Attendance Matrix</h3><div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates14.map(d => `<th class="matrix-cell">${d.slice(5)}</th>`).join('')}</tr></thead><tbody>${shownRoll.map(s => `<tr><td style="white-space:nowrap;"><strong>${esc(s.name)}</strong></td>${dates14.map(d => { const st = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join('')}</tr>`).join('') || '<tr><td colspan="15" style="text-align:center;">No records.</td></tr>'}</tbody></table></div></div>`
-      : state.opsTab === 'discipline' ? `<div class="card"><h3>Discipline Logs (${discipline.filter(d=>d.schoolId===state.schoolId).length})</h3><p style="font-size:0.83rem;color:var(--muted);">Use this section to track behavioural warnings, parent summons, and commendations.</p></div>`
-      : `<div class="card no-print"><h3>Post School Announcement / Share Files</h3><p style="font-size:0.79rem;color:var(--muted);margin-bottom:8px;">Attached files are visible strictly to the selected target audience.</p><form onsubmit="postAnnouncement(event)"><div class="grid grid-2"><div class="form-group"><label>Target Audience</label><select id="annAud"><option value="All">All (Staff &amp; Learners)</option><option value="Staff">Staff Only</option><option value="Teachers">Teachers Only</option><option value="Admin">Administration Only (Principal / Head Teacher / Secretary)</option></select></div><div class="form-group"><label>Attach Files (Optional)</label><input type="file" id="annFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('annFiles','annFilesPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="annFilesPreview"></div></div></div><div class="form-group"><label>Message *</label><textarea id="annText" rows="2" required placeholder="Type announcement or message..."></textarea></div><button type="submit" class="btn btn-primary btn-sm">Post Announcement</button></form></div><div class="card"><h3>School Announcements</h3>${schoolAnnouncements().map(a => `<div style="border-bottom:1px solid #e2e8f0;padding:9px 0;"><strong>${esc(a.author)}</strong> <span class="badge badge-info">${esc(a.audience)}</span> <small style="color:var(--muted);">${formatDateCM(a.date)}</small><p style="font-size:0.85rem;margin-top:4px;">${esc(a.text)}</p>${(a.attachments && a.attachments.length) ? renderAttachmentChips(a.attachments) : ''}</div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No announcements yet.</p>'}</div>`}`;
+      ${state.opsTab==='rollcall' ? `<div class="card"><h3>Daily &amp; 14-Day Consolidated Roll Call Matrix</h3><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px;" class="no-print"><div class="form-group" style="margin:0;"><label>Date</label><input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /></div><div class="form-group" style="margin:0;"><label>Class</label><select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(c=>`<option ${state.rollClass===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>${state.rollClass!=='ALL'?`<button type="button" class="btn btn-emerald" onclick="submitBiWeeklyRollCall('${escJs(state.rollClass)}')">📤 Submit 14-Day Roll Call to Admins</button>`:''}</div><div class="tt-wrap"><table><thead><tr><th>${lt}</th><th>Today (${formatDateCM(state.rollDate)})</th>${dates14.map(d=>`<th style="text-align:center;font-size:0.66rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}</tr></thead><tbody>${classStu.map(s => { const cur = getRollStatus(s.id, s.level); return `<tr><td><strong>${esc(s.name)}</strong><br/><small>${esc(s.level)}</small></td><td><div class="att-btn-row"><button type="button" class="att-btn ${cur==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">P</button><button type="button" class="att-btn ${cur==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">A</button><button type="button" class="att-btn ${cur==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">L</button></div></td>${dates14.map(d=>{ const st = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join('')}</tr>`; }).join('') || '<tr><td colspan="16" style="text-align:center;">No learners in this class selection.</td></tr>'}</tbody></table></div></div>` : ''}
+      ${state.opsTab==='submissions' ? `<div class="card"><h3>Bi-Weekly Submitted Attendance Registers</h3><table><thead><tr><th>Class</th><th>Period</th><th>Learners</th><th>Submitted By</th><th>Date &amp; Time</th></tr></thead><tbody>${mySubs.map(x => `<tr><td><strong>${esc(x.level)}</strong></td><td>${formatDateCM(x.fromDate)} → ${formatDateCM(x.toDate)}</td><td>${x.studentCount}</td><td>${esc(x.submittedBy)} (${esc(x.submittedRole)})</td><td>${formatDateCM(x.date)} ${esc(x.time)}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No consolidated 14-day roll calls submitted yet.</td></tr>'}</tbody></table></div>` : ''}
+      ${state.opsTab==='ann' ? `${isStaff()?`<div class="card no-print"><h3>Post Announcement / Message (With Attachments)</h3><form onsubmit="addAnn(event)"><div class="grid grid-2"><div class="form-group"><label>Target Audience</label><select id="anAud"><option value="All">All (Staff &amp; Learners)</option><option value="Staff Only">Staff Only</option></select></div><div class="form-group"><label for="anFiles">Attach Files (Optional)</label><input type="file" id="anFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('anFiles','anFilesPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="anFilesPreview"></div></div></div><div class="form-group"><label>Message *</label><textarea id="anTxt" rows="3" required placeholder="Write announcement or message..."></textarea></div><button type="submit" class="btn btn-emerald">Publish Announcement</button></form></div>`:''}<div class="card"><h3>Announcements &amp; Messages</h3>${schoolAnnouncements().map(a=>`<div style="border-bottom:1px solid #e2e8f0;padding:10px 0;"><strong>${esc(a.author)}</strong> <span class="badge badge-info">${esc(a.audience)}</span> <small style="color:#64748b;">${formatDateCM(a.date)}</small><p style="margin-top:4px;font-size:0.86rem;">${esc(a.text)}</p>${renderAttachmentChips(a.attachments)}</div>`).join('') || '<p style="font-size:0.85rem;color:#64748b;">No announcements yet.</p>'}</div>` : ''}`;
 
     } else if (state.page === 'fees' && canViewFeesPage()) {
-      const std = getFeeStandards(sch.id), totalStd = totalStandardFee(sch.id);
+      const std = getFeeStandards(state.schoolId), totalStd = totalStandardFee(state.schoolId);
       el.innerHTML = `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect &amp; Receipts</button>
-        <button type="button" class="tab-btn tab-amber ${state.feesTab==='balances'?'active':''}" onclick="state.feesTab='balances';render();">Balances</button>
-        ${canCollectFees() ? `<button type="button" class="tab-btn tab-blue ${state.feesTab==='standards'?'active':''}" onclick="state.feesTab='standards';render();">Fee Components Setup</button>` : ''}
+        <button type="button" class="tab-btn tab-purple ${state.feesTab==='standards'?'active':''}" onclick="state.feesTab='standards';render();">Fee Breakdown</button>
       </div>
-      ${state.feesTab === 'standards' && canCollectFees() ? `<div class="card"><h3>Standard Fee Components (${esc(sch.name)})</h3><div class="grid grid-3">${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g,'_')}" value="${Number(std[ft]||0)}" min="0" /></div>`).join('')}</div><div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><strong>Total Standard Fee: ${totalStd.toLocaleString()} XAF</strong><button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Components</button></div></div>`
-      : state.feesTab === 'balances' ? `<div class="card"><h3>${lts} Fee Balances (Standard Total: ${totalStd.toLocaleString()} XAF)</h3><table><thead><tr><th>${lt}</th><th>Class</th><th>Paid</th><th>Balance</th></tr></thead><tbody>${list.map(s=>`<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${paidOf(s.id).toLocaleString()} XAF</td><td><strong style="color:${balOf(s)>0?'var(--danger)':'#0d9488'};">${balOf(s).toLocaleString()} XAF</strong></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">No records.</td></tr>'}</tbody></table></div>`
-      : `${canCollectFees()?`<div class="card no-print"><h3>Record Fee Payment</h3><form onsubmit="recordFee(event)"><div class="grid grid-3"><div class="form-group"><label>${lt}</label><select id="payStu" required>${list.map(s=>`<option value="${escAttr(s.id)}">${esc(s.name)} (${balOf(s).toLocaleString()} XAF left)</option>`).join('')}</select></div><div class="form-group"><label>Fee Component</label><select id="payType">${FEE_TYPES.map(ft=>`<option value="${ft}">${ft}</option>`).join('')}</select></div><div class="form-group"><label>Amount (XAF)</label><input type="number" id="payAmt" required min="1" /></div><div class="form-group"><label>Method</label><select id="payMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option></select></div></div><button type="submit" class="btn btn-emerald">Issue Official Receipt</button></form></div>`:''}<div class="card"><h3>Receipts Ledger</h3><table><thead><tr><th>Receipt #</th><th>${lt}</th><th>Component</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead><tbody>${ledger.filter(r=>r.schoolId===state.schoolId).map(r=>`<tr><td><strong>${esc(r.receiptNo)}</strong></td><td>${esc(r.name)}</td><td>${esc(r.feeType)}</td><td>${Number(r.amount).toLocaleString()} XAF</td><td>${formatDateCM(r.date)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">🖨 Print</button> <button type="button" class="btn btn-primary btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">📤 Share</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No receipts yet.</td></tr>'}</tbody></table></div>`}`;
+      ${state.feesTab==='standards' ? `<div class="card"><h3>Standard Fee Breakdown (Total: ${totalStd.toLocaleString()} XAF)</h3><div class="grid grid-3">${FEE_TYPES.map(ft=>`<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g,'_')}" value="${Number(std[ft]||0)}" min="0" ${canCollectFees()?'':'disabled'} /></div>`).join('')}</div>${canCollectFees()?`<button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Standard Fee Breakdown</button>`:''}</div>` : `${canCollectFees()?`<div class="card no-print"><h3>Record Fee Payment</h3><form onsubmit="recordPayment(event)"><div class="grid grid-3"><div class="form-group"><label>${lt}</label><select id="payStu">${list.map(s=>`<option value="${escAttr(s.id)}">${esc(s.name)} (Bal: ${balOf(s).toLocaleString()} XAF)</option>`).join('')}</select></div><div class="form-group"><label>Component</label><select id="payType">${FEE_TYPES.map(ft=>`<option>${ft}</option>`).join('')}</select></div><div class="form-group"><label>Amount (XAF) *</label><input type="number" id="payAmt" required min="100" /></div><div class="form-group"><label>Method</label><select id="payMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option></select></div></div><button type="submit" class="btn btn-emerald">Issue Official Receipt</button></form></div>`:''}<div class="card"><table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Component</th><th>Amount</th><th>Action</th></tr></thead><tbody>${ledger.filter(r=>r.schoolId===state.schoolId).map(r=>`<tr><td><strong>${esc(r.receiptNo)}</strong></td><td>${formatDateCM(r.date)}</td><td>${esc(r.name)}</td><td>${esc(r.feeType)}</td><td><strong>${Number(r.amount).toLocaleString()} XAF</strong></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">Print</button> <button type="button" class="btn btn-emerald btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">📤 Send</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No receipts yet.</td></tr>'}</tbody></table></div>`}`;
 
     } else if (state.page === 'profile') {
-      el.innerHTML = `<div class="card" style="max-width:620px;"><h3>User Profile &amp; Account</h3>
-        <div style="display:flex;align-items:center;gap:16px;margin:12px 0 18px;flex-wrap:wrap;">
-          ${renderUserAvatar(currentUser.id, currentUser.name, 78)}
-          <div>
-            <div style="font-size:1.1rem;font-weight:900;color:var(--primary);">${esc(currentUser.name)}</div>
-            <div style="font-size:0.84rem;color:var(--muted);">${esc(roleLabel())} • ${esc(sch.name)}</div>
-            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-              <label class="btn btn-emerald btn-sm" style="cursor:pointer;">Upload Photo<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAvatarUpload(this)" /></label>
-              ${userAvatars[currentUser.id] ? `<button type="button" class="btn btn-danger btn-sm" onclick="removeUserAvatar()">Remove Photo</button>` : ''}
-            </div>
-          </div>
+      const hasPic = !!userAvatars[currentUser.id];
+      el.innerHTML = `<div class="card" style="max-width:640px;"><h3>User Profile &amp; Account</h3>
+        <div style="display:flex;align-items:center;gap:16px;margin:14px 0 18px;flex-wrap:wrap;">
+          ${renderUserAvatar(currentUser.id, currentUser.name, 72)}
+          <div><div style="font-size:1.15rem;font-weight:800;color:var(--primary);">${esc(currentUser.name)}</div><div style="font-size:0.86rem;color:var(--muted);">${esc(rLabel)} • ${esc(sch.name)}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><label class="btn btn-emerald btn-sm" style="cursor:pointer;">📷 Upload Photo<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleAvatarUpload(this)" /></label>${hasPic?`<button type="button" class="btn btn-danger btn-sm" onclick="removeUserAvatar()">Remove Photo</button>`:''}</div></div>
         </div>
-        <div class="grid grid-2">
-          <div class="form-group"><label>Email</label><input type="text" value="${escAttr(currentUser.email||'')}" readonly style="background:#f8fafc;" /></div>
-          <div class="form-group"><label>Phone</label><input type="text" value="${escAttr(currentUser.phone||'—')}" readonly style="background:#f8fafc;" /></div>
-          <div class="form-group"><label>Role</label><input type="text" value="${escAttr(roleLabel())}" readonly style="background:#f8fafc;" /></div>
-          <div class="form-group"><label>School Code</label><input type="text" value="${escAttr(sch.code||sch.id)}" readonly style="background:#f8fafc;" /></div>
+        <div class="grid grid-2" style="font-size:0.86rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;">
+          <div><strong>Email / Phone:</strong><br/>${esc(maskSyntheticEmail(currentUser.email, currentUser.phone))}</div>
+          <div><strong>Phone:</strong><br/>${esc(currentUser.phone || '—')}</div>
+          <div><strong>School Code:</strong><br/>${esc(sch.code || sch.id)}</div>
+          <div><strong>Role:</strong><br/>${esc(rLabel)}</div>
         </div>
       </div>`;
     }
@@ -2815,47 +2932,56 @@
   async function decideAdmission(ref, status) {
     const a = admissions.find(x => x.ref === ref); if (!a) return;
     a.status = status;
-    let newStu = null;
-    if (status === 'Admitted' && !students.some(s => s.name === a.name && s.schoolId === a.schoolId)) {
-      newStu = { id: (isPrimary() ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(10 + Math.random() * 89), schoolId: a.schoolId, name: a.name, sex: a.sex || '', category: a.category || '', level: a.level, stream: a.stream || '', guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(a.schoolId), feeBreakdown: { ...getFeeStandards(a.schoolId) }, subjects: [] };
+    if (status === 'Admitted' && !students.some(s => s.name === a.name && s.level === a.level && s.schoolId === a.schoolId)) {
+      const sch = getSchool(a.schoolId);
+      const newStu = { id: (isPrimary(sch) ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-5), schoolId: a.schoolId, name: a.name, sex: a.sex, category: a.category, level: a.level, stream: a.stream, guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(a.schoolId), feeBreakdown: { ...getFeeStandards(a.schoolId) }, subjects: [] };
       students.push(newStu);
-    }
-    saveAll();
-    if (sb) {
-      const dbStatus = status === 'Admitted' ? 'accepted' : status === 'Rejected' ? 'rejected' : 'pending';
-      const { error } = await sb.from('admissions').update({ status: dbStatus }).eq('ref', ref);
-      if (error) toast('Sync warning (admission): ' + error.message);
-      if (newStu) {
-        const { error: stuErr } = await sb.from('students').upsert([{
+      if (sb) {
+        sb.from('students').upsert([{
           id: newStu.id, school_id: newStu.schoolId || null, name: newStu.name, sex: newStu.sex,
           category: newStu.category, level: newStu.level, stream: newStu.stream,
           guardian: newStu.guardian, guardian_phone: newStu.guardianPhone,
           expected_fee: newStu.expectedFee, fee_breakdown: newStu.feeBreakdown, subjects: newStu.subjects
-        }]);
-        if (stuErr) toast('Sync warning (student enrollment): ' + stuErr.message);
+        }]).then(({ error }) => { if (error) toast('Sync warning (student enrollment): ' + error.message); });
       }
+    }
+    saveAll();
+    if (sb) {
+      const { error } = await sb.from('admissions').update({ status: status === 'Admitted' ? 'accepted' : status.toLowerCase() }).eq('ref', ref);
+      if (error) toast('Sync warning (admission decision): ' + error.message);
     }
     toast(`${a.name} marked as ${status}.`); render();
   }
-  async function postAnnouncement(e) {
+
+  async function addAnn(e) {
     e.preventDefault();
-    const aud = document.getElementById('annAud').value;
-    const text = document.getElementById('annText').value.trim();
+    const audience = document.getElementById('anAud').value;
+    const text = document.getElementById('anTxt').value.trim();
+    if (!text) return;
     const sch = getSchool(state.schoolId);
     let attachments = [];
     try {
-      if (hasRejectedManagedFiles('annFiles')) return toast('Please remove or replace rejected file(s) before posting.');
-      attachments = await uploadFilesToStorage(getValidManagedFiles('annFiles'), 'announcements', sch.code || state.schoolId);
+      if (hasRejectedManagedFiles('anFiles')) return toast('Please remove or replace rejected file(s) before publishing.');
+      attachments = await uploadFilesToStorage(getValidManagedFiles('anFiles'), 'announcements', sch.code || state.schoolId);
     } catch (err) {
       return toast(err.message || 'File upload failed.');
     }
-    const row = { id: 'ANN-' + Date.now(), schoolId: state.schoolId, author: currentUser.name, role: state.role, audience: aud, date: todayISO(), text, attachments };
+    const row = {
+      id: 'AN-' + Date.now(),
+      schoolId: state.schoolId,
+      author: currentUser.name,
+      role: roleLabel(),
+      audience,
+      date: todayISO(),
+      text,
+      attachments
+    };
     if (sb) {
       const { data, error } = await sb.from('announcements').insert([{
         school_id: state.schoolId || null,
         author_name: currentUser.name,
-        role: state.role,
-        audience: aud,
+        role: roleLabel(),
+        audience,
         body: text,
         attachments
       }]).select().single();
@@ -2866,27 +2992,28 @@
       }
     }
     announcements.unshift(row);
-    clearManagedFiles('annFiles', 'annFilesPreview');
-    saveAll(); toast('Announcement posted!'); render();
+    clearManagedFiles('anFiles', 'anFilesPreview');
+    saveAll(); toast('Announcement published!'); render();
   }
-  function recordFee(e) {
-    e.preventDefault(); const stu = students.find(s => s.id === document.getElementById('payStu').value), amt = Number(document.getElementById('payAmt').value), feeType = document.getElementById('payType').value;
-    if (!stu || amt <= 0) return toast('Enter a valid amount.');
-    const feeRec = { receiptNo: 'RCP-' + Math.floor(100000 + Math.random() * 900000), schoolId: state.schoolId, studentId: stu.id, name: stu.name, level: stu.level, feeType, amount: amt, method: document.getElementById('payMethod').value, receivedBy: currentUser.name, status: 'Active', date: todayISO() };
-    ledger.unshift(feeRec);
+
+  function recordPayment(e) {
+    e.preventDefault();
+    const stu = students.find(s => s.id === document.getElementById('payStu').value); if (!stu) return;
+    const receiptNo = 'REC-2026-' + Math.floor(1000 + Math.random() * 9000);
+    const payRec = { receiptNo, schoolId: state.schoolId, studentId: stu.id, name: stu.name, level: stu.level, feeType: document.getElementById('payType').value, amount: Number(document.getElementById('payAmt').value), method: document.getElementById('payMethod').value, receivedBy: currentUser.name, status: 'Active', date: todayISO() };
+    ledger.unshift(payRec);
     if (sb) {
-      sb.from('fee_ledger').upsert([{
-        receipt_no: feeRec.receiptNo, school_id: feeRec.schoolId || null, student_id: feeRec.studentId,
-        student_name: feeRec.name, level: feeRec.level, fee_type: feeRec.feeType, amount: feeRec.amount,
-        method: feeRec.method, received_by: feeRec.receivedBy, status: feeRec.status, paid_date: feeRec.date
+      sb.from('fee_ledger').insert([{
+        receipt_no: payRec.receiptNo, school_id: payRec.schoolId || null, student_id: payRec.studentId,
+        student_name: payRec.name, level: payRec.level, fee_type: payRec.feeType,
+        amount: payRec.amount, method: payRec.method, received_by: payRec.receivedBy,
+        status: payRec.status, paid_date: payRec.date
       }]).then(({ error }) => { if (error) toast('Sync warning (fee receipt): ' + error.message); });
     }
-    saveAll(); toast('Payment recorded!'); render();
+    saveAll(); toast(`Receipt ${receiptNo} issued!`); render();
   }
 
   (async function init() {
-    syncSchoolDropdowns(); onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
-    await loadSchoolsFromSupabase(); onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
     if (sb) {
       sb.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') {
@@ -2896,6 +3023,9 @@
           openPasswordResetFlow(true);
         }
       });
+    }
+    await loadSchoolsFromSupabase();
+    if (sb) {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user && !isPasswordRecoveryMode) await onSessionReady(session.user);
     }
