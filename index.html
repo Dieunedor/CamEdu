@@ -623,7 +623,7 @@
               <option value="Female">Female</option>
             </select>
           </div>
-          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="date" id="pubDob" /></div>
+          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="text" id="pubDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
           <div class="form-group"><label id="pubLvlLbl">Class / Level *</label><select id="pubLvl" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubCatWrap"><label>Section / Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubSeriesWrap"><label>Series / Specialty *</label><select id="pubSeries" onchange="document.getElementById('pubCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')"></select></div>
@@ -1038,6 +1038,26 @@
   }
   function todayCM() { return formatDateCM(new Date().toISOString().slice(0, 10)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function formatDateDDMMYYYY(input) {
+    return formatDateCM(input);
+  }
+  function maskDateDDMMYYYYInput(el) {
+    if (!el) return;
+    let v = String(el.value || '').replace(/\D/g, '').slice(0, 8);
+    if (v.length >= 5) v = `${v.slice(0,2)}/${v.slice(2,4)}/${v.slice(4,8)}`;
+    else if (v.length >= 3) v = `${v.slice(0,2)}/${v.slice(2,4)}`;
+    el.value = v;
+  }
+  function parseDDMMYYYYToISO(val) {
+    const str = String(val || '').trim();
+    if (!str) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const m = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!m) return '';
+    const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return '';
+    return `${m[3]}-${m[2]}-${m[1]}`;
+  }
 
   /* ===== FILE UPLOAD, SIGNED URL HYDRATION & CHIPS ===== */
   function readFilesAsAttachments(fileList) {
@@ -1167,7 +1187,7 @@
   const SUPABASE_URL = 'https://camedu-proxy.dieunedor-n.workers.dev';
   const SUPABASE_ANON_KEY = 'sb_publishable_-GbF92kLMFHOAWsEg_tqmA_wSpjyo_f';
   const isSupabaseConfigured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT_ID') && SUPABASE_ANON_KEY.length > 20 && typeof window.supabase !== 'undefined';
-  const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const sb = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 
   const INVITE_CODE_RULES = {
     teacher:        { prefix: 'TCHR', example: 'TCHR-*******', dbRole: 'teacher',        label: 'Teacher Identification Code *' },
@@ -1523,11 +1543,11 @@
   }
   function openEventModal() {
     const evs = schoolEvents.filter(e => e.schoolId === state.schoolId);
-    const formHtml = canManageEvents() ? `<form onsubmit="addSchoolEvent(event)" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;"><div class="grid grid-2"><div class="form-group"><label>Event Title *</label><input type="text" id="evTitle" required placeholder="e.g. Mock Exams / Youth Day" /></div><div class="form-group"><label>Symbol</label><select id="evSym"><option>🎉</option><option>📝</option><option>🏆</option><option>🎄</option><option>🇨🇲</option><option>🎓</option><option>🍎</option><option>🎒</option><option>🎭</option><option>🎆</option></select></div><div class="form-group"><label>Date *</label><input type="date" id="evDate" value="${todayISO()}" required /></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Event</button></div></div></form>` : '';
+    const formHtml = canManageEvents() ? `<form onsubmit="addSchoolEvent(event)" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;"><div class="grid grid-2"><div class="form-group"><label>Event Title *</label><input type="text" id="evTitle" required placeholder="e.g. Mock Exams / Youth Day" /></div><div class="form-group"><label>Symbol</label><select id="evSym"><option>🎉</option><option>📝</option><option>🏆</option><option>🎄</option><option>🇨🇲</option><option>🎓</option><option>🍎</option><option>🎒</option><option>🎭</option><option>🎆</option></select></div><div class="form-group"><label>Date *</label><input type="text" id="evDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required /></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Event</button></div></div></form>` : '';
     document.getElementById('eventModalBody').innerHTML = formHtml + (evs.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;"><div><strong style="font-size:0.9rem;">${esc(e.symbol)} ${esc(e.title)}</strong><br/><small style="color:var(--muted);">${formatDateCM(e.date)}</small></div>${canManageEvents() ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSchoolEvent('${escJs(e.id)}')">Remove</button>` : ''}</div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No upcoming events posted yet.</p>');
     document.getElementById('eventModal').classList.add('open');
   }
-  function addSchoolEvent(e) { e.preventDefault(); schoolEvents.unshift({ id: 'EV-' + Date.now(), schoolId: state.schoolId, title: document.getElementById('evTitle').value.trim(), symbol: document.getElementById('evSym').value, date: document.getElementById('evDate').value }); saveAll(); updateGlobalEventPill(); openEventModal(); toast('Event added!'); }
+  function addSchoolEvent(e) { e.preventDefault(); schoolEvents.unshift({ id: 'EV-' + Date.now(), schoolId: state.schoolId, title: document.getElementById('evTitle').value.trim(), symbol: document.getElementById('evSym').value, date: parseDDMMYYYYToISO(document.getElementById('evDate').value) || todayISO() }); saveAll(); updateGlobalEventPill(); openEventModal(); toast('Event added!'); }
   function deleteSchoolEvent(id) { schoolEvents = schoolEvents.filter(e => e.id !== id); saveAll(); updateGlobalEventPill(); openEventModal(); }
 
   function getFeeStandards(schId = state.schoolId) {
@@ -1901,7 +1921,7 @@
   }
   function saveClassLessonReport(e) {
     e.preventDefault();
-    const lrRec = { id: 'LR-' + Date.now(), schoolId: state.schoolId, teacherId: currentUser.id, teacherName: currentUser.name, date: document.getElementById('lrDate').value || todayISO(), classLevel: document.getElementById('lrClass').value, subject: document.getElementById('lrSubject').value.trim(), topic: document.getElementById('lrTopic').value.trim(), objectives: document.getElementById('lrObj').value.trim(), summary: document.getElementById('lrSummary').value.trim(), activities: document.getElementById('lrAct').value.trim(), challenges: document.getElementById('lrChal').value.trim(), nextTopic: document.getElementById('lrNext').value.trim(), status: document.getElementById('lrStatus').value || 'Submitted' };
+    const lrRec = { id: 'LR-' + Date.now(), schoolId: state.schoolId, teacherId: currentUser.id, teacherName: currentUser.name, date: parseDDMMYYYYToISO(document.getElementById('lrDate').value) || todayISO(), classLevel: document.getElementById('lrClass').value, subject: document.getElementById('lrSubject').value.trim(), topic: document.getElementById('lrTopic').value.trim(), objectives: document.getElementById('lrObj').value.trim(), summary: document.getElementById('lrSummary').value.trim(), activities: document.getElementById('lrAct').value.trim(), challenges: document.getElementById('lrChal').value.trim(), nextTopic: document.getElementById('lrNext').value.trim(), status: document.getElementById('lrStatus').value || 'Submitted' };
     lessonReports.unshift(lrRec);
     if (sb) {
       sb.from('lesson_reports').upsert([{
@@ -2122,7 +2142,7 @@
     }
     const payload = {
       ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name: fullName,
-      sex: document.getElementById('pubSex').value, dob: document.getElementById('pubDob').value,
+      sex: document.getElementById('pubSex').value, dob: parseDDMMYYYYToISO(document.getElementById('pubDob').value),
       level: lvl, category: prim ? '' : document.getElementById('pubCat').value,
       stream: prim ? '' : (pubSeriesVal === 'OTHER_CUSTOM' ? pubCustomSeriesVal : pubSeriesVal), guardian: titleCaseName(document.getElementById('pubGuard').value),
       phone: phCheck.phone, documents: docAttachments, routedTo: ['Principal', 'Vice Principal', 'Head Teacher', 'Secretary / IT'],
@@ -2600,7 +2620,7 @@
 
     const { data: teachRows } = await sb.from('teacher_applications')
       .select('*')
-      .eq('school_name', sch.name)
+      .eq('school_id', state.schoolId)
       .order('created_at', { ascending: false });
     if (Array.isArray(teachRows)) {
       teacherApplications = await Promise.all(teachRows.map(async r => ({
@@ -2746,10 +2766,18 @@
     if (sb && resolvedSchoolId) { const { data: schoolRow } = await sb.from('schools').select('*').eq('id', resolvedSchoolId).single(); if (schoolRow) currentSchool = normalizeSchoolRow(schoolRow); }
     currentUser = { id: user.id, email: maskSyntheticEmail(user.email, meta.phone), name: resolvedName, phone: meta.phone || '', role: resolvedRole, schoolId: resolvedSchoolId, idCode: meta.id_code || '' };
     state.role = currentUser.role; state.schoolId = resolvedSchoolId; state.scoreSubject = assignedSubjects()[0] || '';
-    await syncSchoolSubmissionsFromSupabase();
-    document.getElementById('authScreen').style.display = 'none'; document.getElementById('appShell').style.display = 'flex';
-    const sch = getSchool(); document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
-    if (canManageInvites()) loadInviteCodes(); resetInactivityTimer(); render();
+
+    // Show dashboard immediately (non-blocking)
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    const sch = getSchool();
+    document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
+    resetInactivityTimer();
+    render();
+
+    // Sync heavy school data in the background, then refresh the view
+    syncSchoolSubmissionsFromSupabase().then(() => { if (currentUser) render(); });
+    if (canManageInvites()) loadInviteCodes().then(() => { if (currentUser) render(); });
   }
 
   function renderSchoolLogoSVG(sch) {
@@ -2787,7 +2815,7 @@
     } catch (err) {
       return toast(err.message || 'Document upload failed.');
     }
-    const payload = { ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name, sex: document.getElementById('stAdmSex').value, dob: document.getElementById('stAdmDob').value, level: lvl, category: prim ? '' : document.getElementById('stAdmCat').value, stream: prim ? '' : document.getElementById('stAdmSeries').value, guardian: titleCaseName(document.getElementById('stAdmGuard').value), phone: phCheck.phone, documents: docAttachments, status: document.getElementById('stAdmStatus').value, date: todayISO() };
+    const payload = { ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name, sex: document.getElementById('stAdmSex').value, dob: parseDDMMYYYYToISO(document.getElementById('stAdmDob').value), level: lvl, category: prim ? '' : document.getElementById('stAdmCat').value, stream: prim ? '' : document.getElementById('stAdmSeries').value, guardian: titleCaseName(document.getElementById('stAdmGuard').value), phone: phCheck.phone, documents: docAttachments, status: document.getElementById('stAdmStatus').value, date: todayISO() };
     admissions.unshift(payload);
     if (payload.status === 'Admitted') students.push({ id: (prim ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(10 + Math.random() * 89), schoolId: sch.id, name, sex: payload.sex, category: payload.category, level: payload.level, stream: payload.stream, guardian: payload.guardian, guardianPhone: payload.phone, expectedFee: totalStandardFee(sch.id), feeBreakdown: { ...getFeeStandards(sch.id) }, subjects: [] });
     saveAll(); clearManagedFiles('stAdmDocs', 'stAdmDocsPreview'); toast(`${name} added (${ref}).`); state.admTab = 'queue'; render();
@@ -2921,7 +2949,7 @@
           <div class="form-group"><label>${lt} Last Name *</label><input type="text" id="stAdmLastName" required placeholder="Last / Surname" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label>${lt} Middle Name</label><input type="text" id="stAdmMiddleName" placeholder="Middle Name (optional)" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label>Sex *</label><select id="stAdmSex" required><option value="Male">Male</option><option value="Female">Female</option></select></div>
-          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="date" id="stAdmDob" /></div>
+          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="text" id="stAdmDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
           <div class="form-group"><label>${prim ? 'Class (Daycare – Class 6) *' : 'Level *'}</label><select id="stAdmLvl">${(prim?PRIMARY_CLASSES:SECONDARY_LEVELS).map(c=>`<option>${c}</option>`).join('')}</select></div>
           ${!prim ? `<div class="form-group"><label>Section / Category *</label><select id="stAdmCat" onchange="document.getElementById('stAdmSeries').innerHTML=(SECONDARY_CATS[this.value]||[]).map(x=>'<option>'+x+'</option>').join('')">${Object.keys(SECONDARY_CATS).map(k=>`<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series / Specialty *</label><select id="stAdmSeries">${(SECONDARY_CATS[Object.keys(SECONDARY_CATS)[0]]||[]).map(x=>`<option>${x}</option>`).join('')}</select></div>` : ''}
           <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="stAdmGuard" required placeholder="Guardian Name" onblur="this.value=titleCaseName(this.value)" /></div>
@@ -2983,7 +3011,7 @@
       } else if (state.lessonsTab === 'reports') {
         const myReports = lessonReports.filter(r => r.schoolId === state.schoolId);
         const classOpts = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
-        el.innerHTML = tabs + `<div class="card"><h3>Submit Class Lesson Report</h3><form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3"><div class="form-group"><label>Date</label><input type="date" id="lrDate" value="${today}" required/></div><div class="form-group"><label>Class / Level</label><select id="lrClass">${classOpts.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics"/></div></div><div class="grid grid-2"><div class="form-group"><label>Lesson Topic *</label><input type="text" id="lrTopic" required placeholder="Topic taught..."/></div><div class="form-group"><label>Learning Objectives</label><input type="text" id="lrObj" placeholder="Objectives..."/></div></div><div class="form-group"><label>Lesson Content / Delivery Summary *</label><textarea id="lrSummary" rows="2" required></textarea></div><div class="grid grid-3"><div class="form-group"><label>Activities / Exercises</label><input type="text" id="lrAct"/></div><div class="form-group"><label>Challenges Encountered</label><input type="text" id="lrChal"/></div><div class="form-group"><label>Next Planned Topic</label><input type="text" id="lrNext"/></div></div><div style="display:flex;gap:8px;align-items:center;"><select id="lrStatus"><option>Submitted</option><option>Draft</option></select><button type="submit" class="btn btn-emerald">Save Lesson Report</button></div></form></div><div class="card"><h3>Lesson Reports History (${myReports.length})</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead><tbody>${myReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${esc(r.teacherName)}</td><td><strong>${esc(r.classLevel)}</strong> — ${esc(r.subject)}</td><td>${esc(r.topic)}<br/><small style="color:var(--muted);">${esc(r.summary)}</small></td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No lesson reports submitted yet.</td></tr>'}</tbody></table></div>`;
+        el.innerHTML = tabs + `<div class="card"><h3>Submit Class Lesson Report</h3><form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3"><div class="form-group"><label>Date</label><input type="text" id="lrDate" value="${formatDateCM(today)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required/></div><div class="form-group"><label>Class / Level</label><select id="lrClass">${classOpts.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics"/></div></div><div class="grid grid-2"><div class="form-group"><label>Lesson Topic *</label><input type="text" id="lrTopic" required placeholder="Topic taught..."/></div><div class="form-group"><label>Learning Objectives</label><input type="text" id="lrObj" placeholder="Objectives..."/></div></div><div class="form-group"><label>Lesson Content / Delivery Summary *</label><textarea id="lrSummary" rows="2" required></textarea></div><div class="grid grid-3"><div class="form-group"><label>Activities / Exercises</label><input type="text" id="lrAct"/></div><div class="form-group"><label>Challenges Encountered</label><input type="text" id="lrChal"/></div><div class="form-group"><label>Next Planned Topic</label><input type="text" id="lrNext"/></div></div><div style="display:flex;gap:8px;align-items:center;"><select id="lrStatus"><option>Submitted</option><option>Draft</option></select><button type="submit" class="btn btn-emerald">Save Lesson Report</button></div></form></div><div class="card"><h3>Lesson Reports History (${myReports.length})</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead><tbody>${myReports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${esc(r.teacherName)}</td><td><strong>${esc(r.classLevel)}</strong> — ${esc(r.subject)}</td><td>${esc(r.topic)}<br/><small style="color:var(--muted);">${esc(r.summary)}</small></td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">No lesson reports submitted yet.</td></tr>'}</tbody></table></div>`;
       } else if (state.lessonsTab === 'syllabus') {
         const items = syllabusItems.filter(x => x.schoolId === state.schoolId);
         const completed = items.filter(x => x.status === 'Completed').length;
@@ -3025,7 +3053,7 @@
       if (state.opsTab === 'rollcall' && state.role !== 'student') {
         const dates = getRecentDatesISO(14), activeLvl = state.rollClass === 'ALL' ? (list[0]?.level || (isPrimary(sch)?PRIMARY_CLASSES[0]:SECONDARY_LEVELS[0])) : state.rollClass;
         const classStudents = list.filter(s => s.level === activeLvl), classOpts = [...new Set(list.map(s => s.level))];
-        el.innerHTML = tabs + `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div><h3>Consolidated 14-Day Attendance Register — ${esc(activeLvl)}</h3><small style="color:var(--muted);">Showing ${formatDateCM(dates[0])} to ${formatDateCM(dates[dates.length-1])}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();"/><select onchange="state.rollClass=this.value;render();">${classOpts.map(c=>`<option ${c===activeLvl?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" class="btn btn-emerald btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeLvl)}')">📤 Submit 14-Day Register</button></div></div><div class="tt-wrap"><table><thead><tr><th>${lt}</th><th>Today (${formatDateCM(state.rollDate)})</th>${dates.map(d=>`<th style="text-align:center;font-size:0.65rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}</tr></thead><tbody>${classStudents.map(s => { const st = getRollStatus(s.id, s.level); return `<tr><td><strong>${esc(s.name)}</strong></td><td style="white-space:nowrap;"><div class="att-btn-row"><button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">P</button><button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">A</button><button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">L</button></div></td>${dates.map(d => { const ds = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${ds}">${ds}</td>`; }).join('')}</tr>`; }).join('') || '<tr><td colspan="16" style="text-align:center;">No learners in this class.</td></tr>'}</tbody></table></div></div>`;
+        el.innerHTML = tabs + `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div><h3>Consolidated 14-Day Attendance Register — ${esc(activeLvl)}</h3><small style="color:var(--muted);">Showing ${formatDateCM(dates[0])} to ${formatDateCM(dates[dates.length-1])}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" value="${formatDateCM(state.rollDate)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" onchange="const iso=parseDDMMYYYYToISO(this.value);if(iso){state.rollDate=iso;render();}else{toast('Use DD/MM/YYYY format');}" style="width:120px;"/><select onchange="state.rollClass=this.value;render();">${classOpts.map(c=>`<option ${c===activeLvl?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" class="btn btn-emerald btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeLvl)}')">📤 Submit 14-Day Register</button></div></div><div class="tt-wrap"><table><thead><tr><th>${lt}</th><th>Today (${formatDateCM(state.rollDate)})</th>${dates.map(d=>`<th style="text-align:center;font-size:0.65rem;">${d.slice(8,10)}/${d.slice(5,7)}</th>`).join('')}</tr></thead><tbody>${classStudents.map(s => { const st = getRollStatus(s.id, s.level); return `<tr><td><strong>${esc(s.name)}</strong></td><td style="white-space:nowrap;"><div class="att-btn-row"><button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">P</button><button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">A</button><button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">L</button></div></td>${dates.map(d => { const ds = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${ds}">${ds}</td>`; }).join('')}</tr>`; }).join('') || '<tr><td colspan="16" style="text-align:center;">No learners in this class.</td></tr>'}</tbody></table></div></div>`;
       } else if (state.opsTab === 'discipline' && state.role !== 'student') {
         const logs = discipline.filter(d => d.schoolId === state.schoolId);
         el.innerHTML = tabs + `<div class="card"><h3>Discipline Log (${logs.length})</h3><table><thead><tr><th>Date</th><th>${lt}</th><th>Issue</th><th>Action</th></tr></thead><tbody>${logs.map(d=>`<tr><td>${formatDateCM(d.date)}</td><td><strong>${esc(d.name)}</strong></td><td>${esc(d.issue)}</td><td>${esc(d.action)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">No incidents logged.</td></tr>'}</tbody></table></div>`;
@@ -3146,9 +3174,7 @@
         openPasswordResetFlow(true);
       }
     });
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user && !isPasswordRecoveryMode) await onSessionReady(session.user);
-    else if (!isPasswordRecoveryMode) switchAuthTab('signin');
+    if (!isPasswordRecoveryMode) { await sb.auth.signOut().catch(() => {}); switchAuthTab('signin'); }
   });
 </script>
 </body>
