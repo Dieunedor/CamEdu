@@ -63,7 +63,7 @@
   <meta name="twitter:image" content="https://camedu.app/logo.png" />
   <!-- Supabase JS Client v2 (Self-Hosted) -->
   <script src="./supabase.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- html2pdf.js is now lazy-loaded on demand when sharing PDFs -->
   <style>
     :root {
       /* Concept 2: Deep Royal Atlantic */
@@ -486,6 +486,7 @@
         <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">Create Account</button>
         <button type="button" class="auth-tab apply-tab" id="tabApply" onclick="switchAuthTab('apply')">Apply for Admission</button>
         <button type="button" class="auth-tab" id="tabTeach" onclick="switchAuthTab('teach')">Apply to Teach</button>
+        <button type="button" class="auth-tab" id="tabParent" onclick="switchAuthTab('parent')" style="background:#f0f9ff;color:#0284c7;border:2px solid #7dd3fc;">Parent Portal</button>
       </div>
 
       <div class="auth-error" id="authError"></div>
@@ -710,6 +711,26 @@
           <div id="teachDocsPreview"></div>
         </div>
         <button type="submit" class="btn btn-danger btn-block" id="teachApplyBtn">Submit Teaching Application</button>
+      </form>
+
+
+      <!-- QUICK READ-ONLY PARENT PORTAL -->
+      <form id="parentPortalForm" class="hidden" onsubmit="handleParentLookup(event)">
+        <div class="notice-lock" style="margin-bottom:10px;">
+          <strong>Quick Parent Portal (Read-Only):</strong> Check your child's latest attendance, sequence marks, term average, and fee balance using their <strong>Matricule / Student ID</strong> and your registered <strong>guardian phone number</strong>—no account signup needed.
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>Student Matricule / ID *</label>
+            <input type="text" id="parStudentId" required placeholder="e.g. ST-12345 or PU-12345" style="text-transform:uppercase;" />
+          </div>
+          <div class="form-group">
+            <label>Registered Guardian Phone (+2376XXXXXXXX) *</label>
+            <input type="tel" id="parGuardianPhone" required value="+237" placeholder="+2376XXXXXXXX" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="parLookupBtn">View Child's Summary</button>
+        <div id="parentPortalResult" style="margin-top:14px;"></div>
       </form>
 
       <!-- PRIVACY NOTICE -->
@@ -1643,7 +1664,27 @@
 
   let _currentDocMeta = { fileName: 'CamEdu_Document.pdf', message: '', phone: '' };
 
+  /* ===== LAZY-LOAD html2pdf.js (Saves Mobile Data on Initial Load) ===== */
+  let _html2pdfPromise = null;
+  function loadHtml2Pdf() {
+    if (typeof html2pdf !== 'undefined') return Promise.resolve();
+    if (_html2pdfPromise) return _html2pdfPromise;
+    _html2pdfPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => { _html2pdfPromise = null; reject(new Error('Could not load PDF generator offline.')); };
+      document.head.appendChild(s);
+    });
+    return _html2pdfPromise;
+  }
+
   async function shareDocumentAsPDFViaWhatsApp({ element, fileName = 'CamEdu_Document.pdf', message = '', phone = '' }) {
+    if (typeof html2pdf === 'undefined') {
+      toast('Loading PDF generator...');
+      try { await loadHtml2Pdf(); } catch (e) { toast(e.message); }
+    }
     const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
     if (typeof html2pdf === 'undefined' || !element) {
       toast('PDF generator unavailable — opening WhatsApp instead.');
@@ -2074,11 +2115,13 @@
     document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
     document.getElementById('tabApply').classList.toggle('active', tab === 'apply');
     document.getElementById('tabTeach').classList.toggle('active', tab === 'teach');
+    document.getElementById('tabParent')?.classList.toggle('active', tab === 'parent');
     document.getElementById('signInForm').classList.toggle('hidden', tab !== 'signin');
     document.getElementById('signUpForm').classList.toggle('hidden', tab !== 'signup');
     document.getElementById('pwResetForm').classList.toggle('hidden', tab !== 'pwreset');
     document.getElementById('publicApplyForm').classList.toggle('hidden', tab !== 'apply');
     document.getElementById('publicTeachForm').classList.toggle('hidden', tab !== 'teach');
+    document.getElementById('parentPortalForm')?.classList.toggle('hidden', tab !== 'parent');
     if (tab === 'apply') onPublicSchoolChange(document.getElementById('pubSchoolSel').value);
     if (tab === 'signup') onRegRoleChange(document.getElementById('regRole').value);
   }
@@ -3046,7 +3089,7 @@
       </div>`;
 
       if (state.acadTab === 'classlists') {
-        el.innerHTML += `<div class="card"><h3>${lts} Directory (${list.length})</h3><div class="no-print" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;"><input type="text" style="flex:1;min-width:180px;" placeholder="Search learner by name, ID, class, or guardian..." value="${escAttr(state.search.cls||'')}" oninput="state.search.cls=this.value;render();" /><button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Class','Guardian','Phone'], schoolStudents().map(s=>[s.id,s.name,s.sex||'',s.level,s.guardian||'',s.guardianPhone||'']), '${escJs(sch.name)}_ClassList.csv')">📊 Export CSV</button></div><table><thead><tr><th class="sortable-th" onclick="toggleSort('id')">ID ⇅</th><th class="sortable-th" onclick="toggleSort('name')">${lt} Name ⇅</th><th class="sortable-th" onclick="toggleSort('level')">Class / Level ⇅</th><th>Guardian</th><th>Phone</th></tr></thead><tbody>${sortItems(list.filter(s => matchQuery(state.search.cls, [s.id, s.name, s.level, s.guardian, s.guardianPhone])), (s, k) => s[k] || '').map(s => `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${esc(s.guardian||'—')}</td><td>${esc(s.guardianPhone||'—')}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;">No ${lts.toLowerCase()} match your search.</td></tr>`}</tbody></table></div>`;
+        el.innerHTML += `<div class="card"><h3>${lts} Directory (${list.length})</h3><div class="no-print" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;"><input type="text" style="flex:1;min-width:180px;" placeholder="Search learner by name, ID, class, or guardian..." value="${escAttr(state.search.cls||'')}" oninput="state.search.cls=this.value;render();" /><button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Class','Guardian','Phone'], schoolStudents().map(s=>[s.id,s.name,s.sex||'',s.level,s.guardian||'',s.guardianPhone||'']), '${escJs(sch.name)}_ClassList.csv')">📊 Export CSV</button>${canAdmit() ? ` <button type="button" class="btn btn-emerald btn-sm" onclick="document.getElementById('bulkCsvInput').click()">📥 Import CSV</button><button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentCsvTemplate()">⬇ Template</button><input type="file" id="bulkCsvInput" accept=".csv,text/csv" class="hidden" onchange="handleBulkStudentCsv(this)" />` : ''}</div><table><thead><tr><th class="sortable-th" onclick="toggleSort('id')">ID ⇅</th><th class="sortable-th" onclick="toggleSort('name')">${lt} Name ⇅</th><th class="sortable-th" onclick="toggleSort('level')">Class / Level ⇅</th><th>Guardian</th><th>Phone</th></tr></thead><tbody>${sortItems(list.filter(s => matchQuery(state.search.cls, [s.id, s.name, s.level, s.guardian, s.guardianPhone])), (s, k) => s[k] || '').map(s => `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${esc(s.guardian||'—')}</td><td>${esc(s.guardianPhone||'—')}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;">No ${lts.toLowerCase()} match your search.</td></tr>`}</tbody></table></div>`;
       } else if (state.acadTab === 'scores') {
         const mySubjs = assignedSubjects(), subjOpts = [...new Set([...mySubjs, ...getAllSchoolSubjects()])];
         if (!state.scoreSubject && subjOpts.length) state.scoreSubject = subjOpts[0];
@@ -3084,7 +3127,8 @@
         const studentsInCls = list.filter(s => s.level === clsList);
         const dates = getRecentDatesISO(14);
         el.innerHTML += `<div class="card"><h3>Daily Roll Call — ${esc(clsList)}</h3><div class="grid grid-3" style="margin-bottom:10px;"><div class="form-group"><label>Date</label><input type="date" value="${state.rollDate}" onchange="state.rollDate=this.value;render();" /></div><div class="form-group"><label>Class</label><select onchange="state.rollClass=this.value;render();">${classOptions.map(c=>`<option ${c===clsList?'selected':''}>${c}</option>`).join('')}</select></div><div class="form-group" style="display:flex;align-items:end;"><button type="button" class="btn btn-primary btn-block" onclick="submitBiWeeklyRollCall('${escJs(clsList)}')">Submit 14-Day Roll Call</button></div></div>
-        <table><thead><tr><th>${lt}</th><th>Status (${formatDateCM(state.rollDate)})</th></tr></thead><tbody>${studentsInCls.map(s => { const st = getRollStatus(s.id, clsList); return `<tr><td><strong>${esc(s.name)}</strong></td><td><div class="att-btn-row"><button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','P')">Present</button><button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','A')">Absent</button><button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','L')">Late</button></div></td></tr>`; }).join('') || `<tr><td colspan="2" style="text-align:center;">No ${lts.toLowerCase()} in ${esc(clsList)}.</td></tr>`}</tbody></table>
+        <table><thead><tr><th>${lt}</th><th>Status (${formatDateCM(state.rollDate)})</th></tr></thead><tbody>${studentsInCls.map(s => { const st = getRollStatus(s.id, clsList); const alertBtn = (st === 'A' || st === 'L') ? ` <button type="button" class="btn btn-sm" style="background:#0d9488;color:#fff;margin-left:6px;" onclick="sendAbsenceAlert('${escJs(s.id)}','${escJs(clsList)}','${st}')">📲 Alert Parent</button>` : '';
+return `<tr><td><strong>${esc(s.name)}</strong><br/><small style="color:#64748b;">${esc(s.guardianPhone || 'No phone')}</small></td><td><div class="att-btn-row"><button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','P')">Present</button><button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','A')">Absent</button><button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(clsList)}','L')">Late</button>${alertBtn}</div></td></tr>`; }).join('') || `<tr><td colspan="2" style="text-align:center;">No ${lts.toLowerCase()} in ${esc(clsList)}.</td></tr>`}</tbody></table>
         <h3 style="margin-top:16px;">Bi-Weekly Matrix (Last 14 Days)</h3><div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates.map(d=>`<th class="matrix-cell">${d.slice(8)}/${d.slice(5,7)}</th>`).join('')}</tr></thead><tbody>${studentsInCls.map(s => `<tr><td><strong>${esc(s.name)}</strong></td>${dates.map(d => { const st = getRollStatus(s.id, clsList, d); return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join('')}</tr>`).join('') || ''}</tbody></table></div></div>`;
       } else {
         const anns = schoolAnnouncements();
@@ -3095,10 +3139,21 @@
       const std = getFeeStandards(), totalStd = totalStandardFee();
       el.innerHTML = `<div class="tab-bar no-print">
         <button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect &amp; Receipts</button>
+        ${canCollectFees() ? `<button type="button" class="tab-btn tab-amber ${state.feesTab==='reminders'?'active':''}" onclick="state.feesTab='reminders';render();">Fee Balances &amp; Reminders</button>` : ''}
         ${canCollectFees() ? `<button type="button" class="tab-btn tab-blue ${state.feesTab==='setup'?'active':''}" onclick="state.feesTab='setup';render();">Configure School Fees</button>` : ''}
       </div>`;
       if (state.feesTab === 'setup' && canCollectFees()) {
         el.innerHTML += `<div class="card"><h3>Configure Standard Fee Breakdown (${esc(sch.name)})</h3><div class="grid grid-3">${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g,'_')}" value="${std[ft]||0}" min="0" /></div>`).join('')}</div><p style="margin:8px 0;font-weight:800;color:var(--primary);">Total Standard Fee: ${totalStd.toLocaleString()} XAF</p><button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Components</button></div>`;
+      } else if (state.feesTab === 'reminders' && canCollectFees()) {
+        const owing = list.map(s => ({ s, paid: paidOf(s.id), bal: balOf(s) })).filter(x => x.bal > 0 && matchQuery(state.search.bal, [x.s.id, x.s.name, x.s.level, x.s.guardian, x.s.guardianPhone])).sort((a, b) => b.bal - a.bal);
+        const totalOwing = owing.reduce((sum, x) => sum + x.bal, 0);
+        el.innerHTML += `<div class="card"><h3>Outstanding Fee Balances &amp; Reminders (${owing.length} ${lts.toLowerCase()} owing • ${totalOwing.toLocaleString()} XAF)</h3>
+          <div class="no-print" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" style="flex:1;min-width:180px;" placeholder="Search by name, class, guardian, or phone..." value="${escAttr(state.search.bal||'')}" oninput="state.search.bal=this.value;render();" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Class','Guardian','Phone','Paid (XAF)','Balance (XAF)'], schoolStudents().map(s=>[s.id,s.name,s.level,s.guardian||'',s.guardianPhone||'',paidOf(s.id),balOf(s)]).filter(r=>r[6]>0), '${escJs(sch.name)}_Fee_Balances.csv')">📊 Export CSV</button>
+          </div>
+          <table><thead><tr><th>${lt}</th><th>Class</th><th>Guardian / Phone</th><th>Paid</th><th>Balance Due</th><th>Action</th></tr></thead>
+          <tbody>${owing.map(x => `<tr><td><strong>${esc(x.s.name)}</strong><br/><small>${esc(x.s.id)}</small></td><td>${esc(x.s.level)}</td><td>${esc(x.s.guardian||'—')}<br/><small>${esc(x.s.guardianPhone||'No phone')}</small></td><td>${x.paid.toLocaleString()} XAF</td><td style="color:#e11d48;font-weight:800;">${x.bal.toLocaleString()} XAF</td><td style="white-space:nowrap;"><button type="button" class="btn btn-sm" style="background:#0d9488;color:#fff;" onclick="sendFeeReminder('${escJs(x.s.id)}')">📲 Send Reminder</button></td></tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:#0d9488;font-weight:700;">All ${lts.toLowerCase()} are fully paid up! 🎉</td></tr>`}</tbody></table></div>`;
       } else {
         const feeRows = ledger.filter(r => r.schoolId === state.schoolId && matchQuery(state.search.fees, [r.receiptNo, r.name, r.level, r.feeType, r.method]));
         el.innerHTML += `<div class="card"><h3>Official Fee Ledger (${feeRows.length})</h3><div class="no-print" style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;"><input type="text" style="flex:1;min-width:180px;" placeholder="Search receipts by number, student, fee type, or method..." value="${escAttr(state.search.fees||'')}" oninput="state.search.fees=this.value;render();" /><button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['Receipt #','Date','Name','Class','Fee Type','Amount (XAF)','Method','Received By'], ledger.filter(r=>r.schoolId===state.schoolId).map(r=>[r.receiptNo,formatDateCM(r.date),r.name,r.level,r.feeType,r.amount,r.method,r.receivedBy]), '${escJs(sch.name)}_Fee_Ledger.csv')">📊 Export CSV</button></div><table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Fee Type</th><th>Amount</th><th>Action</th></tr></thead><tbody>${feeRows.map(r => `<tr><td><strong>${esc(r.receiptNo)}</strong></td><td>${formatDateCM(r.date)}</td><td>${esc(r.name)}<br/><small>${esc(r.level)}</small></td><td>${esc(r.feeType)}</td><td><strong>${Number(r.amount).toLocaleString()} XAF</strong></td><td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">View / Print</button> <button type="button" class="btn btn-emerald btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">Send</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No fee receipts match your search.</td></tr>'}</tbody></table></div>`;
@@ -3168,6 +3223,249 @@
     }
     const loginEmail = document.getElementById('loginEmail');
     if (loginEmail) loginEmail.value = '';
+  })();
+
+
+  /* ===== PART 4: ABSENCE ALERTS (WHATSAPP / SMS) ===== */
+  function sendAbsenceAlert(studentId, level, status) {
+    const s = students.find(x => x.id === studentId);
+    if (!s) return;
+    const sch = getSchool();
+    const label = status === 'A' ? 'ABSENT' : 'LATE';
+    const msg = `Hello ${s.guardian || 'Parent/Guardian'}, this is ${sch.name}. Please note that ${s.name} (${level}) was marked ${label} today (${formatDateCM(state.rollDate)}). Kindly contact the school office if needed.`;
+    openShareModal({
+      title: `Attendance Alert — ${s.name}`,
+      description: `Send ${label.toLowerCase()} alert to ${s.guardian || 'guardian'} (${s.guardianPhone || 'no phone on file'}):`,
+      message: msg,
+      phone: s.guardianPhone || ''
+    });
+  }
+
+  /* ===== PART 4: CSV BULK STUDENT IMPORT ===== */
+  function downloadStudentCsvTemplate() {
+    const headers = ['ID', 'Name', 'Sex', 'Class', 'Guardian', 'Phone'];
+    const sample = [
+      ['', 'Nkwelle Mary', 'Female', isPrimary() ? 'Class 6' : 'Form 1', 'Nkwelle John', '+237671234567'],
+      ['', 'Enow Paul', 'Male', isPrimary() ? 'Class 5' : 'Form 2', 'Enow Grace', '+237691234567']
+    ];
+    exportTableToCSV(headers, sample, 'CamEdu_Student_Import_Template.csv');
+  }
+
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        out.push(cur.trim()); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  async function handleBulkStudentCsv(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    input.value = '';
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return toast('CSV file must have a header row and at least one student row.');
+
+    const header = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+    const idx = (names) => header.findIndex(h => names.some(n => h.includes(n)));
+    const iId = idx(['id', 'matricule']);
+    const iName = idx(['name', 'student', 'pupil']);
+    const iSex = idx(['sex', 'gender']);
+    const iLvl = idx(['class', 'level']);
+    const iGuard = idx(['guardian', 'parent']);
+    const iPhone = idx(['phone', 'tel', 'contact']);
+    if (iName === -1 || iLvl === -1) return toast('CSV must include at least "Name" and "Class" columns.');
+
+    const sch = getSchool(), prim = isPrimary(sch);
+    const stdFees = { ...getFeeStandards(sch.id) };
+    const totalFee = totalStandardFee(sch.id);
+    const imported = [];
+    let skipped = 0;
+
+    for (let r = 1; r < lines.length; r++) {
+      const cols = parseCsvLine(lines[r]);
+      const name = titleCaseName(cols[iName] || '');
+      const level = (cols[iLvl] || '').trim();
+      if (!name || !level) { skipped++; continue; }
+      const rawId = iId >= 0 ? (cols[iId] || '').trim().toUpperCase() : '';
+      const id = rawId || ((prim ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-4) + Math.floor(100 + Math.random() * 899));
+      if (students.some(s => s.schoolId === sch.id && s.name.toLowerCase() === name.toLowerCase() && s.level.toLowerCase() === level.toLowerCase())) {
+        skipped++; continue;
+      }
+      const phone = iPhone >= 0 ? normalizeCameroonPhone(cols[iPhone] || '') : '';
+      const rec = {
+        id,
+        schoolId: sch.id,
+        name,
+        sex: iSex >= 0 ? (cols[iSex] || 'Male') : 'Male',
+        category: '',
+        level,
+        stream: '',
+        guardian: iGuard >= 0 ? titleCaseName(cols[iGuard] || '') : '',
+        guardianPhone: phone,
+        expectedFee: totalFee,
+        feeBreakdown: stdFees,
+        subjects: []
+      };
+      students.push(rec);
+      imported.push(rec);
+    }
+
+    if (!imported.length) return toast(`No new students imported (${skipped} skipped/duplicates).`);
+    saveAll();
+    if (sb && sch.id) {
+      const dbRows = imported.map(s => ({
+        id: s.id, school_id: s.schoolId, name: s.name, sex: s.sex,
+        category: s.category, level: s.level, stream: s.stream,
+        guardian: s.guardian, guardian_phone: s.guardianPhone,
+        expected_fee: s.expectedFee, fee_breakdown: s.feeBreakdown, subjects: s.subjects
+      }));
+      const { error } = await sb.from('students').upsert(dbRows);
+      if (error) toast(`Imported locally (${imported.length}), DB sync warning: ${error.message}`);
+    }
+    toast(`Imported ${imported.length} student(s) successfully!${skipped ? ' (' + skipped + ' skipped)' : ''}`);
+    render();
+  }
+
+  /* ===== PART 4: QUICK READ-ONLY PARENT PORTAL ===== */
+  async function handleParentLookup(e) {
+    e.preventDefault();
+    showAuthMsg('', '');
+    const out = document.getElementById('parentPortalResult');
+    if (out) out.innerHTML = '';
+
+    const studentId = (document.getElementById('parStudentId')?.value || '').trim().toUpperCase();
+    const phCheck = validateCameroonPhone(document.getElementById('parGuardianPhone')?.value || '');
+    if (!studentId) return showAuthMsg('Please enter your child\'s Matricule / Student ID.');
+    if (!phCheck.ok) return showAuthMsg(phCheck.error);
+
+    const btn = document.getElementById('parLookupBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Looking up record...'; }
+
+    let record = null;
+    if (sb) {
+      const { data, error } = await sb.rpc('parent_lookup_student', {
+        p_student_id: studentId,
+        p_guardian_phone: phCheck.phone
+      });
+      if (!error && data) record = Array.isArray(data) ? data[0] : data;
+    }
+    if (!record) {
+      // Fallback to locally cached students if offline or RPC not yet installed
+      const localMatch = students.find(s =>
+        (s.id || '').toUpperCase() === studentId &&
+        normalizeCameroonPhone(s.guardianPhone || '') === phCheck.phone
+      );
+      if (localMatch) {
+        const paid = ledger.filter(r => r.studentId === localMatch.id && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
+        record = {
+          id: localMatch.id,
+          name: localMatch.name,
+          level: localMatch.level,
+          stream: localMatch.stream || '',
+          expected_fee: Number(localMatch.expectedFee || 0),
+          paid_fee: paid,
+          subjects: localMatch.subjects || []
+        };
+      }
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = "View Child's Summary"; }
+
+    if (!record) {
+      return showAuthMsg('No matching student record found. Check the Matricule / ID and registered guardian phone number, or ask the school office to confirm.');
+    }
+
+    const avg1 = studentTermAverage(record, '1');
+    const avg2 = studentTermAverage(record, '2');
+    const avg3 = studentTermAverage(record, '3');
+    const expected = Number(record.expected_fee || 0);
+    const paid = Number(record.paid_fee || 0);
+    const bal = Math.max(0, expected - paid);
+
+    if (out) {
+      out.innerHTML = `<div class="card" style="border-left:5px solid #0d9488;margin:0;background:#f0fdfa;">
+        <h3 style="margin-bottom:6px;">${esc(record.name)} <span class="badge badge-info">${esc(record.id)}</span></h3>
+        <p style="font-size:0.83rem;margin-bottom:8px;"><strong>Class / Level:</strong> ${esc(record.level)}${record.stream ? ' — ' + esc(record.stream) : ''}</p>
+        <div class="grid grid-3" style="gap:8px;margin-bottom:8px;">
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+            <small style="color:#64748b;font-weight:700;">TERM 1 AVG</small><br/><strong style="font-size:1.05rem;">${avg1 ? avg1.toFixed(2) + ' / 20' : '—'}</strong>
+          </div>
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+            <small style="color:#64748b;font-weight:700;">TERM 2 AVG</small><br/><strong style="font-size:1.05rem;">${avg2 ? avg2.toFixed(2) + ' / 20' : '—'}</strong>
+          </div>
+          <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+            <small style="color:#64748b;font-weight:700;">TERM 3 AVG</small><br/><strong style="font-size:1.05rem;">${avg3 ? avg3.toFixed(2) + ' / 20' : '—'}</strong>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font-size:0.83rem;">
+          <strong>Fee Balance:</strong> <span style="color:${bal > 0 ? '#e11d48' : '#0d9488'};font-weight:800;">${bal.toLocaleString()} XAF</span>
+          &nbsp;|&nbsp; <small>Paid: ${paid.toLocaleString()} / ${expected.toLocaleString()} XAF</small>
+        </div>
+      </div>`;
+    }
+  }
+
+
+  /* ===== PART 1: ONE-CLICK WHATSAPP / SMS FEE REMINDER ===== */
+  function sendFeeReminder(studentId) {
+    const s = students.find(x => x.id === studentId);
+    if (!s) return;
+    const sch = getSchool();
+    const expected = totalStandardFee(s.schoolId || state.schoolId);
+    const paid = paidOf(s.id);
+    const bal = balOf(s);
+    const msg = `Hello ${s.guardian || 'Parent/Guardian'}, this is a polite fee reminder from ${sch.name} regarding ${s.name} (${s.level}). Total Fee: ${expected.toLocaleString()} XAF | Paid: ${paid.toLocaleString()} XAF | Outstanding Balance: ${bal.toLocaleString()} XAF. Kindly settle at your earliest convenience. Thank you.`;
+    openShareModal({
+      title: `Fee Reminder — ${s.name}`,
+      description: `Send fee balance reminder (${bal.toLocaleString()} XAF due) to ${s.guardian || 'guardian'} (${s.guardianPhone || 'no phone on file'}):`,
+      message: msg,
+      phone: s.guardianPhone || ''
+    });
+  }
+
+  /* ===== OFFLINE-FIRST SERVICE WORKER & CONNECTION MONITOR ===== */
+  (function initOfflineSupport() {
+    function updateConnPill() {
+      const pill = document.getElementById('connStatusPill');
+      if (!pill) return;
+      if (navigator.onLine) {
+        pill.textContent = 'Live • Secure Session';
+        pill.classList.remove('warn');
+      } else {
+        pill.textContent = 'Offline • Saving Locally';
+        pill.classList.add('warn');
+      }
+    }
+    window.addEventListener('online', () => {
+      updateConnPill();
+      toast('Back online! Syncing school data...');
+      if (typeof syncSchoolSubmissionsFromSupabase === 'function' && currentUser) {
+        syncSchoolSubmissionsFromSupabase().then(() => render()).catch(() => {});
+      }
+    });
+    window.addEventListener('offline', () => {
+      updateConnPill();
+      toast('You are offline — changes are saved locally.');
+    });
+    updateConnPill();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   })();
 </script>
 </body>
