@@ -3052,595 +3052,241 @@
     let sub = s.subjects.find(x => x.name.toLowerCase() === state.scoreSubject.toLowerCase());
     if (!sub) { sub = { name: state.scoreSubject, s1: null, s2: null, s3: null, s4: null, s5: null, s6: null, coef: isPrimary() ? 1 : 2 }; s.subjects.push(sub); }
     const num = value === '' ? null : Math.max(0, Math.min(20, Number(value)));
-    sub[seqKey] = num; saveAll();
+    if (value !== '' && isNaN(num)) return;
+    sub[seqKey] = num; saveAll(); render();
+  }
+
+  function exportScoreSheetCSV() {
+    const rows = getScoreSheetStudents();
+    if (!rows.length) return toast('No students found to export.');
+    exportTableToCSV(['Rank', 'Student ID', 'Name', 'Class', 'Subject', 'Seq 1', 'Seq 2', 'Term Avg (/20)', 'Grade', 'Remark'], rows.map(r => [r.rank, r.s.id, r.s.name, r.s.level, state.scoreSubject, r.sub.s1 ?? '', r.sub.s2 ?? '', r.avg.toFixed(2), r.grade, r.remark]), `Scores_${state.scoreSubject || 'All'}.csv`);
+  }
+
+  function printClassScoreSheet() {
+    const rows = getScoreSheetStudents(), sch = getSchool(), lt = learnerTitle(sch);
+    const body = `<table class="doc-table"><thead><tr><th>Rank</th><th>${lt} Name</th><th>Class</th><th>Seq 1</th><th>Seq 2</th><th>Avg (/20)</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:center;">${r.rank}</td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td><td style="text-align:center;">${r.sub.s1 ?? '—'}</td><td style="text-align:center;">${r.sub.s2 ?? '—'}</td><td style="text-align:center;"><strong>${r.avg.toFixed(1)}</strong></td><td style="text-align:center;">${r.grade}</td><td>${r.remark}</td></tr>`).join('')}</tbody></table>`;
+    document.getElementById('docModalTitle').textContent = `Score Sheet — ${state.scoreSubject || 'Subject'}`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`SUBJECT SCORE SHEET — ${esc(state.scoreSubject || '')}`, body, sch);
+    document.getElementById('docModal').classList.add('open');
   }
 
   function render() {
     if (!currentUser) return;
-    const sch = getSchool(), prim = isPrimary(sch), lt = learnerTitle(sch), lts = learnersTitle(sch);
+    const sch = getSchool(), prim = isPrimary(sch);
+    document.getElementById('sidebarAvatarWrap').innerHTML = renderUserAvatar(currentUser.id, currentUser.name, 40);
     document.getElementById('sidebarUserName').textContent = currentUser.name;
-    document.getElementById('sidebarUserRole').textContent = `${roleLabel(state.role, sch)} • ${prim ? 'MINEDUB' : 'MINESEC'}`;
-    const avatarWrap = document.getElementById('sidebarAvatarWrap');
-    if (avatarWrap) avatarWrap.innerHTML = renderUserAvatar(currentUser.id, currentUser.name, 40);
-    document.getElementById('roleHeaderBadge').textContent = roleLabel(state.role, sch);
+    document.getElementById('sidebarUserRole').textContent = roleLabel();
+    document.getElementById('roleHeaderBadge').textContent = roleLabel();
     document.getElementById('lockedSchoolBadge').textContent = `${sch.name} (${sch.code || sch.id})`;
     updateLiveGreeting(); updateGlobalEventPill();
 
     const navItems = [
       { id: 'dashboard', label: 'Dashboard' },
-      canAdmit() ? { id: 'admissions', label: 'Admissions & Requests' } : null,
-      canManageTeacherApps() ? { id: 'teacherapps', label: 'Teacher Applications' } : null,
-      canManageInvites() ? { id: 'invites', label: 'Identification Codes' } : null,
-      { id: 'academics', label: 'Academics' },
-      isStaff() ? { id: 'operations', label: 'Operations' } : null,
-      { id: 'timetable', label: 'Timetable' },
-      isStaff() ? { id: 'lessons', label: 'Lessons & Syllabus' } : null,
-      canViewPayrollTab() ? { id: 'payroll', label: 'Payroll' } : null,
-      canViewFeesPage() ? { id: 'fees', label: 'Fees & Receipts' } : null,
-      { id: 'announcements', label: 'Announcements' },
-      canManageTeachers() ? { id: 'teachers', label: 'Teachers Roster' } : null,
-      { id: 'profile', label: 'User Profile' },
-      canAdmit() ? { id: 'settings', label: 'School & Letterhead' } : null
-    ].filter(Boolean);
+      { id: 'academics', label: 'Academics & Reports' },
+      { id: 'lessons', label: 'Class Lessons & Syllabus' },
+      { id: 'operations', label: 'Roll Call & Operations' }
+    ];
+    if (canViewPayrollTab()) navItems.push({ id: 'payroll', label: 'Teacher Payroll' });
+    if (canViewFeesPage()) navItems.push({ id: 'fees', label: 'Fees & Finance' });
+    if (canAdmit()) navItems.push({ id: 'admissions', label: 'Admissions & Roster' });
+    if (canManageInvites()) navItems.push({ id: 'invites', label: 'Invite Codes' });
+    navItems.push({ id: 'profile', label: 'My Profile' });
 
-    if (!navItems.some(n => n.id === state.page)) state.page = 'dashboard';
-    document.getElementById('sidebarNav').innerHTML = navItems.map(n => `<button type="button" class="nav-btn ${state.page === n.id ? 'active' : ''}" onclick="state.page='${n.id}';render();">${n.label}</button>`).join('');
-    document.getElementById('pageTitle').textContent = (navItems.find(n => n.id === state.page) || {}).label || 'Dashboard';
+    if (state.page === 'fees' && !canViewFeesPage()) state.page = 'dashboard';
+    if (state.page === 'payroll' && !canViewPayrollTab()) state.page = 'dashboard';
+
+    document.getElementById('sidebarNav').innerHTML = navItems.map(i => `<button type="button" class="nav-btn ${state.page === i.id ? 'active' : ''}" onclick="state.page='${i.id}';render();">${i.label}</button>`).join('');
+    document.getElementById('pageTitle').textContent = (navItems.find(x => x.id === state.page) || {}).label || 'Dashboard';
 
     const c = document.getElementById('appContent');
-    if (state.page === 'dashboard') return renderDashboard(c, sch, lt, lts);
-    if (state.page === 'admissions') return renderAdmissions(c, sch, prim, lt, lts);
-    if (state.page === 'teacherapps') return renderTeacherApps(c, sch);
-    if (state.page === 'invites') return renderInvites(c, sch);
-    if (state.page === 'academics') return renderAcademics(c, sch, prim, lt, lts);
-    if (state.page === 'operations') return renderOperations(c, sch, lt, lts);
-    if (state.page === 'timetable') return renderTimetable(c, sch, prim);
-    if (state.page === 'lessons') return renderLessonsModule(c, sch, prim);
-    if (state.page === 'payroll') return renderPayrollModule(c, sch);
-    if (state.page === 'fees') return renderFees(c, sch, lt, lts);
-    if (state.page === 'announcements') return renderAnnouncements(c, sch);
-    if (state.page === 'teachers') return renderTeachersRoster(c, sch, prim);
-    if (state.page === 'profile') return renderProfile(c, sch);
-    if (state.page === 'settings') return renderSettings(c, sch);
+    if (state.page === 'dashboard') c.innerHTML = renderDashboard(sch, prim);
+    else if (state.page === 'academics') c.innerHTML = renderAcademics(sch, prim);
+    else if (state.page === 'lessons') c.innerHTML = renderLessons(sch, prim);
+    else if (state.page === 'operations') c.innerHTML = renderOperations(sch, prim);
+    else if (state.page === 'payroll') c.innerHTML = renderPayroll(sch, prim);
+    else if (state.page === 'fees') c.innerHTML = renderFees(sch, prim);
+    else if (state.page === 'admissions') c.innerHTML = renderAdmissions(sch, prim);
+    else if (state.page === 'invites') c.innerHTML = renderInvites(sch, prim);
+    else if (state.page === 'profile') c.innerHTML = renderProfile(sch, prim);
   }
 
-  function renderDashboard(c, sch, lt, lts) {
-    const stu = schoolStudents(), adm = schoolAdmissions(), pendingAdm = adm.filter(a => a.status === 'Pending' || a.status === 'pending').length;
-    const pendingTApps = schoolTeacherApplications().filter(a => a.status === 'Pending Review').length;
-    const collected = ledger.filter(r => r.schoolId === state.schoolId && r.status === 'Active').reduce((a, r) => a + Number(r.amount), 0);
-    const totalBal = stu.reduce((a, s) => a + balOf(s), 0), showSens = canViewSensitiveDashboardStats();
-    const mySlotsCount = schoolTTSlots().length, recentEvents = schoolEvents.filter(e => e.schoolId === state.schoolId).slice(0, 3);
-    c.innerHTML = `<div class="notice-lock"><strong>${esc(sch.name)}</strong> (${esc(sch.code || sch.id)}) — Welcome, <strong>${esc(currentUser.name)}</strong> (${roleLabel()}). Strict tenant &amp; role security active.</div>
-      ${showSens ? `<div class="grid grid-4" style="margin-bottom:14px;">
-        <div class="card stat-card-blue"><div class="stat-label">Enrolled ${lts}</div><div class="stat-value">${stu.length}</div></div>
-        <div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value">${pendingAdm}</div></div>
-        <div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value">${collected.toLocaleString()} XAF</div></div>
-        <div class="card stat-card-red"><div class="stat-label">Total Fee Balance</div><div class="stat-value">${totalBal.toLocaleString()} XAF</div></div>
-      </div>` : `<div class="grid grid-3" style="margin-bottom:14px;">
-        <div class="card stat-card-blue"><div class="stat-label">Active ${lts}</div><div class="stat-value">${stu.length}</div></div>
-        <div class="card stat-card-green"><div class="stat-label">Timetable Periods</div><div class="stat-value">${mySlotsCount}</div></div>
-        <div class="card stat-card-amber"><div class="stat-label">Announcements</div><div class="stat-value">${schoolAnnouncements().length}</div></div>
-      </div>`}
-      <div class="grid grid-2">
-        <div class="card"><h3>Quick Actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          ${canAdmit() ? `<button type="button" class="btn btn-primary btn-sm" onclick="state.page='admissions';render();">Admissions (${pendingAdm})</button>` : ''}
-          ${canManageTeacherApps() ? `<button type="button" class="btn btn-danger btn-sm" onclick="state.page='teacherapps';render();">Teacher Apps (${pendingTApps})</button>` : ''}
-          <button type="button" class="btn btn-emerald btn-sm" onclick="state.page='academics';render();">Academics &amp; Report Cards</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="state.page='timetable';render();">View Timetable</button>
-          ${isStaff() ? `<button type="button" class="btn btn-warning btn-sm" onclick="state.page='lessons';render();">Lessons &amp; Syllabus</button>` : ''}
-          ${canViewFeesPage() ? `<button type="button" class="btn btn-outline btn-sm" onclick="state.page='fees';render();">Fees &amp; Receipts</button>` : ''}
-        </div></div>
-        <div class="card"><h3>Upcoming School Events</h3>${recentEvents.length ? recentEvents.map(e => `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><strong>${esc(e.symbol)} ${esc(e.title)}</strong> <small style="color:var(--muted);float:right;">${formatDateCM(e.date)}</small></div>`).join('') : '<p style="font-size:0.83rem;color:var(--muted);">No upcoming events posted yet.</p>'}</div>
-      </div>`;
-  }
+  function renderDashboard(sch, prim) {
+    const stu = schoolStudents(), admPend = schoolAdmissions().filter(a => a.status === 'Pending' || a.status === 'pending').length;
+    const teachPend = schoolTeacherApplications().filter(a => a.status === 'Pending Review').length;
+    const feeCollected = ledger.filter(r => r.schoolId === state.schoolId && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
+    const totalExpected = stu.reduce((a, s) => a + Number(s.expectedFee || totalStandardFee(state.schoolId)), 0);
+    const feePct = totalExpected ? Math.min(100, Math.round((feeCollected / totalExpected) * 100)) : 0;
+    const lt = learnersTitle(sch);
+    const showFinance = canViewSensitiveDashboardStats();
+    const showPendingApps = ['super_admin', 'principal', 'vice_principal', 'headteacher', 'secretary'].includes(state.role);
 
-  function renderProfile(c, sch) {
-    const mySal = getTeacherSalaryConfig(currentUser.name);
-    const myLogs = auditLogs.slice(0, 10);
-    c.innerHTML = `<div class="grid grid-2">
-      <div class="card"><h3>User Profile</h3>
-        <div style="display:flex;align-items:center;gap:14px;margin:12px 0;">
-          ${renderUserAvatar(currentUser.id, currentUser.name, 72)}
-          <div>
-            <h4 style="font-size:1.1rem;color:var(--primary);">${esc(currentUser.name)}</h4>
-            <p style="font-size:0.83rem;color:var(--muted);">${roleLabel(state.role, sch)} • ${esc(sch.name)}</p>
-            <p style="font-size:0.8rem;color:var(--muted);">${esc(currentUser.email)} ${currentUser.phone ? '• ' + esc(currentUser.phone) : ''}</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <label class="btn btn-primary btn-sm" style="cursor:pointer;">Upload Photo<input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAvatarUpload(this)" /></label>
-          <button type="button" class="btn btn-outline btn-sm" onclick="removeUserAvatar()">Remove Photo</button>
-        </div>
-      </div>
-      <div class="card"><h3>Account &amp; Security</h3>
-        <p style="font-size:0.83rem;margin-bottom:6px;"><strong>Identification Code:</strong> <span class="code-mono">${esc(currentUser.idCode || 'VERIFIED')}</span></p>
-        <p style="font-size:0.83rem;margin-bottom:6px;"><strong>Assigned Classes:</strong> ${esc(assignedClasses().join(', ') || (isStaff() ? 'All School' : 'Personal'))}</p>
-        <p style="font-size:0.83rem;margin-bottom:10px;"><strong>Session Lock:</strong> Auto-signout after 1 hour of inactivity.</p>
-        ${state.role === 'teacher' ? `<div style="background:#f0fdfa;border:1px solid #5eead4;padding:9px;border-radius:8px;font-size:0.82rem;"><strong>Compensation Model:</strong> ${esc(mySal.model)} (${Number(mySal.rate || mySal.monthlyBase).toLocaleString()} ${esc(mySal.currency)})</div>` : ''}
-      </div>
+    const kpiCards = [
+      `<div class="card stat-card-blue"><div class="stat-label">${lt} Enrolled</div><div class="stat-value">${stu.length}</div></div>`
+    ];
+    if (showPendingApps) {
+      kpiCards.push(`<div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value">${admPend}</div></div>`);
+      kpiCards.push(`<div class="card stat-card-red"><div class="stat-label">Pending Teacher Apps</div><div class="stat-value">${teachPend}</div></div>`);
+    }
+    if (showFinance) {
+      kpiCards.push(`<div class="card stat-card-green"><div class="stat-label">Fees Collected (${feePct}%)</div><div class="stat-value">${feeCollected.toLocaleString()} XAF</div></div>`);
+    }
+
+    const colClass = kpiCards.length >= 4 ? 'grid-4' : (kpiCards.length === 3 ? 'grid-3' : 'grid-2');
+    const feeProgressHtml = showFinance ? `<div class="card"><h3>Fee Collection Progress</h3><p style="font-size:0.84rem;color:var(--muted);">Total collected: <strong>${feeCollected.toLocaleString()} XAF</strong> of <strong>${totalExpected.toLocaleString()} XAF</strong> expected (${feePct}%).</p><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${feePct}%;"></div></div></div>` : '';
+
+    return `<div class="grid ${colClass}">
+      ${kpiCards.join('')}
     </div>
-    <div class="card"><h3>Recent Activity Audit Log</h3>
-      <table><thead><tr><th>Date / Time</th><th>Action</th><th>Details</th></tr></thead><tbody>
-        ${myLogs.map(l => `<tr><td>${esc(l.timestamp)}</td><td><span class="badge badge-info">${esc(l.action)}</span></td><td>${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">No recent activity logged.</td></tr>'}
-      </tbody></table>
-    </div>`;
-  }
-
-  function renderAdmissions(c, sch, prim, lt, lts) {
-    if (!canAdmit()) { c.innerHTML = `<div class="card"><p style="color:var(--danger);font-weight:700;">Access Denied.</p></div>`; return; }
-    const allAdm = schoolAdmissions(), pending = allAdm.filter(a => a.status === 'Pending' || a.status === 'pending'), admitted = getAdmittedList();
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-blue ${state.admTab==='queue'?'active':''}" onclick="state.admTab='queue';render();">Admissions Queue (${allAdm.length})</button>
-      <button type="button" class="tab-btn tab-emerald ${state.admTab==='new'?'active':''}" onclick="state.admTab='new';render();">+ New ${lt} Admission</button>
-      <button type="button" class="tab-btn tab-purple ${state.admTab==='bulk'?'active':''}" onclick="state.admTab='bulk';render();">Bulk CSV Import</button>
-    </div>` + (state.admTab === 'new' ? `<div class="card"><h3>Register New ${lt} Admission</h3>
-      <form onsubmit="handleStaffAdmission(event)">
-        <div class="grid grid-3">
-          <div class="form-group"><label>First Name *</label><input type="text" id="stAdmFirstName" required onblur="this.value=titleCaseName(this.value)" /></div>
-          <div class="form-group"><label>Last Name *</label><input type="text" id="stAdmLastName" required onblur="this.value=titleCaseName(this.value)" /></div>
-          <div class="form-group"><label>Middle Name</label><input type="text" id="stAdmMiddleName" onblur="this.value=titleCaseName(this.value)" /></div>
-          <div class="form-group"><label>Sex *</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div>
-          <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="text" id="stAdmDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
-          <div class="form-group"><label>Class / Level *</label><select id="stAdmLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(l => `<option>${l}</option>`).join('')}</select></div>
-          ${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k => `<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series / Specialty</label><input type="text" id="stAdmSeries" placeholder="e.g. S1 / Science Track" /></div>` : ''}
-          <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="stAdmGuard" required onblur="this.value=titleCaseName(this.value)" /></div>
-          <div class="form-group"><label>Guardian Phone (+2376XXXXXXXX) *</label><input type="tel" id="stAdmPhone" value="+237" required /></div>
-          <div class="form-group"><label>Initial Status</label><select id="stAdmStatus"><option value="Admitted">Admitted (Enroll Immediately)</option><option value="Pending">Pending Review</option></select></div>
-        </div>
-        <div class="form-group"><label for="stAdmDocs">Supporting Documents (Optional)</label><input type="file" id="stAdmDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('stAdmDocs','stAdmDocsPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="stAdmDocsPreview"></div></div>
-        <button type="submit" class="btn btn-emerald">Save Admission Record</button>
-      </form>
-    </div>` : state.admTab === 'bulk' ? `<div class="card"><h3>Bulk Import ${lts} via CSV</h3>
-      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">Upload a CSV file with columns: <strong>Name, Sex, Level, Guardian, Phone</strong> (header row optional). All imported ${lts.toLowerCase()} are saved locally and synced to Supabase immediately.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="downloadStudentCsvTemplate()">⬇ Download CSV Template</button>
-      </div>
-      <div class="form-group"><label>Select CSV File *</label><input type="file" id="bulkStuCsv" accept=".csv,text/csv" onchange="handleBulkStudentCsv(this)" /></div>
-      <div id="bulkCsvPreview" style="font-size:0.82rem;color:var(--muted);"></div>
-    </div>` : `<div class="export-bar">
-      <div><strong>Admissions Summary:</strong> ${allAdm.length} Total • ${pending.length} Pending • ${admitted.length} Admitted</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="exportAdmittedExcel()">📊 Export Admitted CSV</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">🖨 Print Admission List</button>
-      </div>
-    </div>
+    ${feeProgressHtml}
     <div class="card">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <input type="text" placeholder="Search name, ref, class, guardian..." value="${escAttr(state.search.adm)}" oninput="state.search.adm=this.value;render();" style="flex:1;min-width:200px;" />
-        <select onchange="state.admFilter=this.value;render();">
-          <option value="ALL" ${state.admFilter==='ALL'?'selected':''}>All Statuses</option>
-          <option value="pending" ${state.admFilter==='pending'?'selected':''}>Pending</option>
-          <option value="Admitted" ${state.admFilter==='Admitted'?'selected':''}>Admitted</option>
-          <option value="Rejected" ${state.admFilter==='Rejected'?'selected':''}>Rejected</option>
-        </select>
+      <h3>Quick Role-Aware Actions</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-primary" onclick="state.page='academics';render();">Open Academics &amp; Scores</button>
+        <button type="button" class="btn btn-emerald" onclick="state.page='lessons';render();">Class Lessons &amp; Syllabus</button>
+        <button type="button" class="btn btn-outline" onclick="state.page='operations';render();">Roll Call &amp; Timetables</button>
+        ${canViewFeesPage() ? `<button type="button" class="btn btn-warning" onclick="state.page='fees';render();">Fees &amp; Receipts</button>` : ''}
+        ${canAdmit() ? `<button type="button" class="btn btn-danger" onclick="state.page='admissions';render();">Admissions &amp; Roster</button>` : ''}
       </div>
-      <table><thead><tr><th>Ref</th><th class="sortable-th" onclick="toggleSort('name')">${lt} Name ↕</th><th class="sortable-th" onclick="toggleSort('level')">Class / Level ↕</th><th>Guardian / Phone</th><th>Documents</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        ${sortItems(allAdm.filter(a => (state.admFilter === 'ALL' || a.status.toLowerCase() === state.admFilter.toLowerCase()) && matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone])), (a, k) => a[k]).map(a => {
-          const isAdm = a.status === 'Admitted' || a.status === 'accepted';
-          const isRej = a.status === 'Rejected' || a.status === 'rejected';
-          return `<tr><td><strong>${esc(a.ref)}</strong><br/><small>${formatDateCM(a.date)}</small></td><td><strong>${esc(a.name)}</strong><br/><small>${esc(a.sex || '')}</small></td><td>${esc(a.level)}${a.stream ? '<br/><small>' + esc(a.stream) + '</small>' : ''}</td><td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td><td>${renderAttachmentChips(a.documents)}</td><td><span class="badge ${isAdm ? 'badge-ok' : isRej ? 'badge-danger' : 'badge-warn'}">${esc(a.status)}</span></td><td style="white-space:nowrap;">
-            ${!isAdm ? `<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Admitted')">Admit</button>` : ''}
-            ${!isRej ? `<button type="button" class="btn btn-danger btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Rejected')">Reject</button>` : ''}
-            ${isAdm ? `<button type="button" class="btn btn-outline btn-sm" onclick="openShareModal({title:'Share Admission',description:'Notify guardian:',message:'${escJs(admissionShareMessage(a, sch))}',phone:'${escJs(a.phone)}'})">Notify</button>` : ''}
-          </td></tr>`;
-        }).join('') || `<tr><td colspan="7" style="text-align:center;color:#64748b;">No admission applications found.</td></tr>`}
-      </tbody></table>
-    </div>`);
+    </div>`;
   }
 
-  async function decideAdmission(ref, newStatus) {
-    const a = admissions.find(x => x.ref === ref); if (!a) return;
-    a.status = newStatus;
-    if (sb) {
-      const { error } = await sb.from('admissions').update({ status: newStatus }).eq('ref', ref);
-      if (error) toast('Sync warning (admission decision): ' + error.message);
-    }
-    const sch = getSchool(), prim = isPrimary(sch);
-    if (newStatus === 'Admitted' && !students.some(s => s.schoolId === state.schoolId && s.name.toLowerCase() === a.name.toLowerCase() && s.level === a.level)) {
-      students.push({ id: (prim ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(10 + Math.random() * 89), schoolId: sch.id, name: a.name, sex: a.sex || '', category: a.category || '', level: a.level, stream: a.stream || '', guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(sch.id), feeBreakdown: { ...getFeeStandards(sch.id) }, subjects: [] });
-    }
-    saveAll(); logAuditEvent('ADMISSION_DECISION', `${a.ref} (${a.name}) -> ${newStatus}`); toast(`${a.name} marked as ${newStatus}!`); render();
-  }
-
-  function renderTeacherApps(c, sch) {
-    if (!canManageTeacherApps()) { c.innerHTML = `<div class="card"><p style="color:var(--danger);font-weight:700;">Access Denied.</p></div>`; return; }
-    const apps = schoolTeacherApplications();
-    const pending = apps.filter(a => a.status === 'Pending Review').length;
-    const shortlisted = apps.filter(a => a.status === 'Shortlisted').length;
-    const hired = apps.filter(a => a.status === 'Hired').length;
-    c.innerHTML = `<div class="export-bar">
-      <div><strong>Teacher Applications:</strong> ${apps.length} Total • ${pending} Pending • ${shortlisted} Shortlisted • ${hired} Hired</div>
+  function renderProfile(sch, prim) {
+    return `<div class="card" style="max-width:600px;">
+      <h3>User Profile &amp; Account Security</h3>
+      <div style="display:flex;align-items:center;gap:16px;margin:12px 0;">
+        ${renderUserAvatar(currentUser.id, currentUser.name, 72)}
+        <div>
+          <strong style="font-size:1.1rem;color:var(--primary);">${esc(currentUser.name)}</strong><br/>
+          <span class="badge badge-info">${esc(roleLabel())}</span>
+          <span class="badge badge-ok" style="margin-left:4px;">${esc(sch.name)}</span>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">${esc(currentUser.email)}${currentUser.phone ? ' • ' + esc(currentUser.phone) : ''}</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Upload / Change Profile Picture (JPEG, PNG, WebP — Max 2 MB)</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleAvatarUpload(this)" />
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="exportTeacherAppsExcel()">📊 Export CSV / Excel</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="printTeacherAppsList()">🖨 Print / PDF</button>
-        <button type="button" class="btn btn-emerald btn-sm" onclick="shareTeacherAppsList()">💬 Share List</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="removeUserAvatar()">Remove Picture</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="handleSignOut();openPasswordResetFlow();">Reset / Change Password</button>
       </div>
-    </div>
-    <div class="card"><h3>Teaching Job Applications — ${esc(sch.name)}</h3>
-      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">Visible strictly to the <strong>Principal, Vice Principal, Head Teacher, and Secretary / IT</strong> of ${esc(sch.name)}.</p>
-      <table><thead><tr><th>Ref / Date</th><th>Applicant</th><th>Qualification</th><th>Subjects &amp; Levels</th><th>Exp / Type</th><th>Attachments</th><th>Status</th><th>Action</th></tr></thead><tbody>
-        ${apps.map(a => `<tr>
-          <td><strong>${esc(a.ref)}</strong><br/><small>${formatDateCM(a.date)}</small></td>
-          <td><strong>${esc(a.fullName)}</strong><br/><small>${esc(a.phone)}</small><br/><small>${esc(a.email)}</small>${a.address ? `<br/><small style="color:#475569;">📍 ${esc(a.address)}</small>` : ''}</td>
-          <td>${esc(a.qualification)}</td>
-          <td><strong>${esc(a.subjects)}</strong><br/><small>${esc(a.levels)}</small></td>
-          <td>${esc(a.experienceYears)} yrs<br/><small>${esc(a.employmentType)}</small></td>
-          <td>${renderAttachmentChips(a.attachments)}</td>
-          <td><span class="badge ${a.status==='Hired'?'badge-ok':a.status==='Shortlisted'?'badge-info':a.status==='Declined'?'badge-danger':'badge-warn'}">${esc(a.status)}</span></td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="decideTeacherApp('${escJs(a.id)}','Shortlisted')">Shortlist</button>
-            <button type="button" class="btn btn-emerald btn-sm" onclick="decideTeacherApp('${escJs(a.id)}','Hired')">Hire</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="decideTeacherApp('${escJs(a.id)}','Declined')">Decline</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="shareSingleTeacherApp('${escJs(a.id)}')">Notify</button>
-          </td>
-        </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">No teaching applications received yet.</td></tr>'}
-      </tbody></table>
     </div>`;
   }
 
-  function renderInvites(c, sch) {
-    if (!canManageInvites()) { c.innerHTML = `<div class="card"><p style="color:var(--danger);font-weight:700;">Access Denied.</p></div>`; return; }
-    const filtered = getFilteredInvites();
-    c.innerHTML = `<div class="card"><h3>Generate One-Time Identification Codes</h3>
-      <form onsubmit="handleGenerateInvites(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
-        <div class="form-group" style="margin:0;min-width:210px;"><label>Role *</label><select id="invRoleSel">
-          <option value="TCHR|teacher">Teacher (TCHR-)</option>
-          <option value="PRPL|principal">Principal (PRPL-)</option>
-          <option value="VPCL|vice_principal">Vice Principal (VPCL-)</option>
-          <option value="HTCR|headteacher">Head Teacher (HTCR-)</option>
-          <option value="PUPL|pupil">Pupil (PUPL-)</option>
-          <option value="STDT|student">Student (STDT-)</option>
-          <option value="SCTY|secretary">Secretary / IT (SCTY-)</option>
-          <option value="BSER|bursar">Bursar (BSER-)</option>
-          <option value="DSMS|discipline">Discipline Master (DSMS-)</option>
-        </select></div>
-        <div class="form-group" style="margin:0;width:110px;"><label>Quantity</label><input type="number" id="invQty" value="5" min="1" max="500" required /></div>
-        <button type="submit" class="btn btn-emerald" id="invGenBtn">Generate Codes</button>
-        <button type="button" class="btn btn-outline" onclick="loadInviteCodes().then(()=>render())">Refresh List</button>
-      </form>
-      ${lastGeneratedBatch.length ? `<div class="notice-lock" style="margin-top:12px;"><strong>Latest Generated Batch (${lastGeneratedBatch.length}):</strong> ${lastGeneratedBatch.map(b => `<span class="code-mono" style="margin:2px;display:inline-block;cursor:pointer;" onclick="copyInviteCode('${escJs(b.code || b)}')">${esc(b.code || b)}</span>`).join(' ')}</div>` : ''}
-    </div>
-    <div class="card"><h3>Issued Identification Codes (${filtered.length})</h3>
-      ${inviteCodesError ? `<div class="auth-error" style="display:block;">${esc(inviteCodesError)}</div>` : ''}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <input type="text" placeholder="Search code, role, user..." value="${escAttr(state.search.inv)}" oninput="state.search.inv=this.value;render();" style="flex:1;min-width:200px;" />
-        <select onchange="state.invFilter=this.value;render();">
-          <option value="ALL" ${state.invFilter==='ALL'?'selected':''}>All Statuses</option>
-          <option value="Active" ${state.invFilter==='Active'?'selected':''}>Active</option>
-          <option value="Used" ${state.invFilter==='Used'?'selected':''}>Used</option>
-          <option value="Expired" ${state.invFilter==='Expired'?'selected':''}>Expired</option>
-          <option value="Revoked" ${state.invFilter==='Revoked'?'selected':''}>Revoked</option>
-        </select>
-      </div>
-      <table><thead><tr><th>Code</th><th>Role</th><th>Status</th><th>Used By / Account</th><th>Action</th></tr></thead><tbody>
-        ${filtered.slice(0, 120).map(inv => {
-          const st = inviteStatusOf(inv);
-          const ownerText = inv.used_by_name ? `<strong>${esc(inv.used_by_name)}</strong><br/><small>${esc(maskSyntheticEmail(inv.used_by_email || ''))}</small>` : esc(maskSyntheticEmail(inv.used_by_email || inv.assigned_to || '—'));
-          return `<tr><td><span class="code-mono" style="cursor:pointer;" onclick="copyInviteCode('${escJs(inv.code)}')" title="Click to copy">${esc(inv.code)}</span></td><td>${esc(inv.role)}</td><td><span class="badge ${inviteStatusBadge(st)}">${st}</span></td><td>${ownerText}</td><td>${st==='Active'?`<button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${escJs(inv.code)}')">Revoke</button>`:'—'}</td></tr>`;
-        }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No codes found.</td></tr>'}
-      </tbody></table>
-    </div>`;
-  }
+  function renderAcademics(sch, prim) {
+    const tabs = [
+      { id: 'classlists', label: 'Class Lists', cls: 'tab-blue' },
+      { id: 'scores', label: 'Subject Scores & Rank', cls: 'tab-emerald' },
+      { id: 'reportcards', label: 'Report Cards', cls: 'tab-purple' },
+      { id: 'leaderboard', label: 'Leaderboard', cls: 'tab-amber' },
+      { id: 'analytics', label: 'GCE / Subject Analytics', cls: 'tab-rose' }
+    ];
+    if (canAccessTranscripts()) tabs.push({ id: 'transcripts', label: 'Transcripts', cls: 'tab-teal' });
+    let body = '';
+    const stu = schoolStudents();
+    const lvls = [...new Set([...(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS), ...stu.map(s => s.level)])];
 
-  function renderAcademics(c, sch, prim, lt, lts) {
-    const stu = schoolStudents(), classes = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
-    const mySubjects = assignedSubjects(), allSubjects = getAllSchoolSubjects();
-    if (!state.scoreSubject) state.scoreSubject = mySubjects[0] || allSubjects[0] || '';
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-blue ${state.acadTab==='classlists'?'active':''}" onclick="state.acadTab='classlists';render();">Class Lists (${stu.length})</button>
-      <button type="button" class="tab-btn tab-emerald ${state.acadTab==='scores'?'active':''}" onclick="state.acadTab='scores';render();">Score Entry</button>
-      <button type="button" class="tab-btn tab-purple ${state.acadTab==='reportcards'?'active':''}" onclick="state.acadTab='reportcards';render();">Report Cards</button>
-      <button type="button" class="tab-btn tab-teal ${state.acadTab==='analytics'?'active':''}" onclick="state.acadTab='analytics';render();">📊 Analytics</button>
-      ${canAccessTranscripts() ? `<button type="button" class="tab-btn tab-amber ${state.acadTab==='transcripts'?'active':''}" onclick="state.acadTab='transcripts';render();">Transcripts</button>` : ''}
-    </div>` + (state.acadTab === 'classlists' ? `<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <h3>Enrolled ${lts} Class List</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input type="text" placeholder="Search ${lt.toLowerCase()} name, ID..." value="${escAttr(state.search.cls)}" oninput="state.search.cls=this.value;render();" />
-          <select onchange="state.clsFilterLvl=this.value;render();"><option value="ALL">All Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.clsFilterLvl===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-          <button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Level','Guardian','Phone'], schoolStudents().map(s=>[s.id,s.name,s.sex,s.level,s.guardian,s.guardianPhone]), '${escJs(sch.name)}_ClassList.csv')">📊 Export CSV</button>
-        </div>
+    if (state.acadTab === 'classlists') {
+      let filtered = state.clsFilterLvl === 'ALL' ? stu : stu.filter(s => s.level === state.clsFilterLvl);
+      filtered = sortItems(filtered, (s, k) => k === 'name' ? s.name : k === 'level' ? s.level : s.id);
+      body = `<div class="export-bar"><strong>${learnersTitle(sch)} Directory (${filtered.length})</strong><div style="display:flex;gap:8px;flex-wrap:wrap;"><select onchange="state.clsFilterLvl=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.clsFilterLvl === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button type="button" class="btn btn-emerald btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Class','Guardian','Phone'],schoolStudents().map(s=>[s.id,s.name,s.sex||'',s.level,s.guardian||'',s.guardianPhone||'']),'Class_List.csv')">Export CSV</button></div></div><div class="card"><table><thead><tr><th class="sortable-th" onclick="toggleSort('id')">ID ⇅</th><th class="sortable-th" onclick="toggleSort('name')">Name ⇅</th><th>Sex</th><th class="sortable-th" onclick="toggleSort('level')">Class / Level ⇅</th><th>Guardian</th><th>Phone</th></tr></thead><tbody>${filtered.map(s => `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.sex || '—')}</td><td>${esc(s.level)}</td><td>${esc(s.guardian || '—')}</td><td>${esc(s.guardianPhone || '—')}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.acadTab === 'scores') {
+      const subjs = state.role === 'teacher' ? assignedSubjects() : getAllSchoolSubjects();
+      if (!state.scoreSubject && subjs.length) state.scoreSubject = subjs[0];
+      const rows = getScoreSheetStudents();
+      const canEdit = canEditSubjectScore(state.scoreSubject);
+      body = `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px;"><div class="form-group" style="margin:0;"><label>Subject</label><select onchange="state.scoreSubject=this.value;render();">${subjs.map(x => `<option value="${escAttr(x)}" ${state.scoreSubject === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>${state.role !== 'teacher' ? `<div class="form-group" style="margin:0;"><label>Class</label><select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.scoreClass === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>` : ''}<button type="button" class="btn btn-primary btn-sm" onclick="promptAddCustomSubject()">+ Custom Subject</button><button type="button" class="btn btn-emerald btn-sm" onclick="exportScoreSheetCSV()">Export CSV</button><button type="button" class="btn btn-outline btn-sm" onclick="printClassScoreSheet()">Print Sheet</button></div>${!canEdit ? `<div class="lock-banner">Read-Only View: Only the teacher assigned to <strong>${esc(state.scoreSubject || 'this subject')}</strong> can enter or edit marks.</div>` : ''}<table><thead><tr><th>Rank</th><th>Name</th><th>Class</th><th>Seq 1 (/20)</th><th>Seq 2 (/20)</th><th>Avg (/20)</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.rank}</strong></td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td><td><input type="number" min="0" max="20" step="0.5" style="width:70px;" ${canEdit ? '' : 'disabled'} value="${r.sub.s1 ?? ''}" onchange="updateStudentScore('${escJs(r.s.id)}','s1',this.value)" /></td><td><input type="number" min="0" max="20" step="0.5" style="width:70px;" ${canEdit ? '' : 'disabled'} value="${r.sub.s2 ?? ''}" onchange="updateStudentScore('${escJs(r.s.id)}','s2',this.value)" /></td><td><strong>${r.avg.toFixed(1)}</strong></td><td><span class="badge badge-info">${r.grade}</span></td><td>${r.remark}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.acadTab === 'reportcards') {
+      const list = state.rcClass === 'ALL' ? stu : stu.filter(s => s.level === state.rcClass);
+      const ranked = computeRankings(list, state.rcTerm);
+      body = `<div class="export-bar"><strong>Official Report Cards — Term ${state.rcTerm}</strong><div style="display:flex;gap:8px;flex-wrap:wrap;"><select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm === '1' ? 'selected' : ''}>Term 1</option><option value="2" ${state.rcTerm === '2' ? 'selected' : ''}>Term 2</option><option value="3" ${state.rcTerm === '3' ? 'selected' : ''}>Term 3</option></select><select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.rcClass === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div><div class="card"><table><thead><tr><th>Rank</th><th>${learnerTitle(sch)}</th><th>Class</th><th>Term Avg (/20)</th><th>Grade</th><th>Action</th></tr></thead><tbody>${ranked.map(item => { const g = angloSaxonGrade(item.avg); return `<tr><td><strong>${item.pos}</strong></td><td><strong>${esc(item.s.name)}</strong></td><td>${esc(item.s.level)}</td><td><strong>${item.avg.toFixed(2)}</strong></td><td><span class="badge ${g.pass ? 'badge-ok' : 'badge-danger'}">${g.grade}</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openReportCardModal('${escJs(item.s.id)}','${state.rcTerm}')">Preview / Print</button></td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.acadTab === 'leaderboard') {
+      const ranked = computeRankings(stu, state.rcTerm).slice(0, 20);
+      body = `<div class="card"><h3>🏆 Top Performers Leaderboard — Term ${state.rcTerm}</h3><table><thead><tr><th>Position</th><th>${learnerTitle(sch)}</th><th>Class</th><th>Average (/20)</th><th>Grade</th></tr></thead><tbody>${ranked.map(item => `<tr><td><strong>#${item.pos}</strong></td><td><strong>${esc(item.s.name)}</strong></td><td>${esc(item.s.level)}</td><td><strong>${item.avg.toFixed(2)}</strong></td><td><span class="badge badge-ok">${angloSaxonGrade(item.avg).grade}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No scores yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.acadTab === 'transcripts') {
+      const list = stu.filter(s => !prim || ['Nursery 2', 'Class 6'].includes(s.level));
+      body = `<div class="card"><h3>Official Transcripts (${list.length} eligible)</h3><table><thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Term ${state.trTerm} Avg</th><th>Action</th></tr></thead><tbody>${list.map(s => `<tr><td>${esc(s.id)}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${studentTermAverage(s, state.trTerm).toFixed(2)} / 20</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openTranscriptModal('${escJs(s.id)}','${state.trTerm}')">Generate Transcript</button></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No eligible candidates found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.acadTab === 'analytics') {
+      const anaList = state.rcClass === 'ALL' ? stu : stu.filter(s => s.level === state.rcClass);
+      const stats = computeSubjectAnalytics(anaList, state.rcTerm);
+      const weakCount = stats.filter(x => x.mean < 10).length;
+      body = `<div class="export-bar"><strong>GCE / Mock Subject Analytics — Term ${state.rcTerm}</strong><div style="display:flex;gap:8px;flex-wrap:wrap;"><select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select><select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.rcClass===l?'selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
+      <div class="grid grid-3" style="margin-bottom:14px;">
+        <div class="card stat-card-blue"><div class="stat-label">Subjects Analyzed</div><div class="stat-value">${stats.length}</div></div>
+        <div class="card stat-card-red"><div class="stat-label">Weak Subjects (&lt;10/20)</div><div class="stat-value">${weakCount}</div></div>
+        <div class="card stat-card-green"><div class="stat-label">Strong Subjects (≥12/20)</div><div class="stat-value">${stats.filter(x => x.mean >= 12).length}</div></div>
       </div>
-      <table><thead><tr><th>Matricule / ID</th><th class="sortable-th" onclick="toggleSort('name')">${lt} Name ↕</th><th>Sex</th><th class="sortable-th" onclick="toggleSort('level')">Class / Level ↕</th><th>Guardian / Phone</th></tr></thead><tbody>
-        ${sortItems(stu.filter(s => (state.clsFilterLvl === 'ALL' || s.level === state.clsFilterLvl) && matchQuery(state.search.cls, [s.id, s.name, s.level, s.guardian, s.guardianPhone])), (s, k) => s[k]).map(s => `<tr><td><strong>${esc(s.id)}</strong></td><td>${esc(s.name)}</td><td>${esc(s.sex || '—')}</td><td>${esc(s.level)}</td><td>${esc(s.guardian || '—')}<br/><small>${esc(s.guardianPhone || '—')}</small></td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No ${lts.toLowerCase()} enrolled yet.</td></tr>`}
-      </tbody></table>
-    </div>` : state.acadTab === 'scores' ? `<div class="card"><h3>Continuous Assessment / Score Entry (Out of 20)</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Assigned Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.scoreClass===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-        <select onchange="state.scoreSubject=this.value;render();">${allSubjects.map(sub => `<option value="${escAttr(sub)}" ${state.scoreSubject===sub?'selected':''}>${esc(sub)}</option>`).join('')}</select>
-        <button type="button" class="btn btn-outline btn-sm" onclick="promptAddCustomSubject(name=>{state.scoreSubject=name;render();})">+ Custom Subject</button>
-      </div>
-      <table><thead><tr><th>Rank</th><th>${lt} Name</th><th>Class</th><th>Seq 1</th><th>Seq 2</th><th>Seq 3</th><th>Seq 4</th><th>Seq 5</th><th>Seq 6</th><th>Avg</th><th>Grade</th></tr></thead><tbody>
-        ${getScoreSheetStudents().map(r => `<tr><td>#${r.rank}</td><td><strong>${esc(r.s.name)}</strong></td><td>${esc(r.s.level)}</td>
-          ${['s1','s2','s3','s4','s5','s6'].map(k => `<td><input type="number" min="0" max="20" step="0.5" style="width:56px;padding:4px;" value="${r.sub[k] ?? ''}" onchange="updateStudentScore('${escJs(r.s.id)}','${k}',this.value)" /></td>`).join('')}
-          <td><strong>${r.avg.toFixed(1)}</strong></td><td><span class="badge ${r.avg>=10?'badge-ok':'badge-danger'}">${r.grade}</span></td></tr>`).join('') || `<tr><td colspan="11" style="text-align:center;color:#64748b;">No ${lts.toLowerCase()} in this class filter.</td></tr>`}
-      </tbody></table>
-    </div>` : state.acadTab === 'reportcards' ? `<div class="card"><h3>Report Cards &amp; Term Rankings</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1 (Seq 1 &amp; 2)</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2 (Seq 3 &amp; 4)</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3 (Seq 5 &amp; 6)</option></select>
-        <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.rcClass===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-      </div>
-      <table><thead><tr><th>Pos</th><th>${lt} Name</th><th>Class</th><th>Term ${state.rcTerm} Avg</th><th>Grade</th><th>Action</th></tr></thead><tbody>
-        ${computeRankings(stu.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass), state.rcTerm).map(item => { const g = angloSaxonGrade(item.avg); return `<tr><td><strong>#${item.pos}</strong></td><td><strong>${esc(item.s.name)}</strong></td><td>${esc(item.s.level)}</td><td><strong>${item.avg.toFixed(2)} / 20</strong></td><td><span class="badge ${g.pass?'badge-ok':'badge-danger'}">${g.grade} (${g.remark})</span></td><td><button type="button" class="btn btn-primary btn-sm" onclick="openReportCardModal('${escJs(item.s.id)}','${state.rcTerm}')">Preview / Print</button></td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No report cards available.</td></tr>`}
-      </tbody></table>
-    </div>` : state.acadTab === 'analytics' ? (() => {
-      const analyticsList = computeSubjectAnalytics(stu.filter(s => state.rcClass === 'ALL' || s.level === state.rcClass), state.rcTerm);
-      return `<div class="card"><h3>GCE / Mock Exam Subject Analytics (Term ${state.rcTerm})</h3>
-        <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">Subjects sorted weakest-first by mean score (/20) so departments can target remediation immediately.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.rcTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.rcTerm==='3'?'selected':''}>Term 3</option></select>
-          <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.rcClass===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-        </div>
-        <table><thead><tr><th>Subject</th><th>Students Graded</th><th>Mean Score (/20)</th><th>Pass Rate (&ge;10/20)</th><th>Status</th></tr></thead><tbody>
-          ${analyticsList.map(a => `<tr><td><strong>${esc(a.subject)}</strong></td><td>${a.count}</td><td><strong>${a.mean.toFixed(2)}</strong></td><td>${a.passRate}%</td><td><span class="badge ${a.passRate>=70?'badge-ok':a.passRate>=50?'badge-warn':'badge-danger'}">${a.passRate>=70?'Strong':a.passRate>=50?'Monitor':'Needs Focus'}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No graded subject records found for this term/class filter.</td></tr>'}
-        </tbody></table>
-      </div>`;
-    })() : `<div class="card"><h3>Official Academic Transcripts</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <select onchange="state.trTerm=this.value;render();"><option value="1" ${state.trTerm==='1'?'selected':''}>Term 1</option><option value="2" ${state.trTerm==='2'?'selected':''}>Term 2</option><option value="3" ${state.trTerm==='3'?'selected':''}>Term 3 (Final)</option></select>
-        <select onchange="state.trClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.trClass===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-      </div>
-      <table><thead><tr><th>${lt} Name</th><th>Class</th><th>Term ${state.trTerm} Avg</th><th>Action</th></tr></thead><tbody>
-        ${stu.filter(s => state.trClass === 'ALL' || s.level === state.trClass).map(s => `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${studentTermAverage(s, state.trTerm).toFixed(2)} / 20</td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openTranscriptModal('${escJs(s.id)}','${state.trTerm}')">Open Transcript</button></td></tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:#64748b;">No ${lts.toLowerCase()} found.</td></tr>`}
-      </tbody></table>
-    </div>`);
-  }
-
-  function renderOperations(c, sch, lt, lts) {
-    const classes = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS, activeClass = state.rollClass === 'ALL' ? (classes[0] || '') : state.rollClass;
-    const stu = schoolStudents().filter(s => state.rollClass === 'ALL' || s.level === state.rollClass);
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-blue ${state.opsTab==='rollcall'?'active':''}" onclick="state.opsTab='rollcall';render();">Daily Roll Call</button>
-      <button type="button" class="tab-btn tab-purple ${state.opsTab==='matrix'?'active':''}" onclick="state.opsTab='matrix';render();">14-Day Attendance Matrix</button>
-      <button type="button" class="tab-btn tab-rose ${state.opsTab==='discipline'?'active':''}" onclick="state.opsTab='discipline';render();">Discipline Log</button>
-    </div>` + (state.opsTab === 'rollcall' ? `<div class="card"><h3>Daily Attendance Roll Call (${formatDateCM(state.rollDate)})</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <input type="text" value="${formatDateCM(state.rollDate)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" onchange="const iso=parseDDMMYYYYToISO(this.value);if(iso){state.rollDate=iso;render();}" />
-        <select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(cl => `<option value="${escAttr(cl)}" ${state.rollClass===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>
-        ${activeClass ? `<button type="button" class="btn btn-emerald btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeClass)}')">Submit 14-Day Roll Call</button>` : ''}
-      </div>
-      <table><thead><tr><th>${lt} Name</th><th>Class</th><th>Status</th></tr></thead><tbody>
-        ${stu.map(s => { const st = getRollStatus(s.id, s.level); return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><div class="att-btn-row">
-          <button type="button" class="att-btn ${st==='P'?'active-P':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">Present</button>
-          <button type="button" class="att-btn ${st==='A'?'active-A':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">Absent</button>
-          <button type="button" class="att-btn ${st==='L'?'active-L':''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">Late</button>
-        </div></td></tr>`; }).join('') || `<tr><td colspan="3" style="text-align:center;color:#64748b;">No ${lts.toLowerCase()} in this class filter.</td></tr>`}
-      </tbody></table>
-    </div>` : state.opsTab === 'matrix' ? (() => {
-      const dates = getRecentDatesISO(14);
-      return `<div class="card"><h3>14-Day Consolidated Attendance Matrix</h3>
-        <div style="overflow-x:auto;"><table><thead><tr><th>${lt}</th>${dates.map(d => `<th class="matrix-cell">${formatDateCM(d).slice(0,5)}</th>`).join('')}</tr></thead><tbody>
-          ${stu.map(s => `<tr><td><strong>${esc(s.name)}</strong></td>${dates.map(d => { const st = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="15" style="text-align:center;color:#64748b;">No records.</td></tr>`}
-        </tbody></table></div>
-      </div>`;
-    })() : `<div class="card"><h3>Discipline &amp; Conduct Log</h3>
-      <form onsubmit="event.preventDefault();discipline.unshift({id:'DSC-'+Date.now(),schoolId:state.schoolId,studentName:document.getElementById('dscStu').value,type:document.getElementById('dscType').value,note:document.getElementById('dscNote').value,date:todayISO()});saveAll();render();" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <select id="dscStu" required>${schoolStudents().map(s => `<option value="${escAttr(s.name)}">${esc(s.name)} (${esc(s.level)})</option>`).join('')}</select>
-        <select id="dscType"><option>Warning</option><option>Late Arrival</option><option>Detention</option><option>Suspension</option><option>Commendation</option></select>
-        <input type="text" id="dscNote" placeholder="Incident details..." required style="flex:1;min-width:200px;" />
-        <button type="submit" class="btn btn-danger btn-sm">Log Entry</button>
-      </form>
-      <table><thead><tr><th>Date</th><th>${lt}</th><th>Type</th><th>Details</th></tr></thead><tbody>
-        ${discipline.filter(d => d.schoolId === state.schoolId).map(d => `<tr><td>${formatDateCM(d.date)}</td><td><strong>${esc(d.studentName)}</strong></td><td><span class="badge ${d.type==='Commendation'?'badge-ok':'badge-danger'}">${esc(d.type)}</span></td><td>${esc(d.note)}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">No discipline records logged.</td></tr>'}
-      </tbody></table>
-    </div>`);
-  }
-
-  function renderTimetable(c, sch, prim) {
-    const cfg = getTTConfig(), classes = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS, teachers = getTTTeacherNames(), days = cfg.days || ['Mon','Tue','Wed','Thu','Fri'];
-    c.innerHTML = `<div class="card">
-      <div class="tt-view-bar">
-        <div class="tt-sub-tabs">
-          <button type="button" class="tab-btn tab-blue ${state.ttView==='general'?'active':''}" onclick="state.ttView='general';render();">Master Timetable</button>
-          <button type="button" class="tab-btn tab-emerald ${state.ttView==='class'?'active':''}" onclick="state.ttView='class';if(!state.ttClassFilter)state.ttClassFilter='${escJs(classes[0])}';render();">By Class</button>
-          <button type="button" class="tab-btn tab-purple ${state.ttView==='teacher'?'active':''}" onclick="state.ttView='teacher';render();">By Teacher</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${state.ttView==='class'?`<select onchange="state.ttClassFilter=this.value;render();">${classes.map(cl=>`<option value="${escAttr(cl)}" ${state.ttClassFilter===cl?'selected':''}>${esc(cl)}</option>`).join('')}</select>`:''}
-          ${state.ttView==='teacher'?`<select onchange="state.ttTeacherFilter=this.value;render();"><option value="">-- Select Teacher --</option>${teachers.map(t=>`<option value="${escAttr(t)}" ${state.ttTeacherFilter===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}
-          <button type="button" class="btn btn-primary btn-sm" onclick="openTimetablePrintModal()">🖨 Print</button>
-          <button type="button" class="btn btn-emerald btn-sm" onclick="openTimetableShareModal()">Share</button>
-        </div>
-      </div>
-      ${buildTimetableGridHTML(getFilteredTTSlots(), cfg, false)}
-    </div>
-    ${canEditTT() ? `<div class="grid grid-2">
-      <div class="card"><h3>Add Timetable Period</h3>
-        <form onsubmit="addTTSlot(event)">
-          <div class="grid grid-2">
-            <div class="form-group"><label>Class *</label><select id="ttSlotClass">${classes.map(cl=>`<option>${esc(cl)}</option>`).join('')}</select></div>
-            <div class="form-group"><label>Day *</label><select id="ttSlotDay">${days.map(d=>`<option>${d}</option>`).join('')}</select></div>
-            <div class="form-group"><label>Period # *</label><input type="number" id="ttSlotPeriod" value="1" min="1" max="14" required /></div>
-            <div class="form-group"><label>Span (Periods)</label><input type="number" id="ttSlotSpan" value="1" min="1" max="4" /></div>
-            <div class="form-group"><label>Subject *</label><input type="text" id="ttSlotSubject" required placeholder="e.g. Mathematics" /></div>
-            <div class="form-group"><label>Teacher</label><input type="text" id="ttSlotTeacher" placeholder="Teacher Name" /></div>
-            <div class="form-group"><label>Room / Lab</label><input type="text" id="ttSlotRoom" placeholder="e.g. Room 101" /></div>
-            <div class="form-group"><label>Session Type</label><select id="ttSlotType"><option>Theory</option><option>Practical</option></select></div>
-          </div>
-          <button type="submit" class="btn btn-emerald">+ Add Period</button>
-        </form>
-      </div>
-      <div class="card"><h3>Schedule Settings</h3>
-        <form onsubmit="saveTTConfig(event)">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-            ${ALL_DAYS.map(d => `<label class="tt-day-check"><input type="checkbox" id="ttDay_${d}" ${days.includes(d)?'checked':''} /> ${d}</label>`).join('')}
-          </div>
-          <div class="grid grid-3">
-            <div class="form-group"><label>Start Time</label><input type="time" id="ttCfgStart" value="${escAttr(cfg.startTime)}" /></div>
-            <div class="form-group"><label>End Time</label><input type="time" id="ttCfgEnd" value="${escAttr(cfg.endTime)}" /></div>
-            <div class="form-group"><label>Duration (min)</label><input type="number" id="ttCfgDur" value="${cfg.duration}" /></div>
-          </div>
-          <div class="form-group"><label><input type="checkbox" id="ttCfgBlockExtra" ${cfg.blockExtra?'checked':''} style="width:auto;" /> Block Extracurricular Slot</label></div>
-          <div class="grid grid-3">
-            <div class="form-group"><label>Extra Day</label><select id="ttCfgExtraDay">${ALL_DAYS.map(d=>`<option ${cfg.extraDay===d?'selected':''}>${d}</option>`).join('')}</select></div>
-            <div class="form-group"><label>Extra Start</label><input type="time" id="ttCfgExtraStart" value="${escAttr(cfg.extraStart)}" /></div>
-            <div class="form-group"><label>Extra End</label><input type="time" id="ttCfgExtraEnd" value="${escAttr(cfg.extraEnd)}" /></div>
-          </div>
-          <div class="form-group"><label>Extra Label</label><input type="text" id="ttCfgExtraLabel" value="${escAttr(cfg.extraLabel)}" /></div>
-          <button type="submit" class="btn btn-primary">Save Settings</button>
-        </form>
-      </div>
-    </div>` : ''}`;
-  }
-
-  function renderLessonsModule(c, sch, prim) {
-    const classes = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS, sessions = lessonSessions.filter(x => x.schoolId === state.schoolId), reports = lessonReports.filter(x => x.schoolId === state.schoolId);
-    const syl = syllabusItems.filter(x => x.schoolId === state.schoolId), lib = syllabusLibrary.filter(x => x.schoolId === state.schoolId);
-    const completedSyl = syl.filter(x => x.status === 'Completed').length, inProgSyl = syl.filter(x => x.status === 'In Progress').length, notStartSyl = syl.filter(x => x.status === 'Not Started').length;
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-blue ${state.lessonsTab==='signin'?'active':''}" onclick="state.lessonsTab='signin';render();">Lesson Sign-In / Out</button>
-      <button type="button" class="tab-btn tab-emerald ${state.lessonsTab==='reports'?'active':''}" onclick="state.lessonsTab='reports';render();">Lesson Reports (${reports.length})</button>
-      <button type="button" class="tab-btn tab-purple ${state.lessonsTab==='syllabus'?'active':''}" onclick="state.lessonsTab='syllabus';render();">Syllabus Tracker</button>
-      <button type="button" class="tab-btn tab-amber ${state.lessonsTab==='library'?'active':''}" onclick="state.lessonsTab='library';render();">Resource Library (${lib.length})</button>
-    </div>` + (state.lessonsTab === 'signin' ? `<div class="card"><h3>Active Lesson Sessions</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        ${schoolTTSlots().slice(0, 8).map(s => `<button type="button" class="btn btn-outline btn-sm" onclick="teacherSignIn('${escJs(s.id)}')">Sign In: ${esc(s.subject)} (${esc(s.level)})</button>`).join('') || '<small style="color:#64748b;">No timetable periods configured yet.</small>'}
-      </div>
-      <table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Sign In</th><th>Sign Out</th><th>Duration</th><th>Action</th></tr></thead><tbody>
-        ${sessions.map(s => `<tr><td>${formatDateCM(s.date)}</td><td>${esc(s.teacherName)}</td><td><strong>${esc(s.subject)}</strong><br/><small>${esc(s.classLevel)}</small></td><td>${esc(s.signInTime)}</td><td>${esc(s.signOutTime || '—')}</td><td>${s.durationMins ? s.durationMins + ' min' : 'Active'}</td><td>${s.status==='In Progress'?`<button type="button" class="btn btn-danger btn-sm" onclick="teacherSignOut('${escJs(s.id)}')">Sign Out</button>`:'<span class="badge badge-ok">Completed</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No sessions logged yet.</td></tr>'}
-      </tbody></table>
-    </div>` : state.lessonsTab === 'reports' ? `<div class="card"><h3>Submit Class Lesson Report</h3>
-      <form onsubmit="saveClassLessonReport(event)">
-        <div class="grid grid-3">
-          <div class="form-group"><label>Date (DD/MM/YYYY)</label><input type="text" id="lrDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required /></div>
-          <div class="form-group"><label>Class</label><select id="lrClass">${classes.map(cl=>`<option>${esc(cl)}</option>`).join('')}</select></div>
-          <div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required /></div>
-        </div>
-        <div class="form-group"><label>Topic Taught *</label><input type="text" id="lrTopic" required /></div>
-        <div class="grid grid-2">
-          <div class="form-group"><label>Objectives</label><textarea id="lrObj" rows="2"></textarea></div>
-          <div class="form-group"><label>Lesson Summary</label><textarea id="lrSummary" rows="2"></textarea></div>
-          <div class="form-group"><label>Activities / Exercises</label><textarea id="lrAct" rows="2"></textarea></div>
-          <div class="form-group"><label>Challenges Encountered</label><textarea id="lrChal" rows="2"></textarea></div>
-        </div>
-        <div class="grid grid-2"><div class="form-group"><label>Next Topic</label><input type="text" id="lrNext" /></div><div class="form-group"><label>Status</label><select id="lrStatus"><option>Submitted</option><option>Draft</option></select></div></div>
-        <button type="submit" class="btn btn-emerald">Save Lesson Report</button>
-      </form>
-    </div>
-    <div class="card"><h3>Recent Lesson Reports</h3>
-      <table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead><tbody>
-        ${reports.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${esc(r.teacherName)}</td><td><strong>${esc(r.subject)}</strong> (${esc(r.classLevel)})</td><td>${esc(r.topic)}</td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No reports submitted.</td></tr>'}
-      </tbody></table>
-    </div>` : state.lessonsTab === 'syllabus' ? `<div class="card"><h3>Syllabus Coverage Progress</h3>
-      ${renderSyllabusPieSVG(completedSyl, inProgSyl, notStartSyl)}
-      <form onsubmit="addSyllabusTopic(event)" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
-        <select id="sylClass">${classes.map(cl=>`<option>${esc(cl)}</option>`).join('')}</select>
-        <input type="text" id="sylSubj" placeholder="Subject" required />
-        <input type="text" id="sylTopic" placeholder="Topic / Unit" required style="flex:1;min-width:180px;" />
-        <input type="number" id="sylPeriods" value="2" min="1" style="width:80px;" />
-        <button type="submit" class="btn btn-primary btn-sm">+ Add Topic</button>
-      </form>
-      <table><thead><tr><th>Class / Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead><tbody>
-        ${syl.map(it => `<tr><td><strong>${esc(it.subject)}</strong> (${esc(it.classLevel)})</td><td>${esc(it.topic)}</td><td>${it.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${escJs(it.id)}',this.value)"><option ${it.status==='Not Started'?'selected':''}>Not Started</option><option ${it.status==='In Progress'?'selected':''}>In Progress</option><option ${it.status==='Completed'?'selected':''}>Completed</option></select></td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:#64748b;">No syllabus topics added yet.</td></tr>'}
-      </tbody></table>
-    </div>` : `<div class="card"><h3>Upload to Syllabus &amp; Lesson Plan Library</h3>
-      <form onsubmit="uploadToSyllabusLibrary(event)">
-        <div class="grid grid-2">
-          <div class="form-group"><label>Resource Title *</label><input type="text" id="libTitle" required placeholder="e.g. Form 5 Physics Scheme of Work" /></div>
-          <div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required /></div>
-          <div class="form-group"><label>Class / Level</label><select id="libClass">${classes.map(cl=>`<option>${esc(cl)}</option>`).join('')}</select></div>
-          <div class="form-group"><label>Category</label><select id="libCat"><option>Scheme of Work</option><option>Lesson Plan</option><option>Past Exam Paper</option><option>Handout / Notes</option></select></div>
-        </div>
-        <div class="form-group"><label for="libFile">Attach Document (PDF, DOC, Image)</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.jpg,.png" onchange="handleManagedFileSelect('libFile','libFilePreview',5,'.pdf,.doc,.docx,.jpg,.png')" /><div id="libFilePreview"></div></div>
-        <button type="submit" class="btn btn-emerald">Upload Resource</button>
-      </form>
-    </div>
-    <div class="card"><h3>Shared Resources (${lib.length})</h3>
-      <table><thead><tr><th>Title</th><th>Subject / Class</th><th>Category</th><th>File / Attachments</th><th>By / Date</th></tr></thead><tbody>
-        ${lib.map(l => `<tr><td><strong>${esc(l.title)}</strong></td><td>${esc(l.subject)} (${esc(l.classLevel)})</td><td><span class="badge badge-info">${esc(l.category)}</span></td><td>${renderAttachmentChips(l.attachments?.length ? l.attachments : [l.fileName])}</td><td>${esc(l.teacherName)}<br/><small>${formatDateCM(l.date)}</small></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No resources uploaded yet.</td></tr>'}
-      </tbody></table>
-    </div>`);
-  }
-
-  function renderPayrollModule(c, sch) {
-    const teachers = getTTTeacherNames(), recs = payrollRecords.filter(r => r.schoolId === state.schoolId && (canManagePayroll() || r.teacherName === currentUser.name));
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-blue ${state.payrollTab==='hours'?'active':''}" onclick="state.payrollTab='hours';render();">Hours &amp; Payslips</button>
-      ${canManagePayroll() ? `<button type="button" class="tab-btn tab-emerald ${state.payrollTab==='config'?'active':''}" onclick="state.payrollTab='config';render();">Salary Configuration</button>` : ''}
-    </div>` + (state.payrollTab === 'config' && canManagePayroll() ? `<div class="card"><h3>Configure Teacher Compensation</h3>
-      <form onsubmit="saveTeacherSalaryConfig(event)">
-        <div class="grid grid-3">
-          <div class="form-group"><label>Teacher *</label><select id="salTeacher">${teachers.map(t=>`<option>${esc(t)}</option>`).join('') || `<option>${esc(currentUser.name)}</option>`}</select></div>
-          <div class="form-group"><label>Model</label><select id="salModel"><option>Hourly</option><option>Per-period</option><option>Monthly</option><option>Contract</option><option>Hybrid</option></select></div>
-          <div class="form-group"><label>Currency</label><select id="salCurr"><option>FCFA</option><option>XAF</option></select></div>
-          <div class="form-group"><label>Hourly / Period Rate</label><input type="number" id="salRate" value="2000" /></div>
-          <div class="form-group"><label>Monthly Base</label><input type="number" id="salBase" value="0" /></div>
-          <div class="form-group"><label>Allowances</label><input type="number" id="salAllow" value="0" /></div>
-          <div class="form-group"><label>Deductions</label><input type="number" id="salDed" value="0" /></div>
-        </div>
-        <button type="submit" class="btn btn-emerald">Save Salary Config</button>
-      </form>
-    </div>` : `<div class="card"><h3>Payroll &amp; Issued Payslips</h3>
-      ${canManagePayroll() ? `<form onsubmit="event.preventDefault();generatePayrollPayslip(document.getElementById('payT').value,document.getElementById('payPer').value,document.getElementById('payHrs').value);" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-        <select id="payT">${teachers.map(t=>`<option>${esc(t)}</option>`).join('') || `<option>${esc(currentUser.name)}</option>`}</select>
-        <input type="text" id="payPer" value="October 2026" required />
-        <input type="number" id="payHrs" value="20" min="0" style="width:90px;" />
-        <button type="submit" class="btn btn-primary btn-sm">Finalize Payslip</button>
-      </form>` : ''}
-      <table><thead><tr><th>Ref</th><th>Teacher</th><th>Period</th><th>Hours</th><th>Net Salary</th><th>Action</th></tr></thead><tbody>
-        ${recs.map(p => `<tr><td><strong>${esc(p.ref)}</strong></td><td>${esc(p.teacherName)}</td><td>${esc(p.periodLabel)}</td><td>${p.approvedHours} hrs</td><td><strong>${p.net.toLocaleString()} ${esc(p.currency)}</strong></td><td><button type="button" class="btn btn-outline btn-sm" onclick="openPayslipModal('${escJs(p.id)}')">View Slip</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No payslips issued yet.</td></tr>'}
-      </tbody></table>
-    </div>`);
-  }
-
-  function renderFees(c, sch, lt, lts) {
-    const stu = schoolStudents(), std = getFeeStandards(sch.id), schLedger = ledger.filter(r => r.schoolId === state.schoolId);
-    c.innerHTML = `<div class="tab-bar">
-      <button type="button" class="tab-btn tab-emerald ${state.feesTab==='collect'?'active':''}" onclick="state.feesTab='collect';render();">Collect Fee &amp; Receipts</button>
-      <button type="button" class="tab-btn tab-blue ${state.feesTab==='balances'?'active':''}" onclick="state.feesTab='balances';render();">${lt} Balances (${stu.length})</button>
-      ${canCollectFees() ? `<button type="button" class="tab-btn tab-purple ${state.feesTab==='standards'?'active':''}" onclick="state.feesTab='standards';render();">Fee Standards</button>` : ''}
-    </div>` + (state.feesTab === 'standards' && canCollectFees() ? `<div class="card"><h3>Standard Fee Components — ${esc(sch.name)}</h3>
-      <div class="grid grid-3">${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g,'_')}" value="${Number(std[ft]||0)}" /></div>`).join('')}</div>
-      <p style="font-weight:800;margin-bottom:10px;">Total Standard Fee: ${totalStandardFee(sch.id).toLocaleString()} XAF</p>
-      <button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Standards</button>
-    </div>` : state.feesTab === 'balances' ? `<div class="card"><h3>${lt} Fee Balances</h3>
-      <table><thead><tr><th>${lt}</th><th>Class</th><th>Expected</th><th>Paid</th><th>Balance</th></tr></thead><tbody>
-        ${stu.map(s => { const paid = paidOf(s.id), bal = balOf(s); return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${Number(s.expectedFee||totalStandardFee(sch.id)).toLocaleString()} XAF</td><td style="color:#0d9488;font-weight:700;">${paid.toLocaleString()} XAF</td><td style="color:${bal>0?'#e11d48':'#0d9488'};font-weight:800;">${bal.toLocaleString()} XAF</td></tr>`; }).join('') || `<tr><td colspan="5" style="text-align:center;color:#64748b;">No ${lts.toLowerCase()} enrolled.</td></tr>`}
-      </tbody></table>
-    </div>` : `<div class="card"><h3>Record Fee Payment</h3>
-      ${canCollectFees() ? `<form onsubmit="recordFeePayment(event)">
-        <div class="grid grid-4">
-          <div class="form-group"><label>${lt} *</label><select id="feeStu" required>${stu.map(s => `<option value="${escAttr(s.id)}">${esc(s.name)} (${esc(s.level)})</option>`).join('')}</select></div>
-          <div class="form-group"><label>Fee Component</label><select id="feeType">${FEE_TYPES.map(ft=>`<option>${ft}</option>`).join('')}</select></div>
-          <div class="form-group"><label>Amount (XAF) *</label><input type="number" id="feeAmt" min="100" required /></div>
-          <div class="form-group"><label>Method</label><select id="feeMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option></select></div>
-        </div>
-        <button type="submit" class="btn btn-emerald">Record Payment &amp; Issue Receipt</button>
-      </form>` : '<p style="font-size:0.84rem;color:var(--muted);">View-only access to receipts.</p>'}
-    </div>
-    <div class="card"><h3>Fee Receipts Ledger (${schLedger.length})</h3>
-      <table><thead><tr><th>Receipt #</th><th>Date</th><th>${lt}</th><th>Component</th><th>Amount</th><th>Method</th><th>Action</th></tr></thead><tbody>
-        ${schLedger.map(r => `<tr><td><strong>${esc(r.receiptNo)}</strong></td><td>${formatDateCM(r.date)}</td><td>${esc(r.name)} (${esc(r.level)})</td><td>${esc(r.feeType)}</td><td><strong>${Number(r.amount).toLocaleString()} XAF</strong></td><td>${esc(r.method)}</td><td style="white-space:nowrap;"><button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">Receipt</button> <button type="button" class="btn btn-outline btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">Share</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No fee payments recorded yet.</td></tr>'}
-      </tbody></table>
-    </div>`);
-  }
-
-  function recordFeePayment(e) {
-    e.preventDefault(); const stuId = document.getElementById('feeStu').value, s = students.find(x => x.id === stuId); if (!s) return;
-    const rec = { receiptNo: 'RCP-' + Math.floor(100000 + Math.random() * 900000), schoolId: state.schoolId, studentId: s.id, name: s.name, level: s.level, feeType: document.getElementById('feeType').value, amount: Number(document.getElementById('feeAmt').value), method: document.getElementById('feeMethod').value, receivedBy: currentUser.name, status: 'Active', date: todayISO() };
-    ledger.unshift(rec); saveAll();
-    if (sb) {
-      sb.from('fee_ledger').upsert([{
-        receipt_no: rec.receiptNo, school_id: rec.schoolId || null, student_id: rec.studentId,
-        student_name: rec.name, level: rec.level, fee_type: rec.feeType, amount: rec.amount,
-        method: rec.method, received_by: rec.receivedBy, status: rec.status, paid_date: rec.date
-      }]).then(({ error }) => { if (error) toast('Sync warning (fee receipt): ' + error.message); });
+      <div class="card"><h3>Subject Performance Ranking (Weakest First)</h3><table><thead><tr><th>Subject</th><th>Learners</th><th>Mean (/20)</th><th>Pass Rate (≥10)</th><th>Status</th></tr></thead><tbody>${stats.map(st => `<tr><td><strong>${esc(st.subject)}</strong></td><td>${st.count}</td><td><strong>${st.mean.toFixed(2)}</strong></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="progress-bar-wrap" style="width:90px;margin:0;"><div class="progress-bar-fill" style="width:${st.passRate}%;background:${st.passRate>=60?'#0d9488':'#e11d48'};"></div></div><span>${st.passRate}%</span></div></td><td><span class="badge ${st.mean>=12?'badge-ok':st.mean>=10?'badge-warn':'badge-danger'}">${st.mean>=12?'Strong':st.mean>=10?'Borderline':'Needs Attention'}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No subject scores recorded yet for this term.</td></tr>'}</tbody></table></div>`;
     }
-    toast(`Receipt ${rec.receiptNo} issued!`); render();
+    return `<div class="tab-bar">${tabs.map(t => `<button type="button" class="tab-btn ${t.cls} ${state.acadTab === t.id ? 'active' : ''}" onclick="state.acadTab='${t.id}';render();">${t.label}</button>`).join('')}</div>${body}`;
+  }
+
+  function renderLessons(sch, prim) {
+    const tabs = [
+      { id: 'signin', label: 'Daily Sign-In / Out', cls: 'tab-blue' },
+      { id: 'reports', label: 'Lesson Reports', cls: 'tab-emerald' },
+      { id: 'syllabus', label: 'Syllabus Coverage', cls: 'tab-purple' },
+      { id: 'library', label: 'Syllabus Library', cls: 'tab-amber' }
+    ];
+    let body = '';
+    const lvls = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+
+    if (state.lessonsTab === 'signin') {
+      const slots = schoolTTSlots(), sessions = lessonSessions.filter(x => x.schoolId === state.schoolId);
+      body = `<div class="card"><h3>Quick Timetable Sign-In</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">${slots.slice(0, 12).map(s => `<button type="button" class="btn btn-outline btn-sm" onclick="teacherSignIn('${escJs(s.id)}')">▶ ${esc(s.day)} P${s.period}: ${esc(s.subject)} (${esc(s.level)})</button>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No timetable periods configured yet.</p>'}</div></div><div class="card"><h3>Recorded Teaching Sessions (${sessions.length})</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class &amp; Subject</th><th>In</th><th>Out</th><th>Duration</th><th>Action</th></tr></thead><tbody>${sessions.map(x => `<tr><td>${formatDateCM(x.date)}</td><td><strong>${esc(x.teacherName)}</strong></td><td>${esc(x.classLevel)} — ${esc(x.subject)}</td><td>${esc(x.signInTime)}</td><td>${esc(x.signOutTime || '—')}</td><td>${x.durationMins ? x.durationMins + ' min' : 'Active'}</td><td>${!x.signOutTime ? `<button type="button" class="btn btn-danger btn-sm" onclick="teacherSignOut('${escJs(x.id)}')">Sign Out</button>` : '<span class="badge badge-ok">Done</span>'}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No sessions logged yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.lessonsTab === 'reports') {
+      const reps = lessonReports.filter(x => x.schoolId === state.schoolId);
+      body = `<div class="card"><h3>Log Class Lesson Report</h3><form onsubmit="saveClassLessonReport(event)"><div class="grid grid-3"><div class="form-group"><label>Date</label><input type="text" id="lrDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required /></div><div class="form-group"><label>Class</label><select id="lrClass">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics" /></div><div class="form-group"><label>Topic Taught *</label><input type="text" id="lrTopic" required /></div><div class="form-group"><label>Objectives</label><input type="text" id="lrObj" /></div><div class="form-group"><label>Status</label><select id="lrStatus"><option>Submitted</option><option>Completed</option><option>Needs Follow-up</option></select></div></div><div class="grid grid-2"><div class="form-group"><label>Summary</label><textarea id="lrSummary" rows="2"></textarea></div><div class="form-group"><label>Activities / Homework</label><textarea id="lrAct" rows="2"></textarea></div><div class="form-group"><label>Challenges</label><input type="text" id="lrChal" /></div><div class="form-group"><label>Next Topic</label><input type="text" id="lrNext" /></div></div><button type="submit" class="btn btn-emerald">Save Lesson Report</button></form></div><div class="card"><h3>Recent Lesson Reports (${reps.length})</h3><table><thead><tr><th>Date</th><th>Teacher</th><th>Class / Subject</th><th>Topic</th><th>Status</th></tr></thead><tbody>${reps.map(r => `<tr><td>${formatDateCM(r.date)}</td><td>${esc(r.teacherName)}</td><td><strong>${esc(r.classLevel)}</strong> — ${esc(r.subject)}</td><td>${esc(r.topic)}</td><td><span class="badge badge-ok">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No reports submitted yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.lessonsTab === 'syllabus') {
+      const items = syllabusItems.filter(x => x.schoolId === state.schoolId);
+      const comp = items.filter(x => x.status === 'Completed').length, prog = items.filter(x => x.status === 'In Progress').length, notS = items.filter(x => x.status === 'Not Started').length;
+      body = `<div class="card"><h3>Syllabus Coverage Overview</h3>${renderSyllabusPieSVG(comp, prog, notS)}<form onsubmit="addSyllabusTopic(event)" style="margin-top:12px;"><div class="grid grid-4"><div class="form-group"><label>Class</label><select id="sylClass">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="sylSubj" required /></div><div class="form-group"><label>Topic *</label><input type="text" id="sylTopic" required /></div><div class="form-group"><label>Periods</label><input type="number" id="sylPeriods" value="2" min="1" /></div></div><button type="submit" class="btn btn-primary btn-sm">+ Add Syllabus Topic</button></form></div><div class="card"><table><thead><tr><th>Class</th><th>Subject</th><th>Topic</th><th>Periods</th><th>Status</th></tr></thead><tbody>${items.map(it => `<tr><td>${esc(it.classLevel)}</td><td>${esc(it.subject)}</td><td><strong>${esc(it.topic)}</strong></td><td>${it.expectedPeriods}</td><td><select onchange="updateSyllabusStatus('${escJs(it.id)}',this.value)"><option ${it.status === 'Not Started' ? 'selected' : ''}>Not Started</option><option ${it.status === 'In Progress' ? 'selected' : ''}>In Progress</option><option ${it.status === 'Completed' ? 'selected' : ''}>Completed</option></select></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No syllabus topics added yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.lessonsTab === 'library') {
+      const libs = syllabusLibrary.filter(x => x.schoolId === state.schoolId);
+      body = `<div class="card"><h3>Upload to Syllabus Library</h3><form onsubmit="uploadToSyllabusLibrary(event)"><div class="grid grid-2"><div class="form-group"><label>Title *</label><input type="text" id="libTitle" required placeholder="e.g. Term 1 Scheme of Work" /></div><div class="form-group"><label>Subject *</label><input type="text" id="libSubj" required /></div><div class="form-group"><label>Class</label><select id="libClass">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Category</label><select id="libCat"><option>Scheme of Work</option><option>Lesson Plan</option><option>Syllabus PDF</option><option>Revision Notes</option></select></div></div><div class="form-group"><label>Attach File (Optional)</label><input type="file" id="libFile" accept=".pdf,.doc,.docx,.jpg,.png" onchange="handleManagedFileSelect('libFile','libFilePreview',5,'.pdf,.doc,.docx,.jpg,.png')" /><div id="libFilePreview"></div></div><button type="submit" class="btn btn-emerald">Upload Resource</button></form></div><div class="card"><h3>Library Resources (${libs.length})</h3><table><thead><tr><th>Title</th><th>Subject &amp; Class</th><th>Category</th><th>By</th><th>Attachments</th></tr></thead><tbody>${libs.map(l => `<tr><td><strong>${esc(l.title)}</strong></td><td>${esc(l.subject)} (${esc(l.classLevel)})</td><td><span class="badge badge-info">${esc(l.category)}</span></td><td>${esc(l.teacherName)}</td><td>${renderAttachmentChips(l.attachments?.length ? l.attachments : [l.fileName])}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">Library is empty.</td></tr>'}</tbody></table></div>`;
+    }
+    return `<div class="tab-bar">${tabs.map(t => `<button type="button" class="tab-btn ${t.cls} ${state.lessonsTab === t.id ? 'active' : ''}" onclick="state.lessonsTab='${t.id}';render();">${t.label}</button>`).join('')}</div>${body}`;
+  }
+
+  function renderOperations(sch, prim) {
+    const tabs = [
+      { id: 'rollcall', label: 'Daily Roll Call', cls: 'tab-blue' },
+      { id: 'matrix', label: '14-Day Attendance Matrix', cls: 'tab-teal' },
+      { id: 'timetable', label: 'Timetables', cls: 'tab-emerald' },
+      { id: 'announcements', label: 'Announcements & Files', cls: 'tab-amber' }
+    ];
+    let body = '';
+    const stu = schoolStudents(), lvls = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+
+    if (state.opsTab === 'rollcall') {
+      const list = state.rollClass === 'ALL' ? stu : stu.filter(s => s.level === state.rollClass);
+      body = `<div class="export-bar"><strong>Daily Attendance Roll Call</strong><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" value="${formatDateCM(state.rollDate)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" onchange="const iso=parseDDMMYYYYToISO(this.value);if(iso){state.rollDate=iso;render();}" /><select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.rollClass === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${state.rollClass !== 'ALL' ? `<button type="button" class="btn btn-primary btn-sm" onclick="submitBiWeeklyRollCall('${escJs(state.rollClass)}')">Submit 14-Day Roll Call</button>` : ''}</div></div><div class="card"><table><thead><tr><th>${learnerTitle(sch)}</th><th>Class</th><th>Status (${formatDateCM(state.rollDate)})</th></tr></thead><tbody>${list.map(s => { const st = getRollStatus(s.id, s.level); return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><div class="att-btn-row"><button type="button" class="att-btn ${st === 'P' ? 'active-P' : ''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','P')">Present</button><button type="button" class="att-btn ${st === 'A' ? 'active-A' : ''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','A')">Absent</button><button type="button" class="att-btn ${st === 'L' ? 'active-L' : ''}" onclick="setRollStatus('${escJs(s.id)}','${escJs(s.level)}','L')">Late</button></div></td></tr>`; }).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.opsTab === 'matrix') {
+      const dates = getRecentDatesISO(14), list = state.rollClass === 'ALL' ? stu : stu.filter(s => s.level === state.rollClass);
+      body = `<div class="export-bar"><strong>14-Day Attendance Matrix</strong><select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${lvls.map(l => `<option value="${escAttr(l)}" ${state.rollClass === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div><div class="card" style="overflow-x:auto;"><table><thead><tr><th>${learnerTitle(sch)}</th>${dates.map(d => `<th style="font-size:0.68rem;text-align:center;">${d.slice(8, 10)}/${d.slice(5, 7)}</th>`).join('')}</tr></thead><tbody>${list.map(s => `<tr><td><strong>${esc(s.name)}</strong></td>${dates.map(d => { const st = getRollStatus(s.id, s.level, d); return `<td class="matrix-cell matrix-${st}">${st}</td>`; }).join('')}</tr>`).join('') || '<tr><td colspan="15" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}</tbody></table></div>`;
+    } else if (state.opsTab === 'timetable') {
+      const cfg = getTTConfig(), teachers = getTTTeacherNames();
+      const editorHtml = canEditTT() ? `<div class="card"><h3>Add Timetable Period</h3><form onsubmit="addTTSlot(event)"><div class="grid grid-4"><div class="form-group"><label>Class</label><select id="ttSlotClass">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div><div class="form-group"><label>Day</label><select id="ttSlotDay">${ALL_DAYS.map(d => `<option>${d}</option>`).join('')}</select></div><div class="form-group"><label>Period #</label><input type="number" id="ttSlotPeriod" value="1" min="1" max="14" /></div><div class="form-group"><label>Span</label><input type="number" id="ttSlotSpan" value="1" min="1" max="4" /></div><div class="form-group"><label>Subject *</label><input type="text" id="ttSlotSubject" required placeholder="e.g. Physics" /></div><div class="form-group"><label>Teacher</label><input type="text" id="ttSlotTeacher" placeholder="Teacher name" /></div><div class="form-group"><label>Room / Lab</label><input type="text" id="ttSlotRoom" placeholder="e.g. Room 4" /></div><div class="form-group"><label>Type</label><select id="ttSlotType"><option>Theory</option><option>Practical</option></select></div></div><button type="submit" class="btn btn-emerald btn-sm">+ Add Period</button></form></div>` : '';
+      body = `<div class="tt-view-bar"><div class="tt-sub-tabs"><button type="button" class="btn ${state.ttView === 'general' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="state.ttView='general';render();">General Master</button><button type="button" class="btn ${state.ttView === 'class' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="state.ttView='class';render();">By Class</button><button type="button" class="btn ${state.ttView === 'teacher' ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="state.ttView='teacher';render();">By Teacher</button>${state.ttView === 'class' ? `<select onchange="state.ttClassFilter=this.value;render();">${lvls.map(l => `<option value="${escAttr(l)}" ${state.ttClassFilter === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}${state.ttView === 'teacher' ? `<select onchange="state.ttTeacherFilter=this.value;render();"><option value="">-- Teacher --</option>${teachers.map(t => `<option value="${escAttr(t)}" ${state.ttTeacherFilter === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}</div><div style="display:flex;gap:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="openTimetablePrintModal()">Print Timetable</button><button type="button" class="btn btn-emerald btn-sm" onclick="openTimetableShareModal()">Share</button></div></div>${editorHtml}<div class="card"><h3>${esc(getTTTitleLabel())}</h3>${buildTimetableGridHTML(getFilteredTTSlots(), cfg, false)}</div>`;
+    } else if (state.opsTab === 'announcements') {
+      const list = schoolAnnouncements();
+      body = `${isStaff() ? `<div class="card"><h3>Post School Announcement</h3><form onsubmit="postAnnouncement(event)"><div class="grid grid-2"><div class="form-group"><label>Target Audience</label><select id="annAudience"><option value="All">All (Staff &amp; Learners)</option><option value="Staff Only">Staff Only</option></select></div><div class="form-group"><label>Attach Files (Optional)</label><input type="file" id="annDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('annDocs','annDocsPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="annDocsPreview"></div></div></div><div class="form-group"><label>Message *</label><textarea id="annText" rows="3" required placeholder="Type announcement or notice..."></textarea></div><button type="submit" class="btn btn-emerald">Post Announcement</button></form></div>` : ''}<div class="card"><h3>Recent Announcements (${list.length})</h3>${list.map(a => `<div style="padding:10px 0;border-bottom:1px solid #e2e8f0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>${esc(a.author)} <small style="color:var(--muted);">(${esc(a.role)})</small></strong><span class="badge badge-info">${esc(a.audience)} • ${formatDateCM(a.date)}</span></div><p style="font-size:0.86rem;margin:6px 0;line-height:1.45;">${esc(a.text)}</p>${a.attachments?.length ? renderAttachmentChips(a.attachments) : ''}</div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No announcements posted yet.</p>'}</div>`;
+    }
+    return `<div class="tab-bar">${tabs.map(t => `<button type="button" class="tab-btn ${t.cls} ${state.opsTab === t.id ? 'active' : ''}" onclick="state.opsTab='${t.id}';render();">${t.label}</button>`).join('')}</div>${body}`;
   }
 
   async function postAnnouncement(e) {
     e.preventDefault();
-    const audience = document.getElementById('annAud').value;
-    const text = document.getElementById('annText').value.trim();
     const sch = getSchool(state.schoolId);
+    const audience = document.getElementById('annAudience').value;
+    const text = document.getElementById('annText').value.trim();
     if (!text) return;
     let attachments = [];
     try {
       if (hasRejectedManagedFiles('annDocs')) return toast('Please remove or replace rejected file(s) before posting.');
       attachments = await uploadFilesToStorage(getValidManagedFiles('annDocs'), 'announcements', sch.code || state.schoolId);
     } catch (err) {
-      return toast(err.message || 'Attachment upload failed.');
+      return toast(err.message || 'File upload failed.');
     }
     const row = {
       id: 'ANN-' + Date.now(),
@@ -3672,286 +3318,358 @@
     saveAll(); toast('Announcement posted!'); render();
   }
 
-  function renderAnnouncements(c, sch) {
-    const list = schoolAnnouncements();
-    const classes = isPrimary(sch) ? PRIMARY_CLASSES : SECONDARY_LEVELS;
-    c.innerHTML = (isStaff() ? `<div class="card"><h3>Post School Announcement</h3>
-      <form onsubmit="postAnnouncement(event)">
-        <div class="grid grid-2">
-          <div class="form-group"><label>Target Audience</label><select id="annAud"><option value="All">All (Staff, Students &amp; Parents)</option><option value="Staff Only">Staff Only</option></select></div>
-          <div class="form-group"><label for="annDocs">Attach File / Circular (Optional)</label><input type="file" id="annDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('annDocs','annDocsPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="annDocsPreview"></div></div>
+  function renderPayroll(sch, prim) {
+    const teachers = getTTTeacherNames();
+    const records = payrollRecords.filter(p => p.schoolId === state.schoolId && (canManagePayroll() || p.teacherName === currentUser.name));
+    const cfgForm = canManagePayroll() ? `<div class="card"><h3>Configure Teacher Salary &amp; Generate Payslip</h3><form onsubmit="saveTeacherSalaryConfig(event)"><div class="grid grid-3"><div class="form-group"><label>Teacher *</label><select id="salTeacher" required>${teachers.map(t => `<option>${esc(t)}</option>`).join('')}</select></div><div class="form-group"><label>Model</label><select id="salModel"><option>Hourly</option><option>Per-period</option><option>Monthly</option><option>Contract</option></select></div><div class="form-group"><label>Hourly/Period Rate</label><input type="number" id="salRate" value="2000" /></div><div class="form-group"><label>Monthly Base</label><input type="number" id="salBase" value="0" /></div><div class="form-group"><label>Allowances</label><input type="number" id="salAllow" value="0" /></div><div class="form-group"><label>Deductions</label><input type="number" id="salDed" value="0" /></div></div><input type="hidden" id="salCurr" value="FCFA" /><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="submit" class="btn btn-primary btn-sm">Save Salary Config</button><button type="button" class="btn btn-emerald btn-sm" onclick="generatePayrollPayslip(document.getElementById('salTeacher').value,'${new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}',16)">Generate Finalized Payslip (16h)</button></div></form></div>` : '';
+    return `${cfgForm}<div class="card"><h3>Payroll Payslips (${records.length})</h3><table><thead><tr><th>Ref</th><th>Teacher</th><th>Period</th><th>Model</th><th>Net Salary</th><th>Date</th><th>Action</th></tr></thead><tbody>${records.map(p => `<tr><td><strong>${esc(p.ref)}</strong></td><td>${esc(p.teacherName)}</td><td>${esc(p.periodLabel)}</td><td>${esc(p.model)}</td><td><strong style="color:#0d9488;">${p.net.toLocaleString()} ${esc(p.currency)}</strong></td><td>${formatDateCM(p.date)}</td><td><button type="button" class="btn btn-primary btn-sm" onclick="openPayslipModal('${escJs(p.id)}')">View Payslip</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No payslips generated yet.</td></tr>'}</tbody></table></div>`;
+  }
+
+  function renderFees(sch, prim) {
+    const tabs = [
+      { id: 'collect', label: 'Collect & Receipts', cls: 'tab-emerald' },
+      { id: 'balances', label: 'Balances & Standards', cls: 'tab-blue' }
+    ];
+    let body = '';
+    const stu = schoolStudents(), std = getFeeStandards(state.schoolId);
+    if (state.feesTab === 'collect') {
+      const formHtml = canCollectFees() ? `<div class="card"><h3>Record Fee Payment</h3><form onsubmit="recordFeePayment(event)"><div class="grid grid-4"><div class="form-group"><label>${learnerTitle(sch)} *</label><select id="feeStu" required>${stu.map(s => `<option value="${escAttr(s.id)}">${esc(s.name)} (${esc(s.level)})</option>`).join('')}</select></div><div class="form-group"><label>Fee Type</label><select id="feeType">${FEE_TYPES.map(ft => `<option>${ft}</option>`).join('')}</select></div><div class="form-group"><label>Amount (XAF) *</label><input type="number" id="feeAmt" required min="1" value="10000" /></div><div class="form-group"><label>Method</label><select id="feeMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option></select></div></div><button type="submit" class="btn btn-emerald">Issue Official Receipt</button></form></div>` : '';
+      const list = ledger.filter(r => r.schoolId === state.schoolId);
+      body = `${formHtml}<div class="card"><h3>Fee Receipts Ledger (${list.length})</h3><table><thead><tr><th>Receipt #</th><th>Date</th><th>${learnerTitle(sch)}</th><th>Type</th><th>Amount</th><th>Method</th><th>Actions</th></tr></thead><tbody>${list.map(r => `<tr><td><strong>${esc(r.receiptNo)}</strong></td><td>${formatDateCM(r.date)}</td><td>${esc(r.name)} (${esc(r.level)})</td><td>${esc(r.feeType)}</td><td><strong style="color:#0d9488;">${Number(r.amount).toLocaleString()} XAF</strong></td><td>${esc(r.method)}</td><td style="display:flex;gap:5px;"><button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">Print</button><button type="button" class="btn btn-outline btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">Share</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No fee payments recorded yet.</td></tr>'}</tbody></table></div>`;
+    } else {
+      const stdForm = canCollectFees() ? `<div class="card"><h3>Standard Fee Components (${totalStandardFee().toLocaleString()} XAF Total)</h3><div class="grid grid-3">${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft} (XAF)</label><input type="number" id="feeStd_${ft.replace(/\s+/g, '_')}" value="${std[ft] || 0}" min="0" /></div>`).join('')}</div><button type="button" class="btn btn-primary btn-sm" onclick="saveFeeStandards()">Save Fee Standards</button></div>` : '';
+      const tranches = getFeeTranches();
+      body = `${stdForm}
+      <div class="card"><h3>${learnersTitle(sch)} Balances, Tranches &amp; Scholarships</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          ${tranches.map((tr, i) => `<span class="badge badge-info">${esc(tr.name)}: ${tr.pct}%</span>`).join('')}
         </div>
-        <div class="form-group"><label>Message *</label><textarea id="annText" rows="3" required placeholder="Write announcement..."></textarea></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="submit" class="btn btn-primary">Post Announcement</button>
-          <select id="annBroadcastLvl" style="max-width:190px;">${classes.map(cl => `<option value="${escAttr(cl)}">${esc(cl)}</option>`).join('')}</select>
-          <button type="button" class="btn btn-emerald" onclick="openBulkClassBroadcast(document.getElementById('annBroadcastLvl').value, document.getElementById('annText').value.trim())">📣 Broadcast to Class</button>
-        </div>
-      </form>
-    </div>` : '') + `<div class="card"><h3>Notice Board (${list.length})</h3>
-      ${list.map(a => `<div style="padding:10px 0;border-bottom:1px solid #e2e8f0;"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(a.author)} <small style="color:var(--muted);">(${esc(a.role)})</small></strong><span class="badge badge-info">${esc(a.audience)} • ${formatDateCM(a.date)}</span></div><p style="font-size:0.86rem;margin-top:5px;white-space:pre-line;">${esc(a.text)}</p>${a.attachments?.length ? renderAttachmentChips(a.attachments) : ''}</div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No announcements posted yet.</p>'}
-    </div>`;
-  }
-
-  function renderTeachersRoster(c, sch, prim) {
-    const classes = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS, list = teacherRoster.filter(t => t.schoolId === state.schoolId);
-    c.innerHTML = `<div class="card"><h3>Add Teacher to Roster</h3>
-      <form onsubmit="addTeacherToRoster(event)">
-        <div class="grid grid-3">
-          <div class="form-group"><label>Full Name *</label><input type="text" id="trName" required /></div>
-          <div class="form-group"><label>ID Code (optional)</label><input type="text" id="trIdCode" placeholder="TCHR-..." /></div>
-          <div class="form-group"><label>Phone (+2376XXXXXXXX)</label><input type="tel" id="trPhone" value="+237" /></div>
-          <div class="form-group"><label>Email</label><input type="email" id="trEmail" /></div>
-          <div class="form-group"><label>Assigned Class</label><select id="trClass">${classes.map(cl=>`<option>${esc(cl)}</option>`).join('')}</select></div>
-          ${!prim ? `<div class="form-group"><label>Subjects (comma-separated)</label><input type="text" id="trSubjects" placeholder="Mathematics, Physics" /></div>` : ''}
-        </div>
-        <button type="submit" class="btn btn-emerald">Add Teacher</button>
-      </form>
-    </div>
-    <div class="card"><h3>School Teachers Roster (${list.length})</h3>
-      <table><thead><tr><th>Name</th><th>Class</th><th>Subjects</th><th>Contact</th><th>Action</th></tr></thead><tbody>
-        ${list.map(t => `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc(t.classLevel || '—')}</td><td>${esc((t.subjects||[]).join(', ') || 'All')}</td><td>${esc(t.phone || '—')}<br/><small>${esc(t.email || '')}</small></td><td><button type="button" class="btn btn-danger btn-sm" onclick="removeTeacherFromRoster('${escJs(t.id)}')">Remove</button></td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No teachers added yet.</td></tr>'}
-      </tbody></table>
-    </div>`;
-  }
-
-  function renderSettings(c, sch) {
-    c.innerHTML = `<div class="card"><h3>School Profile &amp; Letterhead Settings</h3>
-      <form onsubmit="saveSchoolSettings(event)">
-        <div class="grid grid-2">
-          <div class="form-group"><label>School Name *</label><input type="text" id="setSchName" value="${escAttr(sch.name)}" required /></div>
-          <div class="form-group"><label>Motto</label><input type="text" id="setSchMotto" value="${escAttr(sch.motto)}" /></div>
-          <div class="form-group"><label>Address</label><input type="text" id="setSchAddr" value="${escAttr(sch.address)}" /></div>
-          <div class="form-group"><label>Telephone</label><input type="text" id="setSchPhone" value="${escAttr(sch.phone)}" /></div>
-          <div class="form-group"><label>Primary Color</label><input type="color" id="setSchPrim" value="${escAttr(sch.primaryColor || '#0f214a')}" style="height:40px;" /></div>
-          <div class="form-group"><label>Accent Color</label><input type="color" id="setSchAcc" value="${escAttr(sch.accentColor || '#0d9488')}" style="height:40px;" /></div>
-        </div>
-        <button type="submit" class="btn btn-emerald">Save Letterhead Settings</button>
-      </form>
-    </div>`;
-  }
-  function saveSchoolSettings(e) {
-    e.preventDefault(); const sch = getSchool();
-    sch.name = document.getElementById('setSchName').value.trim(); sch.motto = document.getElementById('setSchMotto').value.trim();
-    sch.address = document.getElementById('setSchAddr').value.trim(); sch.phone = document.getElementById('setSchPhone').value.trim();
-    sch.primaryColor = document.getElementById('setSchPrim').value; sch.accentColor = document.getElementById('setSchAcc').value;
-    saveAll(); toast('School letterhead settings updated!'); render();
-  }
-
-
-  /* ===== BULK STUDENT CSV IMPORT ===== */
-  function downloadStudentCsvTemplate() {
-    const csv = 'Name,Sex,Level,Guardian,Phone\nNkwelle John,Male,Form 1,Nkwelle Paul,+237671234567\nBianca Fon,Female,Form 1,Fon Mary,+237679876543\n';
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'CamEdu_Student_Import_Template.csv';
-    a.click();
-  }
-
-  async function handleBulkStudentCsv(input) {
-    const file = input?.files?.[0];
-    const preview = document.getElementById('bulkCsvPreview');
-    if (!file) return;
-    const text = await file.text();
-    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!lines.length) { if (preview) preview.textContent = 'CSV file is empty.'; return; }
-    const startIdx = /^name\s*,/i.test(lines[0]) ? 1 : 0;
-    const sch = getSchool(), prim = isPrimary(sch), stdFee = totalStandardFee(sch.id);
-    const imported = [];
-    for (let i = startIdx; i < lines.length; i++) {
-      const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-      if (!cols[0]) continue;
-      const s = {
-        id: (prim ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-4) + Math.floor(100 + Math.random() * 899),
-        schoolId: sch.id,
-        name: titleCaseName(cols[0]),
-        sex: titleCaseName(cols[1] || 'Male'),
-        level: cols[2] || (prim ? 'Class 1' : 'Form 1'),
-        guardian: titleCaseName(cols[3] || ''),
-        guardianPhone: normalizeCameroonPhone(cols[4] || ''),
-        expectedFee: stdFee,
-        feeBreakdown: { ...getFeeStandards(sch.id) },
-        subjects: []
-      };
-      if (!students.some(x => x.schoolId === sch.id && x.name.toLowerCase() === s.name.toLowerCase() && x.level === s.level)) {
-        students.push(s);
-        imported.push(s);
-      }
-    }
-    saveAll();
-    if (sb && imported.length) {
-      const { data: classRows } = await sb
-        .from('classes')
-        .select('id, name, level_group')
-        .eq('school_id', sch.id);
-      const findClassId = (lvl) => {
-        const m = (classRows || []).find(c =>
-          (c.name || '').toLowerCase() === lvl.toLowerCase() ||
-          (c.level_group || '').toLowerCase() === lvl.toLowerCase()
-        );
-        return m ? m.id : null;
-      };
-
-      const dbRows = imported.map(s => ({
-        school_id: s.schoolId,
-        matricule: s.id,
-        full_name: s.name,
-        gender: s.sex,
-        class_id: findClassId(s.level),
-        parent_name: s.guardian,
-        parent_phone: s.guardianPhone,
-        status: 'Active'
-      }));
-      sb.from('students').upsert(dbRows).then(({ error }) => {
-        if (error) toast('CSV saved locally (cloud sync warning: ' + error.message + ')');
-      });
-    }
-    if (preview) preview.innerHTML = `<strong style="color:#0d9488;">✓ Imported ${imported.length} new learner(s) successfully!</strong>`;
-    toast(`Imported ${imported.length} new learner(s) from CSV!`);
-    input.value = '';
-  }
-
-  /* ===== QUICK READ-ONLY PARENT PORTAL ===== */
-  async function handleParentLookup(e) {
-    e.preventDefault();
-    showAuthMsg('', '');
-    const out = document.getElementById('parentPortalResult');
-    const idVal = (document.getElementById('parStudentId')?.value || '').trim().toUpperCase();
-    const phCheck = validateCameroonPhone(document.getElementById('parGuardianPhone')?.value || '');
-    if (!phCheck.ok) return showAuthMsg(phCheck.error);
-    if (!idVal) return showAuthMsg('Please enter the Student Matricule / ID.');
-    if (out) out.innerHTML = '<small style="color:#64748b;">Looking up record...</small>';
-
-    let stu = students.find(s => String(s.id || '').toUpperCase() === idVal && normalizeCameroonPhone(s.guardianPhone) === phCheck.phone);
-    if (!stu && sb) {
-      const { data } = await sb.from('students').select('*').eq('id', idVal).eq('guardian_phone', phCheck.phone).maybeSingle();
-      if (data) {
-        stu = { id: data.id, schoolId: data.school_id, name: data.name, level: data.level, guardian: data.guardian, guardianPhone: data.guardian_phone, expectedFee: Number(data.expected_fee || 0), subjects: data.subjects || [] };
-      }
-    }
-    if (!stu) {
-      if (out) out.innerHTML = '<div class="auth-error" style="display:block;">No matching student found for that ID and guardian phone number.</div>';
-      return;
-    }
-    const avg = studentTermAverage(stu, '1');
-    const paid = ledger.filter(r => r.studentId === stu.id && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
-    const bal = Math.max(0, Number(stu.expectedFee || totalStandardFee(stu.schoolId)) - paid);
-    const absCount = Object.entries(attendance).filter(([k, v]) => k.endsWith('::' + stu.id) && v === 'A').length;
-    if (out) {
-      out.innerHTML = `<div class="card" style="background:#f0f9ff;border:1.5px solid #7dd3fc;">
-        <h4 style="color:#0f214a;margin-bottom:6px;">${esc(stu.name)} (${esc(stu.id)})</h4>
-        <p style="font-size:0.83rem;margin-bottom:4px;"><strong>Class:</strong> ${esc(stu.level)} • <strong>Guardian:</strong> ${esc(stu.guardian)}</p>
-        <p style="font-size:0.83rem;margin-bottom:4px;"><strong>Term 1 Average:</strong> ${avg.toFixed(2)} / 20 • <strong>Recorded Absences:</strong> ${absCount}</p>
-        <p style="font-size:0.83rem;"><strong>Fees Paid:</strong> ${paid.toLocaleString()} XAF • <strong>Balance:</strong> <strong style="color:${bal > 0 ? '#e11d48' : '#0d9488'};">${bal.toLocaleString()} XAF</strong></p>
+        <table><thead><tr><th>${learnerTitle(sch)}</th><th>Class</th><th>Paid</th><th>Discount</th><th>Balance</th><th>Tranche Status</th>${canCollectFees()?'<th>Actions</th>':''}</tr></thead><tbody>${stu.map(s => {
+          const disc = getStudentDiscount(s.id);
+          const def1 = isDefaulterForTranche(s, tranches[0].pct);
+          const def2 = isDefaulterForTranche(s, tranches[0].pct + tranches[1].pct);
+          const trBadge = balOf(s) === 0 ? '<span class="badge badge-ok">Cleared</span>' : def1 ? '<span class="badge badge-danger">1st Tranche Due</span>' : def2 ? '<span class="badge badge-warn">2nd Tranche Due</span>' : '<span class="badge badge-info">3rd Tranche Due</span>';
+          return `<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td>${paidOf(s.id).toLocaleString()} XAF</td><td>${disc > 0 ? `<span class="badge badge-purple">−${disc.toLocaleString()}</span>` : '—'}</td><td><strong style="color:${balOf(s)>0?'#e11d48':'#0d9488'};">${balOf(s).toLocaleString()} XAF</strong></td><td>${trBadge}</td>${canCollectFees()?`<td><button type="button" class="btn btn-outline btn-sm" onclick="uiPrompt('Enter scholarship/discount amount in XAF for ${escJs(s.name)}:', '${disc}', 'Scholarship / Discount', 'Save').then(v=>{if(v!==null)setStudentDiscount('${escJs(s.id)}',v);})">Discount</button></td>`:''}</tr>`;
+        }).join('') || `<tr><td colspan="${canCollectFees()?7:6}" style="text-align:center;color:#64748b;">No learners found.</td></tr>`}</tbody></table>
       </div>`;
     }
+    return `<div class="tab-bar">${tabs.map(t => `<button type="button" class="tab-btn ${t.cls} ${state.feesTab === t.id ? 'active' : ''}" onclick="state.feesTab='${t.id}';render();">${t.label}</button>`).join('')}</div>${body}`;
   }
 
-  /* ===== INDEXEDDB OFFLINE WRITE QUEUE ===== */
-  const OfflineQueue = (() => {
-    const DB_NAME = 'CamEduOfflineDB', STORE = 'writeQueue';
-    function openDB() {
+  async function recordFeePayment(e) {
+  e.preventDefault();
+  const stuId = document.getElementById('feeStu').value;
+  const s = students.find(x => x.id === stuId);
+  if (!s) return;
+
+  const feeType = document.getElementById('feeType').value;
+  const amount = Number(document.getElementById('feeAmt').value);
+  const method = document.getElementById('feeMethod').value;
+
+  // If MTN MoMo or Orange Money is selected, call the Supabase Edge Function
+  if ((method === 'MTN MoMo' || method === 'Orange Money') && sb) {
+    toast(`Initiating ${method} payment...`);
+    const { data, error } = await sb.functions.invoke('MOMO-PAYMENT', {
+      body: {
+        studentId: s.id,
+        studentName: s.name,
+        level: s.level,
+        schoolId: state.schoolId,
+        amount,
+        phone: s.guardianPhone || '56733123453',
+        provider: method,
+        feeType,
+        receivedBy: currentUser.name
+      }
+    });
+
+    if (error || !data?.ok) {
+      return toast(`Payment failed: ${error?.message || data?.error || 'Unknown error'}`);
+    }
+
+    const rec = {
+      receiptNo: data.receiptNo,
+      schoolId: state.schoolId,
+      studentId: s.id,
+      name: s.name,
+      level: s.level,
+      feeType,
+      amount,
+      method,
+      receivedBy: currentUser.name,
+      status: 'Active',
+      date: todayISO()
+    };
+    ledger.unshift(rec);
+    saveAll();
+    toast(`MoMo payment sent! Receipt ${rec.receiptNo} issued.`);
+    render();
+    return;
+  }
+
+  // Standard Cash / Bank Transfer flow
+  const rec = {
+    receiptNo: 'RCP-' + Math.floor(100000 + Math.random() * 900000),
+    schoolId: state.schoolId,
+    studentId: s.id,
+    name: s.name,
+    level: s.level,
+    feeType,
+    amount,
+    method,
+    receivedBy: currentUser.name,
+    status: 'Active',
+    date: todayISO()
+  };
+  ledger.unshift(rec);
+  saveAll();
+  if (sb) {
+    sb.from('fee_ledger').upsert([{
+      receipt_no: rec.receiptNo,
+      school_id: rec.schoolId || null,
+      student_id: rec.studentId,
+      student_name: rec.name,
+      level: rec.level,
+      fee_type: rec.feeType,
+      amount: rec.amount,
+      method: rec.method,
+      received_by: rec.receivedBy,
+      status: rec.status,
+      paid_date: rec.date
+    }]).then(({ error }) => {
+      if (error) toast('Sync warning (fee receipt): ' + error.message);
+    });
+  }
+  toast(`Receipt ${rec.receiptNo} issued!`);
+  render();
+}
+
+  function renderAdmissions(sch, prim) {
+    const tabs = [
+      { id: 'queue', label: 'Admissions Queue', cls: 'tab-blue' },
+      { id: 'new', label: 'Enroll / Admit Manually', cls: 'tab-emerald' },
+      { id: 'teacherapps', label: 'Teacher Applications', cls: 'tab-rose' },
+      { id: 'roster', label: 'Teachers Roster', cls: 'tab-purple' }
+    ];
+    let body = '';
+    const lvls = prim ? PRIMARY_CLASSES : SECONDARY_LEVELS;
+
+    if (state.admTab === 'queue') {
+      const list = schoolAdmissions();
+      body = `<div class="export-bar"><strong>Admission Applications (${list.length})</strong><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-emerald btn-sm" onclick="exportAdmittedExcel()">Export Admitted CSV</button><button type="button" class="btn btn-primary btn-sm" onclick="printAdmittedList()">Print Admitted List</button></div></div><div class="card"><table><thead><tr><th>Ref</th><th>Applicant</th><th>Class / Level</th><th>Guardian / Phone</th><th>Documents</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(a => `<tr><td><strong>${esc(a.ref)}</strong><br/><small>${formatDateCM(a.date)}</small></td><td><strong>${esc(a.name)}</strong><br/><small>${esc(a.sex || '')}</small></td><td>${esc(a.level)}${a.stream ? '<br/><small>' + esc(a.stream) + '</small>' : ''}</td><td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td><td>${renderAttachmentChips(a.documents)}</td><td><span class="badge ${a.status === 'Admitted' || a.status === 'accepted' ? 'badge-ok' : a.status === 'Rejected' ? 'badge-danger' : 'badge-warn'}">${esc(a.status)}</span></td><td>${(a.status !== 'Admitted' && a.status !== 'accepted') ? `<button type="button" class="btn btn-emerald btn-sm" onclick="approveAdmission('${escJs(a.ref)}')">Admit</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openShareModal({title:'Notify Admission',message:'${escJs(admissionShareMessage(a, sch))}',phone:'${escJs(a.phone)}'})">Notify</button>`}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No admission applications yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.admTab === 'new') {
+      body = `<div class="card"><h3>Manual Admission / Direct Enrollment</h3><form onsubmit="handleStaffAdmission(event)"><div class="grid grid-3"><div class="form-group"><label>First Name *</label><input type="text" id="stAdmFirstName" required /></div><div class="form-group"><label>Last Name *</label><input type="text" id="stAdmLastName" required /></div><div class="form-group"><label>Middle Name</label><input type="text" id="stAdmMiddleName" /></div><div class="form-group"><label>Sex</label><select id="stAdmSex"><option>Male</option><option>Female</option></select></div><div class="form-group"><label>DOB</label><input type="text" id="stAdmDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div><div class="form-group"><label>Class / Level</label><select id="stAdmLvl">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Category</label><select id="stAdmCat">${Object.keys(SECONDARY_CATS).map(k => `<option>${k}</option>`).join('')}</select></div><div class="form-group"><label>Series / Specialty</label><input type="text" id="stAdmSeries" /></div>` : ''}<div class="form-group"><label>Guardian Name *</label><input type="text" id="stAdmGuard" required /></div><div class="form-group"><label>Guardian Phone *</label><input type="tel" id="stAdmPhone" required value="+237" /></div><div class="form-group"><label>Status</label><select id="stAdmStatus"><option>Admitted</option><option>Pending</option></select></div></div><div class="form-group"><label>Attach Documents</label><input type="file" id="stAdmDocs" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleManagedFileSelect('stAdmDocs','stAdmDocsPreview',5,'.pdf,.jpg,.jpeg,.png,.doc,.docx')" /><div id="stAdmDocsPreview"></div></div><button type="submit" class="btn btn-emerald">Save Enrollment</button></form></div>`;
+    } else if (state.admTab === 'teacherapps') {
+      const apps = schoolTeacherApplications();
+      body = `<div class="export-bar">
+        <strong>Teaching Job Applications (${apps.length})</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-emerald btn-sm" onclick="exportTeacherAppsExcel()">Export CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="printTeacherAppsList()">Print / Save PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="shareTeacherAppsList()">Share List</button>
+        </div>
+      </div>
+      <div class="card"><h3>Received Teaching Applications</h3><table><thead><tr><th>Ref / Date</th><th>Applicant</th><th>Qualification &amp; Subjects</th><th>Exp / Type</th><th>Attachments</th><th>Status</th><th>Actions</th></tr></thead><tbody>${apps.map(a => `<tr><td><strong>${esc(a.ref)}</strong><br/><small>${formatDateCM(a.date)}</small></td><td><strong>${esc(a.fullName)}</strong><br/><small>${esc(a.phone)} • ${esc(a.email)}</small>${a.address ? `<br/><small style="color:#64748b;">📍 ${esc(a.address)}</small>` : ''}</td><td>${esc(a.qualification)}<br/><small>${esc(a.subjects)} (${esc(a.levels)})</small></td><td>${a.experienceYears} yrs<br/><small>${esc(a.employmentType)}</small></td><td>${renderAttachmentChips(a.attachments)}</td><td><span class="badge ${a.status === 'Accepted' ? 'badge-ok' : a.status === 'Rejected' ? 'badge-danger' : 'badge-warn'}">${esc(a.status)}</span></td><td style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-emerald btn-sm" onclick="decideTeacherApp('${escJs(a.id)}','Accepted')">Accept</button><button type="button" class="btn btn-danger btn-sm" onclick="decideTeacherApp('${escJs(a.id)}','Rejected')">Reject</button><button type="button" class="btn btn-outline btn-sm" onclick="shareSingleTeacherApp('${escJs(a.id)}')">Notify</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No teaching applications received yet.</td></tr>'}</tbody></table></div>`;
+    } else if (state.admTab === 'roster') {
+      const roster = teacherRoster.filter(t => t.schoolId === state.schoolId);
+      body = `<div class="card"><h3>Add Teacher to Roster</h3><form onsubmit="addTeacherToRoster(event)"><div class="grid grid-3"><div class="form-group"><label>ID Code (Optional)</label><input type="text" id="trIdCode" placeholder="TCHR-..." /></div><div class="form-group"><label>Full Name *</label><input type="text" id="trName" required /></div><div class="form-group"><label>Phone</label><input type="tel" id="trPhone" value="+237" /></div><div class="form-group"><label>Email</label><input type="email" id="trEmail" /></div><div class="form-group"><label>Assigned Class</label><select id="trClass">${lvls.map(l => `<option>${l}</option>`).join('')}</select></div>${!prim ? `<div class="form-group"><label>Subjects (comma separated)</label><input type="text" id="trSubjects" placeholder="Mathematics, Physics" /></div>` : ''}</div><button type="submit" class="btn btn-primary btn-sm">+ Add to Roster</button></form></div><div class="card"><h3>Teachers Roster (${roster.length})</h3><table><thead><tr><th>Name</th><th>Code</th><th>Class</th><th>Subjects</th><th>Contact</th><th>Action</th></tr></thead><tbody>${roster.map(t => `<tr><td><strong>${esc(t.name)}</strong></td><td>${esc(t.idCode || '—')}</td><td>${esc(t.classLevel)}</td><td>${esc((t.subjects || []).join(', '))}</td><td>${esc(t.phone || t.email || '—')}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="removeTeacherFromRoster('${escJs(t.id)}')">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">Roster is empty.</td></tr>'}</tbody></table></div>`;
+    }
+    return `<div class="tab-bar">${tabs.map(t => `<button type="button" class="tab-btn ${t.cls} ${state.admTab === t.id ? 'active' : ''}" onclick="state.admTab='${t.id}';render();">${t.label}</button>`).join('')}</div>${body}`;
+  }
+
+  function approveAdmission(ref) {
+    const a = admissions.find(x => x.ref === ref); if (!a) return;
+    a.status = 'Admitted';
+    if (sb) sb.from('admissions').update({ status: 'Admitted' }).eq('ref', ref).then(({ error }) => { if (error) toast('Sync warning (admission): ' + error.message); });
+    const sch = getSchool(), prim = isPrimary(sch);
+    if (!students.some(s => s.schoolId === state.schoolId && s.name === a.name && s.level === a.level)) {
+      students.push({ id: (prim ? 'PU-' : 'ST-') + Date.now().toString(36).toUpperCase().slice(-5) + Math.floor(10 + Math.random() * 89), schoolId: state.schoolId, name: a.name, sex: a.sex || '', category: a.category || '', level: a.level, stream: a.stream || '', guardian: a.guardian, guardianPhone: a.phone, expectedFee: totalStandardFee(state.schoolId), feeBreakdown: { ...getFeeStandards(state.schoolId) }, subjects: [] });
+    }
+    saveAll(); toast(`${a.name} admitted & enrolled!`); render();
+  }
+
+  function renderInvites(sch, prim) {
+    const list = getFilteredInvites();
+    const roleOpts = Object.entries(INVITE_CODE_RULES).map(([k, r]) => `<option value="${r.prefix}|${r.dbRole}">${titleCaseName(k.replace('_', ' '))} (${r.prefix}-*)</option>`).join('');
+    return `<div class="card"><h3>Generate Identification Codes</h3><form onsubmit="handleGenerateInvites(event)"><div class="grid grid-3"><div class="form-group"><label>Role Prefix</label><select id="invRoleSel">${roleOpts}</select></div><div class="form-group"><label>Quantity (1–500)</label><input type="number" id="invQty" value="5" min="1" max="500" /></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block" id="invGenBtn">Generate Codes</button></div></div></form></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;"><h3>Issued Invite Codes (${list.length})</h3><div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" placeholder="Search code, role, name, email..." value="${escAttr(state.search.inv)}" oninput="state.search.inv=this.value;render();" style="min-width:210px;" /><select onchange="state.invFilter=this.value;render();"><option value="ALL">All Statuses</option><option ${state.invFilter === 'Active' ? 'selected' : ''}>Active</option><option ${state.invFilter === 'Used' ? 'selected' : ''}>Used</option><option ${state.invFilter === 'Revoked' ? 'selected' : ''}>Revoked</option></select></div></div><table><thead><tr><th>Code</th><th>Role</th><th>Status</th><th>Used By / Account</th><th>Expires</th><th>Actions</th></tr></thead><tbody>${list.map(c => { const st = inviteStatusOf(c); const usedByLabel = c.used_by_name ? `<strong>${esc(c.used_by_name)}</strong>${c.used_by_email ? `<br/><small style="color:#64748b;">${esc(maskSyntheticEmail(c.used_by_email))}</small>` : ''}` : (c.assigned_to ? esc(c.assigned_to) : (st === 'Used' ? '<span style="color:#64748b;">Assigned</span>' : '<span style="color:#94a3b8;">Unclaimed</span>')); return `<tr><td><span class="code-mono">${esc(c.code)}</span></td><td>${esc(c.role)}</td><td><span class="badge ${inviteStatusBadge(st)}">${st}</span></td><td>${usedByLabel}</td><td>${formatDateCM(c.expires_at)}</td><td style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${escJs(c.code)}')">Copy</button>${st === 'Active' ? `<button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${escJs(c.code)}')">Revoke</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No invite codes loaded.</td></tr>'}</tbody></table></div>`;
+  }
+
+  /* ===== READ-ONLY PARENT PORTAL LOOKUP ===== */
+  async function handleParentLookup(e) {
+    e.preventDefault();
+    const resEl = document.getElementById('parentPortalResult');
+    if (!resEl) return;
+    const idVal = (document.getElementById('parStudentId')?.value || '').trim().toUpperCase();
+    const phCheck = validateCameroonPhone(document.getElementById('parGuardianPhone')?.value || '');
+    if (!phCheck.ok) {
+      resEl.innerHTML = `<div class="auth-error" style="display:block;">${esc(phCheck.error)}</div>`;
+      return;
+    }
+    resEl.innerHTML = `<p style="font-size:0.84rem;color:#64748b;">Searching records...</p>`;
+
+    // Check local cache first, then Supabase RPC if available
+    const allLocal = store.get('ce52p_students', []);
+    let stu = allLocal.find(s => String(s.id || '').toUpperCase() === idVal && normalizeCameroonPhone(s.guardianPhone) === phCheck.phone);
+
+    if (!stu && sb) {
+      try {
+        const { data } = await sb.from('students')
+          .select('id, school_id, matricule, full_name, gender, dob, parent_name, parent_phone, status, classes(name)')
+          .eq('matricule', idVal)
+          .limit(1);
+        if (Array.isArray(data) && data.length && normalizeCameroonPhone(data[0].parent_phone) === phCheck.phone) {
+          stu = {
+            id: data[0].matricule || data[0].id,
+            schoolId: data[0].school_id,
+            name: data[0].full_name,
+            level: data[0].classes?.name || '—',
+            guardian: data[0].parent_name || '',
+            guardianPhone: data[0].parent_phone || '',
+            subjects: []
+          };
+        }
+      } catch (err) {
+        console.warn('Parent lookup error:', err);
+      }
+    }
+
+    if (!stu) {
+      resEl.innerHTML = `<div class="auth-error" style="display:block;">No matching learner found for Matricule <strong>${esc(idVal)}</strong> and phone <strong>${esc(phCheck.phone)}</strong>. Please verify with the school office.</div>`;
+      return;
+    }
+
+    const paid = store.get('ce52p_ledger', []).filter(r => r.studentId === stu.id && r.status === 'Active').reduce((a, r) => a + Number(r.amount || 0), 0);
+    const expected = Number(stu.expectedFee || totalStandardFee(stu.schoolId));
+    const bal = Math.max(0, expected - paid);
+    const avg1 = studentTermAverage(stu, '1');
+    const avg2 = studentTermAverage(stu, '2');
+    const avg3 = studentTermAverage(stu, '3');
+
+    resEl.innerHTML = `<div class="card" style="border-top:4px solid #0d9488;margin:0;">
+      <h4 style="color:var(--primary);margin-bottom:6px;">${esc(stu.name)} <span class="badge badge-info">${esc(stu.id)}</span></h4>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;">Class: <strong>${esc(stu.level)}</strong> • Guardian: <strong>${esc(stu.guardian || '—')}</strong></p>
+      <div class="grid grid-3" style="gap:8px;margin-bottom:10px;">
+        <div style="background:#f0f9ff;padding:8px;border-radius:8px;text-align:center;"><div style="font-size:0.72rem;color:#475569;font-weight:700;">TERM 1 AVG</div><div style="font-size:1.1rem;font-weight:900;color:#0f214a;">${avg1 > 0 ? avg1.toFixed(2) : '—'}</div></div>
+        <div style="background:#f0f9ff;padding:8px;border-radius:8px;text-align:center;"><div style="font-size:0.72rem;color:#475569;font-weight:700;">TERM 2 AVG</div><div style="font-size:1.1rem;font-weight:900;color:#0f214a;">${avg2 > 0 ? avg2.toFixed(2) : '—'}</div></div>
+        <div style="background:#f0f9ff;padding:8px;border-radius:8px;text-align:center;"><div style="font-size:0.72rem;color:#475569;font-weight:700;">TERM 3 AVG</div><div style="font-size:1.1rem;font-weight:900;color:#0f214a;">${avg3 > 0 ? avg3.toFixed(2) : '—'}</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:#f8fafc;padding:9px 12px;border-radius:8px;font-size:0.84rem;border:1px solid #cbd5e1;">
+        <span>Paid: <strong style="color:#0d9488;">${paid.toLocaleString()} XAF</strong></span>
+        <span>Balance: <strong style="color:${bal > 0 ? '#e11d48' : '#0d9488'};">${bal.toLocaleString()} XAF</strong></span>
+      </div>
+    </div>`;
+  }
+
+  /* ===== INDEXEDDB OFFLINE SYNC QUEUE ===== */
+  const OfflineQueue = {
+    dbName: 'CamEduOfflineDB',
+    storeName: 'syncQueue',
+    _db: null,
+    async open() {
+      if (this._db) return this._db;
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
-        req.onsuccess = () => resolve(req.result);
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(this.storeName)) {
+            db.createObjectStore(this.storeName, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = (e) => { this._db = e.target.result; resolve(this._db); };
         req.onerror = () => reject(req.error);
       });
-    }
-    async function enqueue(table, payload, op = 'upsert') {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE, 'readwrite');
-        tx.objectStore(STORE).add({ table, payload, op, updated_at: new Date().toISOString() });
-        tx.oncomplete = () => { updateQueueBadge(); resolve(); };
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-    async function count() {
-      const db = await openDB();
-      return new Promise(resolve => {
-        const req = db.transaction(STORE, 'readonly').objectStore(STORE).count();
-        req.onsuccess = () => resolve(req.result || 0);
-        req.onerror = () => resolve(0);
-      });
-    }
-    async function flush() {
-      if (!navigator.onLine || !sb) return;
-      const db = await openDB();
-      const items = await new Promise(resolve => {
-        const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve([]);
-      });
-      for (const item of items) {
-        try {
-          const { error } = item.op === 'delete'
-            ? await sb.from(item.table).delete().match(item.payload)
-            : await sb.from(item.table).upsert(item.payload);
-          if (!error) {
-            await new Promise(res => {
-              const tx = db.transaction(STORE, 'readwrite');
-              tx.objectStore(STORE).delete(item.id);
-              tx.oncomplete = res;
-            });
+    },
+    async enqueue(table, payload, op = 'upsert') {
+      try {
+        const db = await this.open();
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).add({ table, payload, op, createdAt: Date.now() });
+        updateConnPill();
+      } catch (e) { console.warn('Offline queue write error:', e); }
+    },
+    async flush() {
+      if (!sb || !navigator.onLine) return;
+      try {
+        const db = await this.open();
+        const items = await new Promise((resolve) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        if (!items.length) return;
+        let synced = 0;
+        for (const item of items) {
+          let err = null;
+          if (item.op === 'upsert') ({ error: err } = await sb.from(item.table).upsert(item.payload));
+          else if (item.op === 'insert') ({ error: err } = await sb.from(item.table).insert(item.payload));
+          if (!err) {
+            const txDel = db.transaction(this.storeName, 'readwrite');
+            txDel.objectStore(this.storeName).delete(item.id);
+            synced++;
           }
-        } catch (e) {}
-      }
-      updateQueueBadge();
+        }
+        if (synced > 0) {
+          toast(`Synced ${synced} offline change(s) to cloud!`);
+          updateConnPill();
+        }
+      } catch (e) { console.warn('Offline queue flush error:', e); }
+    },
+    async count() {
+      try {
+        const db = await this.open();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).count();
+          req.onsuccess = () => resolve(req.result || 0);
+          req.onerror = () => resolve(0);
+        });
+      } catch (e) { return 0; }
     }
-    return { enqueue, count, flush };
-  })();
+  };
 
-  async function updateQueueBadge() {
+  async function updateConnPill() {
     const pill = document.getElementById('connStatusPill');
     if (!pill) return;
     const pending = await OfflineQueue.count();
     if (!navigator.onLine) {
-      pill.textContent = pending ? `Offline • ${pending} pending` : 'Offline • Saving Locally';
+      pill.textContent = pending ? `Offline • ${pending} pending` : 'Offline Mode';
       pill.classList.add('warn');
-    } else if (pending) {
-      pill.textContent = `Syncing • ${pending} pending`;
+    } else if (pending > 0) {
+      pill.textContent = `Syncing ${pending}...`;
       pill.classList.add('warn');
     } else {
-      pill.textContent = 'Synced ✓ • Live';
+      pill.textContent = 'Live • Secure Session';
       pill.classList.remove('warn');
     }
   }
-  window.addEventListener('online', () => OfflineQueue.flush());
+  window.addEventListener('online', () => { updateConnPill(); OfflineQueue.flush(); });
+  window.addEventListener('offline', () => { updateConnPill(); toast('You are offline. Changes will queue and auto-sync when connected.'); });
 
-  /* ===== OFFLINE / PWA SUPPORT & LIVE SYNC INDICATOR ===== */
-  function initOfflineSupport() {
-    const updateStatus = () => { updateQueueBadge(); };
-    window.addEventListener('online', () => { updateStatus(); if (currentUser) syncSchoolSubmissionsFromSupabase().then(() => render()); });
-    window.addEventListener('offline', updateStatus);
-    updateStatus();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-  }
-
-  (async function init() {
-    initOfflineSupport();
+  (async function initApp() {
+    syncSchoolDropdowns();
+    loadSchoolsFromSupabase();
     if (sb) {
-      sb.auth.onAuthStateChange(event => {
+      sb.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') {
           isPasswordRecoveryMode = true;
           openPasswordResetFlow(true);
         }
       });
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user && !isPasswordRecoveryMode) await onSessionReady(session.user);
     }
-    syncSchoolDropdowns();
-    const loginEmailEl = document.getElementById('loginEmail');
-    if (loginEmailEl) loginEmailEl.value = '';
-    const loginPwEl = document.getElementById('loginPassword');
-    if (loginPwEl) loginPwEl.value = '';
-    await loadSchoolsFromSupabase();
-    onPublicSchoolChange(document.getElementById('pubSchoolSel')?.value || '');
-    if (sb) {
-      // Clear any previous persisted auth token so users always sign in fresh
-      try { Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k); }); } catch (e) {}
-      await sb.auth.signOut().catch(() => {});
-      switchAuthTab('signin');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPw = document.getElementById('loginPassword');
+    if (loginEmail) loginEmail.value = '';
+    if (loginPw) loginPw.value = '';
+    updateConnPill();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
     }
   })();
 </script>
