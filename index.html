@@ -1211,7 +1211,15 @@
       .content { padding: 12px; }
     }
   
-  </style>
+  
+    /* Fix v7 layout overflow & modal containment */
+    .modal-backdrop { display: none !important; }
+    .modal-backdrop.open { display: flex !important; position: fixed; inset: 0; z-index: 1000; background: rgba(15, 33, 74, 0.65); align-items: center; justify-content: center; padding: 16px; }
+    .tt-v10-wrap, .tt-v10-wrap .section-view { max-width: 100%; overflow-x: hidden; }
+    .tt-v10-wrap .section-view:not(.active) { display: none !important; }
+    .tt-v10-wrap .table-wrap { overflow-x: auto; max-width: 100%; }
+    #appContent { max-width: 100%; overflow-x: hidden; }
+</style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
     window.CAMEDU_SENTRY_DSN = 'https://YOUR_PUBLIC_KEY@o0.ingest.sentry.io/YOUR_PROJECT_ID';
@@ -4057,7 +4065,7 @@
         sb.from('teacher_applications').select('*').eq('school_id', sid).order('created_at', { ascending: false }),
         sb.from('students').select('*').eq('school_id', sid).order('name', { ascending: true }),
         sb.from('fee_ledger').select('*').eq('school_id', sid).order('created_at', { ascending: false }),
-        sb.from('announcements').select('*').eq('school_id', sid).order('created_at', { ascending: false }),
+        sb.from('announcements').select('*').eq('school_id', sid),
         sb.from('discipline').select('*').eq('school_id', sid).order('created_at', { ascending: false }),
         sb.from('teacher_roster').select('*').eq('school_id', sid).order('name', { ascending: true }),
         sb.from('syllabus_library').select('*').eq('school_id', sid).order('created_at', { ascending: false }),
@@ -6266,7 +6274,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
 
     function tt10SaveState(toastMsg) {
       try {
-        localStorage.setItem(TT10_STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(TT10_STORAGE_KEY, JSON.stringify(tt10State));
         const badge = document.getElementById("saveStatusBadge");
         if (badge) {
           badge.textContent = "Saved Locally";
@@ -6280,7 +6288,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
 
     function exportBackupJSON() {
       try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8;" });
+        const blob = new Blob([JSON.stringify(tt10State, null, 2)], { type: "application/json;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "CamEdu_Timetable_Backup.json";
