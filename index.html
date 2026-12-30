@@ -1570,7 +1570,10 @@
         </div>
         <div class="form-group">
           <label>Payment Method *</label>
-          <div class="payment-methods" role="radiogroup" aria-label="Payment Method">
+          <div class="lock-banner" style="background:#e2e8f0;border-color:#94a3b8;color:#334155;margin-bottom:10px;text-align:center;">
+          <strong>Mobile Money Unavailable:</strong> MTN MoMo and Orange Money services are not available at this time. These fields are grayed out and disabled.
+        </div>
+          <div class="payment-methods" role="radiogroup" aria-label="Payment Method" style="opacity:0.5;filter:grayscale(100%);pointer-events:none;background:#f1f5f9;padding:8px;border-radius:10px;">
             <!-- MTN MoMo Option -->
             <label class="pay-card">
               <input type="radio" name="pay_method" value="MTN MoMo" checked />
@@ -1602,7 +1605,7 @@
           <input type="tel" id="pubPayPhone" required value="+237" placeholder="+2376XXXXXXXX" />
           <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">The payment prompt will be sent directly to this MTN MoMo or Orange Money number.</small>
         </div>
-        <button type="submit" class="btn btn-warning btn-block" id="pubPayBtn">Pay School Fees Now</button>
+        <button type="submit" class="btn btn-warning btn-block" id="pubPayBtn" disabled style="background:#94a3b8;border-color:#64748b;cursor:not-allowed;">Mobile Money Unavailable</button>
         <div id="publicPayResult" style="margin-top:12px;"></div>
       </form>
 
@@ -1688,12 +1691,15 @@
     </aside>
 
     <div class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <span id="pageTitle">Dashboard</span>
+      <header class="topbar" style="background:linear-gradient(135deg,#35365A 0%,#474036 100%);color:#FFFFFF;border-bottom:3px solid #66A3A7;padding:12px 20px;text-align:center;">
+        <div style="width:100%;text-align:center;font-weight:900;letter-spacing:0.9px;font-size:1.1rem;color:#FFFFFF;text-transform:uppercase;margin-bottom:6px;">
+          CAMEROON SCHOOL MANAGEMENT SYSTEM (CSMS)
         </div>
-        <div class="topbar-center">
-          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge">School</div>
+        <div class="topbar-center" style="width:100%;display:flex;justify-content:center;margin-bottom:6px;">
+          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#BFBAA1;color:#35365A;border-color:#66A3A7;font-weight:800;">School</div>
+        </div>
+        <div class="topbar-left" style="color:#FFFFFF;">
+          <span id="pageTitle" style="color:#FFFFFF;font-weight:700;">Dashboard</span>
         </div>
         <div class="topbar-right">
           <span class="conn-pill" id="connStatusPill">Live • Secure Session</span>
@@ -1703,9 +1709,9 @@
             ✉️<span class="mail-notif-badge" id="mailUnreadBadge" style="display:none;">0</span>
           </button>
         </div>
-        <div class="topbar-greeting no-print" id="liveGreetingBar">
-          <span id="liveGreetingText">Hello</span>
-          <span style="opacity:0.45;">•</span>
+        <div class="topbar-greeting no-print" id="liveGreetingBar" style="color:#BFBAA1;border-top-color:rgba(191,186,161,0.35);justify-content:center;">
+          <span id="liveGreetingText" style="color:#FFFFFF;">Hello</span>
+          <span style="opacity:0.65;">•</span>
           <span id="liveDateTime"></span>
         </div>
       </header>
@@ -5957,7 +5963,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     /* -------------------- DEFAULT DEMO DATA -------------------- */
-    const TT10_DEFAULT_STATE = {
+        const TT10_DEFAULT_STATE = {
       config: {
         numDays: 5,
         openTime: "07:15",
@@ -5967,124 +5973,32 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         nurClose: "12:30"
       },
       npLevels: [
-        { id: "daycare", name: "Daycare", mode: "daily-daycare", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "nursery1", name: "Nursery 1", mode: "daily-nursery", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "nursery2", name: "Nursery 2", mode: "daily-nursery", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "nursery3", name: "Nursery 3", mode: "daily-nursery", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "class1", name: "Class 1", mode: "weekly-single", arms: ["A", "B"], classTeachers: { A: "Mrs. Mbah", B: "Mrs. Fokou" }, hidden: false },
-        { id: "class2", name: "Class 2", mode: "weekly-single", arms: ["A", "B"], classTeachers: { A: "Mr. John", B: "Mrs. Grace" }, hidden: false },
-        { id: "class3", name: "Class 3", mode: "weekly-single", arms: ["A", "B"], classTeachers: { A: "Mrs. Mary", B: "Mr. Paul" }, hidden: false },
-        { id: "class4", name: "Class 4", mode: "weekly-multi", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "class5", name: "Class 5", mode: "weekly-multi", arms: ["A", "B"], classTeachers: {}, hidden: false },
-        { id: "class6", name: "Class 6", mode: "weekly-multi", arms: ["A", "B"], classTeachers: {}, hidden: false }
+        { id: "daycare", name: "Daycare", mode: "daily-daycare", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "nursery1", name: "Nursery 1", mode: "daily-nursery", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "nursery2", name: "Nursery 2", mode: "daily-nursery", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "nursery3", name: "Nursery 3", mode: "daily-nursery", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class1", name: "Class 1", mode: "weekly-single", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class2", name: "Class 2", mode: "weekly-single", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class3", name: "Class 3", mode: "weekly-single", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class4", name: "Class 4", mode: "weekly-multi", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class5", name: "Class 5", mode: "weekly-multi", arms: ["A"], classTeachers: {}, hidden: false },
+        { id: "class6", name: "Class 6", mode: "weekly-multi", arms: ["A"], classTeachers: {}, hidden: false }
       ],
       primarySlots: [
         { code: "P1", label: "Period 1", type: "Lesson", start: "07:30", end: "08:10", teachable: true },
-        { code: "P2", label: "Period 2", type: "Lesson", start: "08:10", end: "08:50", teachable: true },
-        { code: "P3", label: "Period 3", type: "Lesson", start: "08:50", end: "09:30", teachable: true },
-        { code: "BRK", label: "Break", type: "Break", start: "09:30", end: "10:00", teachable: false },
-        { code: "P4", label: "Period 4", type: "Lesson", start: "10:00", end: "10:40", teachable: true },
-        { code: "P5", label: "Period 5", type: "Lesson", start: "10:40", end: "11:20", teachable: true },
-        { code: "P6", label: "Period 6", type: "Lesson", start: "11:20", end: "12:00", teachable: true }
+        { code: "BRK", label: "Break", type: "Break", start: "09:30", end: "10:00", teachable: false }
       ],
-      npDailyEntries: [
-        { id: "DC1", levelId: "daycare", arm: "A", start: "07:00", end: "08:00", activity: "Arrival and free play", category: "Play", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC2", levelId: "daycare", arm: "A", start: "08:00", end: "08:30", activity: "Breakfast", category: "Feeding", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC3", levelId: "daycare", arm: "A", start: "08:30", end: "09:00", activity: "Circle time and songs", category: "Activity", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC4", levelId: "daycare", arm: "A", start: "09:00", end: "09:30", activity: "Early learning activities", category: "Activity", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC5", levelId: "daycare", arm: "A", start: "09:30", end: "10:00", activity: "Outdoor play", category: "Play", staff: "Mrs. Bi", room: "Playground" },
-        { id: "DC6", levelId: "daycare", arm: "A", start: "10:00", end: "10:30", activity: "Snack time", category: "Feeding", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC7", levelId: "daycare", arm: "A", start: "10:30", end: "11:00", activity: "Creative and sensory activities", category: "Activity", staff: "Mrs. Bi", room: "Indoor Activity Room" },
-        { id: "DC8", levelId: "daycare", arm: "A", start: "11:00", end: "11:30", activity: "Storytelling", category: "Activity", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC9", levelId: "daycare", arm: "A", start: "11:30", end: "12:00", activity: "Lunch", category: "Feeding", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC10", levelId: "daycare", arm: "A", start: "12:00", end: "14:00", activity: "Rest and nap time", category: "Nap", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC11", levelId: "daycare", arm: "A", start: "14:00", end: "14:30", activity: "Afternoon snack", category: "Feeding", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "DC12", levelId: "daycare", arm: "A", start: "14:30", end: "15:00", activity: "Indoor play and activities", category: "Play", staff: "Mrs. Bi", room: "Indoor Activity Room" },
-        { id: "DC13", levelId: "daycare", arm: "A", start: "15:00", end: "16:00", activity: "Departure", category: "Play", staff: "Mrs. Bi", room: "Daycare Room 1" },
-        { id: "N1_1", levelId: "nursery1", arm: "A", start: "07:30", end: "08:00", activity: "Arrival and free play", category: "Play", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_2", levelId: "nursery1", arm: "A", start: "08:00", end: "08:20", activity: "Assembly, prayer and songs", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_3", levelId: "nursery1", arm: "A", start: "08:20", end: "09:00", activity: "Language development", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_4", levelId: "nursery1", arm: "A", start: "09:00", end: "09:30", activity: "Number activities", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_5", levelId: "nursery1", arm: "A", start: "09:30", end: "10:00", activity: "Break & snack", category: "Feeding", staff: "Mrs. Fokou", room: "Playground" },
-        { id: "N1_6", levelId: "nursery1", arm: "A", start: "10:00", end: "10:30", activity: "Creative activities", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_7", levelId: "nursery1", arm: "A", start: "10:30", end: "11:00", activity: "Environmental awareness", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_8", levelId: "nursery1", arm: "A", start: "11:00", end: "11:30", activity: "Storytelling", category: "Activity", staff: "Mrs. Fokou", room: "Nursery Room 1" },
-        { id: "N1_9", levelId: "nursery1", arm: "A", start: "11:30", end: "12:00", activity: "Music and movement", category: "Activity", staff: "Mrs. Fokou", room: "Indoor Activity Room" },
-        { id: "N1_10", levelId: "nursery1", arm: "A", start: "12:00", end: "12:30", activity: "Outdoor play and dismissal", category: "Play", staff: "Mrs. Fokou", room: "Playground" }
-      ],
-      npWeeklyLessons: [
-        { id: "NP1", levelId: "class1", arm: "A", sharedWith: "", day: "Monday", period: "P1", subject: "English Language", teacher: "Mrs. Mbah", room: "Primary Room 1A", type: "Individual" },
-        { id: "NP2", levelId: "class1", arm: "A", sharedWith: "", day: "Monday", period: "P2", subject: "Mathematics", teacher: "Mrs. Mbah", room: "Primary Room 1A", type: "Individual" },
-        { id: "NP3", levelId: "class1", arm: "A", sharedWith: "", day: "Monday", period: "P3", subject: "Science", teacher: "Mrs. Mbah", room: "Primary Room 1A", type: "Individual" },
-        { id: "NP4", levelId: "class1", arm: "A", sharedWith: "", day: "Tuesday", period: "P1", subject: "Mathematics", teacher: "Mrs. Mbah", room: "Primary Room 1A", type: "Individual" },
-        { id: "NP5", levelId: "class1", arm: "A", sharedWith: "", day: "Tuesday", period: "P2", subject: "English Language", teacher: "Mrs. Mbah", room: "Primary Room 1A", type: "Individual" },
-        { id: "NP6", levelId: "class4", arm: "A", sharedWith: "", day: "Monday", period: "P1", subject: "English Language", teacher: "Mr. John", room: "Primary Room 4A", type: "Individual" },
-        { id: "NP7", levelId: "class4", arm: "A", sharedWith: "", day: "Monday", period: "P2", subject: "Mathematics", teacher: "Mrs. Mbah", room: "Primary Room 4A", type: "Individual" },
-        { id: "NP8", levelId: "class4", arm: "A", sharedWith: "", day: "Monday", period: "P3", subject: "Science", teacher: "Mr. Peter", room: "Primary Room 4A", type: "Individual" },
-        { id: "NP9", levelId: "class4", arm: "A", sharedWith: "", day: "Monday", period: "P4", subject: "French Language", teacher: "Mrs. Mary", room: "Primary Room 4A", type: "Individual" },
-        { id: "NP10", levelId: "class4", arm: "A", sharedWith: "Class 4B", day: "Monday", period: "P6", subject: "Physical Education", teacher: "Mr. Paul", room: "Playground", type: "Shared" }
-      ],
-      classes: [
-        { name: "Form 5 Science A", section: "General", level: "Form 5", spec: "Science", subject: "", arm: "A" },
-        { name: "Form 5 Science B", section: "General", level: "Form 5", spec: "Science", subject: "", arm: "B" },
-        { name: "Year 5 Form 5 Electricity A", section: "Technical", level: "Year 5 Form 5", spec: "Electricity", subject: "Electrical Wiring", arm: "A" },
-        { name: "Upper Sixth Accounting A", section: "Commercial", level: "Upper Sixth", spec: "Accounting", subject: "Accounting", arm: "A" }
-      ],
-      teachers: [
-        { id: "T001", name: "Mr. Ndifor", role: "Secondary Teacher", subjects: "Mathematics, Further Maths", maxLoad: 24 },
-        { id: "T002", name: "Mrs. Mbella", role: "Secondary Teacher", subjects: "English Language", maxLoad: 22 },
-        { id: "T003", name: "Mr. John", role: "Primary / Secondary Teacher", subjects: "ICT, English Language", maxLoad: 24 },
-        { id: "T004", name: "Mrs. Mary", role: "Primary / Secondary Teacher", subjects: "French, Further Maths", maxLoad: 22 },
-        { id: "T005", name: "Mr. Suh", role: "Secondary Technical", subjects: "Electrical Wiring", maxLoad: 24 },
-        { id: "T006", name: "Mrs. Ndi", role: "Secondary Technical", subjects: "Technical Drawing", maxLoad: 22 },
-        { id: "T007", name: "Mr. Tabi", role: "Secondary Commercial", subjects: "Accounting, Commerce", maxLoad: 24 },
-        { id: "T008", name: "Dr. Akum", role: "Secondary Teacher", subjects: "Chemistry", maxLoad: 18 },
-        { id: "P001", name: "Mrs. Mbah", role: "Primary Class/Subject Teacher", subjects: "Mathematics, General Primary", maxLoad: 25 },
-        { id: "P002", name: "Mr. Peter", role: "Primary Subject Teacher", subjects: "Science, Environmental Studies", maxLoad: 22 },
-        { id: "P003", name: "Mr. Paul", role: "PE Teacher", subjects: "Physical Education", maxLoad: 22 },
-        { id: "N001", name: "Mrs. Fokou", role: "Nursery Teacher", subjects: "Early Learning & Activities", maxLoad: 25 },
-        { id: "D001", name: "Mrs. Bi", role: "Daycare Caregiver", subjects: "Daycare Supervision & Care", maxLoad: 30 }
-      ],
-      rooms: [
-        { code: "R4", name: "Room 4", type: "Ordinary Classroom", cap: 45 },
-        { code: "R5", name: "Room 5", type: "Ordinary Classroom", cap: 45 },
-        { code: "C2", name: "Room C2", type: "Commercial Practice Room", cap: 40 },
-        { code: "T3", name: "Room T3", type: "Drawing Room", cap: 35 },
-        { code: "CL", name: "Computer Lab", type: "Computer Laboratory", cap: 30 },
-        { code: "CH1", name: "Chemistry Lab 1", type: "Science Laboratory", cap: 35 },
-        { code: "W2", name: "Workshop 2", type: "Technical Workshop", cap: 25 },
-        { code: "DC1", name: "Daycare Room 1", type: "Daycare Room", cap: 20 },
-        { code: "NR1", name: "Nursery Room 1", type: "Nursery Classroom", cap: 25 },
-        { code: "PR1A", name: "Primary Room 1A", type: "Primary Classroom", cap: 35 },
-        { code: "PR4A", name: "Primary Room 4A", type: "Primary Classroom", cap: 35 },
-        { code: "PG", name: "Playground", type: "Outdoor Play Area", cap: 100 },
-        { code: "IAR", name: "Indoor Activity Room", type: "Indoor Activity Room", cap: 40 }
-      ],
+      npDailyEntries: [],
+      npWeeklyLessons: [],
+      classes: [],
+      teachers: [],
+      rooms: [],
       slots: [
         { code: "ASM", label: "Morning Assembly", type: "Assembly", start: "07:15", end: "07:30", teachable: false },
         { code: "P1", label: "1st Period", type: "Lesson", start: "07:30", end: "08:20", teachable: true },
-        { code: "P2", label: "2nd Period", type: "Lesson", start: "08:20", end: "09:10", teachable: true },
-        { code: "P3", label: "3rd Period", type: "Lesson", start: "09:10", end: "10:00", teachable: true },
-        { code: "BRK", label: "Morning Break", type: "Break", start: "10:00", end: "10:30", teachable: false },
-        { code: "P4", label: "4th Period", type: "Lesson", start: "10:30", end: "11:20", teachable: true },
-        { code: "P5", label: "5th Period", type: "Lesson", start: "11:20", end: "12:10", teachable: true },
-        { code: "LUN", label: "Lunch Break", type: "Lunch", start: "12:10", end: "12:40", teachable: false },
-        { code: "P6", label: "6th Period", type: "Lesson", start: "12:40", end: "13:30", teachable: true },
-        { code: "EXT", label: "Extracurricular / Clubs", type: "Extracurricular", start: "13:30", end: "14:30", teachable: false }
+        { code: "BRK", label: "Morning Break", type: "Break", start: "10:00", end: "10:30", teachable: false }
       ],
-      lessons: [
-        { id: "EV1", day: "Monday", period: "P1", cls: "Form 5 Science A", sharedWith: "Form 5 Science B", group: "All", type: "Shared", subject: "English Language", teacher: "Mrs. Mbella", room: "Room 4" },
-        { id: "EV2", day: "Monday", period: "P2", cls: "Form 5 Science A", sharedWith: "", group: "All", type: "Individual", subject: "Mathematics", teacher: "Mr. Ndifor", room: "Room 4" },
-        { id: "EV3", day: "Monday", period: "P3", cls: "Form 5 Science A", sharedWith: "", group: "Elective 1", type: "Parallel", subject: "ICT", teacher: "Mr. John", room: "Computer Lab" },
-        { id: "EV4", day: "Monday", period: "P3", cls: "Form 5 Science A", sharedWith: "", group: "Elective 2", type: "Parallel", subject: "Further Maths", teacher: "Mrs. Mary", room: "Room 4" },
-        { id: "EV5", day: "Monday", period: "P4", cls: "Form 5 Science A", sharedWith: "", group: "All", type: "Individual", subject: "Chemistry", teacher: "Dr. Akum", room: "Chemistry Lab 1" },
-        { id: "EV6", day: "Monday", period: "P1", cls: "Year 5 Form 5 Electricity A", sharedWith: "", group: "Group A", type: "Practical", subject: "Electrical Wiring", teacher: "Mr. Suh", room: "Workshop 2" },
-        { id: "EV7", day: "Monday", period: "P1", cls: "Year 5 Form 5 Electricity A", sharedWith: "", group: "Group B", type: "Practical", subject: "Technical Drawing", teacher: "Mrs. Ndi", room: "Room T3" },
-        { id: "EV8", day: "Monday", period: "P2", cls: "Year 5 Form 5 Electricity A", sharedWith: "", group: "Group A", type: "Practical", subject: "Electrical Wiring", teacher: "Mr. Suh", room: "Workshop 2" },
-        { id: "EV9", day: "Monday", period: "P2", cls: "Year 5 Form 5 Electricity A", sharedWith: "", group: "Group B", type: "Practical", subject: "Technical Drawing", teacher: "Mrs. Ndi", room: "Room T3" },
-        { id: "EV10", day: "Tuesday", period: "P1", cls: "Form 5 Science A", sharedWith: "", group: "All", type: "Individual", subject: "Mathematics", teacher: "Mr. Ndifor", room: "Room 4" },
-        { id: "EV11", day: "Tuesday", period: "P2", cls: "Upper Sixth Accounting A", sharedWith: "", group: "All", type: "Individual", subject: "Accounting", teacher: "Mr. Tabi", room: "Room C2" }
-      ]
+      lessons: []
     };
 
     /* -------------------- SCHEMA VALIDATION & STORAGE -------------------- */
@@ -6111,16 +6025,16 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     function tt10LoadState() {
       try {
         const raw = localStorage.getItem(TT10_STORAGE_KEY);
-        if (!raw) return tt10CloneObj(TT10_DEFAULT_STATE);
+        if (!raw) return createBlankState();
         const parsed = JSON.parse(raw);
-        if (!isValidStateSchema(parsed)) return tt10CloneObj(TT10_DEFAULT_STATE);
+        if (!isValidStateSchema(parsed)) return createBlankState();
         return {
           ...tt10CloneObj(TT10_DEFAULT_STATE),
           ...parsed,
           config: { ...TT10_DEFAULT_STATE.config, ...(parsed.config || {}) }
         };
       } catch {
-        return tt10CloneObj(TT10_DEFAULT_STATE);
+        return createBlankState();
       }
     }
 
@@ -8471,5 +8385,14 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
 })();
 </script>
 
+<script>
+    (function(){
+      var f = document.getElementById('publicPayFeesForm');
+      if (!f) return;
+      f.querySelectorAll('input,select').forEach(function(el){
+        if (el.id !== 'pubPaySchoolSel') { el.disabled = true; el.style.background = '#e2e8f0'; el.style.color = '#64748b'; }
+      });
+    })();
+</script>
 </body>
 </html>
