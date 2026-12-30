@@ -5901,7 +5901,7 @@
   // Real-time popup notification for incoming messages
   setInterval(() => {
     if (!currentUser || !sb || !state.schoolId) return;
-    sb.from('announcements').select('id,title,author,created_at').eq('school_id', state.schoolId).order('created_at', { ascending: false }).limit(1).then(({ data }) => {
+    sb.from('announcements').select('id,title,author,created_at').eq('school_id', state.schoolId).limit(1).then(({ data }) => {
       if (!Array.isArray(data) || !data.length) return;
       const latest = data[0];
       const lastAlerted = store.get('ce56_last_msg_id', '');
@@ -6256,7 +6256,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         "This will permanently clear all sample classes, staff, rooms, and scheduled lessons so your school can start with a clean slate. Continue?",
         "Clear All Data",
         () => {
-          state = createBlankState();
+          tt10State = createBlankState();
           activeNPLevelId = "daycare";
           activeNPArm = "A";
           tt10SaveState("Cleared all data — ready for a fresh school setup.");
@@ -6309,7 +6309,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
             tt10ShowToast("Invalid backup file format.", "err");
             return;
           }
-          state = {
+          tt10State = {
             ...tt10CloneObj(TT10_DEFAULT_STATE),
             ...parsed,
             config: { ...TT10_DEFAULT_STATE.config, ...(parsed.config || {}) }
@@ -6411,7 +6411,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         "This will restore all Nursery & Primary and Secondary schedules, classes, staff, and facilities back to the default demo data. Continue?",
         "Reset Data",
         () => {
-          state = tt10CloneObj(TT10_DEFAULT_STATE);
+          tt10State = tt10CloneObj(TT10_DEFAULT_STATE);
           activeNPLevelId = "daycare";
           activeNPArm = "A";
           tt10SaveState("Demo data restored.");
@@ -6428,9 +6428,6 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     /* -------------------- NAVIGATION -------------------- */
-    });
-
-    });
 
     /* -------------------- TAB 1: NURSERY & PRIMARY -------------------- */
     function getVisibleNPLevels() {
