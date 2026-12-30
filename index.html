@@ -3578,7 +3578,7 @@
     if (!prim) { document.getElementById('pubCat').innerHTML = Object.keys(SECONDARY_CATS).map(k => `<option>${k}</option>`).join(''); syncPubSeries(); }
   }
   function syncPubSeries() {
-    const c = document.getElementById('pubCat')?.value, schId = document.getElementById('pubSchoolSel')?.value, customs = (schId && customSeries[schId]) ? customSeries[schId] : [];
+    const c = document.getElementById('pubCat')?.value, schId = document.getElementById('pubSchoolSel')?.value, _rawCust = (schId && customSeries[schId]) ? customSeries[schId] : []; const customs = Array.isArray(_rawCust) ? _rawCust : [];
     if (c) document.getElementById('pubSeries').innerHTML = [...(SECONDARY_CATS[c] || []), ...customs].map(x => `<option value="${escAttr(x)}">${esc(x)}</option>`).join('') + `<option value="OTHER_CUSTOM">Other / Specify Custom Series...</option>`;
   }
 
@@ -3944,7 +3944,7 @@
       if (codeError) console.error('verify_invite_code error:', codeError);
       btn.disabled = false;
       btn.textContent = 'Review & Create Account';
-      return showAuthMsg(codeError ? `Code verification error: ${codeError.message}` : 'Invalid, revoked, or already-used identification code.');
+      return showAuthMsg(codeError ? `Code verification error: ${codeError.message}` : 'Invalid, revoked, or already-used identification code. Ask your administrator to generate a new active code in Invite Codes.');
     }
 
     const resolvedSchoolId = schoolId && schoolId !== 'OTHER' ? schoolId : null;
@@ -4315,7 +4315,7 @@
       }
       if (!custRes.error && custRes.data) {
         if (Array.isArray(custRes.data.custom_subjects)) customSubjects[sid] = custRes.data.custom_subjects;
-        if (custRes.data.custom_series && typeof custRes.data.custom_series === 'object') customSeries[sid] = custRes.data.custom_series;
+        if (Array.isArray(custRes.data.custom_series)) customSeries[sid] = custRes.data.custom_series; else if (custRes.data.custom_series && typeof custRes.data.custom_series === 'object') customSeries[sid] = Object.values(custRes.data.custom_series).flat().filter(Boolean);
       }
       saveAll();
     } catch (err) {
@@ -6057,8 +6057,9 @@
 
   // Real-time popup notification for incoming messages
   setInterval(() => {
-    if (!currentUser || !sb || !state.schoolId) return;
-    sb.from('announcements').select('*').eq('school_id', state.schoolId).limit(1).then(({ data }) => {
+    if (!currentUser || !sb || !state.schoolId || !navigator.onLine) return;
+    sb.from('announcements').select('id,title,author,created_at').eq('school_id', state.schoolId).limit(1).then(({ data, error }) => {
+      if (error) return;
       if (!Array.isArray(data) || !data.length) return;
       const latest = data[0];
       const lastAlerted = store.get('ce56_last_msg_id', '');
