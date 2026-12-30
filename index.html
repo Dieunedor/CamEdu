@@ -8557,7 +8557,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     /* 7. Paste-from-Excel/CSV Helper for Marks */
     pasteMarksFromClipboardText(rawText, className, subjectName, seqKey) {
       const lim = Number(state.scoreMax) || 20;
-      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = String(rawText || '').split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean);
       const stuList = schoolStudents().filter(s => className === 'ALL' || s.level === className);
       let applied = 0;
       lines.forEach((line, i) => {
