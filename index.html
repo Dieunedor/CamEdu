@@ -5598,7 +5598,7 @@
         school_id: state.schoolId || null, title: ann.title, body: ann.body,
         audience: ann.audience, author: ann.author, attachments
       }]);
-      if (error) console.warn('Announcement insert warning:', error.message);
+      if (error) { if (String(error.message || '').includes('title')) window._annPollDisabled = true; console.warn('Announcement insert warning:', error.message); }
     }
     toast('Announcement posted!'); render();
   }
@@ -5691,10 +5691,29 @@
       if (dbPromise) return dbPromise;
       dbPromise = new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, 2);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'qid', autoIncrement: true });
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.close();
+            dbPromise = null;
+            const delReq = indexedDB.deleteDatabase(DB_NAME);
+            delReq.onsuccess = () => {
+              const r2 = indexedDB.open(DB_NAME, 2);
+              r2.onupgradeneeded = () => {
+                if (!r2.result.objectStoreNames.contains(STORE)) r2.result.createObjectStore(STORE, { keyPath: 'qid', autoIncrement: true });
+              };
+              r2.onsuccess = () => resolve(r2.result);
+              r2.onerror = () => reject(r2.error);
+            };
+            delReq.onerror = () => reject(delReq.error);
+            return;
+          }
+          resolve(db);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
