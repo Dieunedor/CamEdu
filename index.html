@@ -199,22 +199,22 @@
       transition: all 0.2s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
     .auth-tab:hover { transform: translateY(-1px); }
-    #tabSignIn { background: #35365A; color: #FFF; border: 2px solid #35365A; }
+    #tabSignIn { background: #35365A; color: #FFF; border: 2px solid #474036; }
     #tabSignIn.active { background: #35365A; box-shadow: 0 4px 12px rgba(15,33,74,0.4); }
 
     #tabSignUp { background: #66A3A7; color: #FFF; border: 2px solid #35365A; }
     #tabSignUp.active { background: #35365A; box-shadow: 0 4px 12px rgba(67,56,202,0.4); }
 
-    #tabApply { background: #66A3A7; color: #FFF; border: 2px solid #35365A; }
+    #tabApply { background: #474036; color: #FFF; border: 2px solid #66A3A7; }
     #tabApply.active { background: #35365A; box-shadow: 0 4px 12px rgba(13,148,136,0.4); }
 
-    #tabTeach { background: #804B60; color: #FFF; border: 2px solid #804B60; }
+    #tabTeach { background: #804B60; color: #FFF; border: 2px solid #474036; }
     #tabTeach.active { background: #804B60; box-shadow: 0 4px 12px rgba(225,29,72,0.4); }
 
-    #tabPayFees { background: #804B60; color: #FFF; border: 2px solid #804B60; }
+    #tabPayFees { background: #35365A; color: #BFBAA1; border: 2px solid #804B60; }
     #tabPayFees.active { background: #804B60; box-shadow: 0 4px 12px rgba(217,119,6,0.4); }
 
-    #tabParent { background: #66A3A7; color: #FFF; border: 2px solid #35365A; }
+    #tabParent { background: #66A3A7; color: #FFF; border: 2px solid #474036; }
     #tabParent.active { background: #35365A; box-shadow: 0 4px 12px rgba(2,132,199,0.4); }
 
     /* ===== MOBILE MONEY PAYMENT METHOD CARDS (MTN MoMo & Orange Money) ===== */
@@ -799,22 +799,22 @@
       transition: all 0.2s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
     .auth-tab:hover { transform: translateY(-1px); }
-    #tabSignIn { background: #1e3a8a; color: #fff; border: 2px solid #1e3a8a; }
+    #tabSignIn { background: #35365A; color: #FFF; border: 2px solid #474036; }
     #tabSignIn.active { background: #0f214a; box-shadow: 0 4px 12px rgba(15,33,74,0.4); }
 
-    #tabSignUp { background: #4f46e5; color: #fff; border: 2px solid #4338ca; }
+    #tabSignUp { background: #66A3A7; color: #FFF; border: 2px solid #35365A; }
     #tabSignUp.active { background: #312e81; box-shadow: 0 4px 12px rgba(67,56,202,0.4); }
 
-    #tabApply { background: #0d9488; color: #fff; border: 2px solid #0f766e; }
+    #tabApply { background: #474036; color: #FFF; border: 2px solid #66A3A7; }
     #tabApply.active { background: #115e59; box-shadow: 0 4px 12px rgba(13,148,136,0.4); }
 
-    #tabTeach { background: #e11d48; color: #fff; border: 2px solid #be123c; }
+    #tabTeach { background: #804B60; color: #FFF; border: 2px solid #474036; }
     #tabTeach.active { background: #9f1239; box-shadow: 0 4px 12px rgba(225,29,72,0.4); }
 
-    #tabPayFees { background: #d97706; color: #fff; border: 2px solid #b45309; }
+    #tabPayFees { background: #35365A; color: #BFBAA1; border: 2px solid #804B60; }
     #tabPayFees.active { background: #92400e; box-shadow: 0 4px 12px rgba(217,119,6,0.4); }
 
-    #tabParent { background: #0284c7; color: #fff; border: 2px solid #0369a1; }
+    #tabParent { background: #66A3A7; color: #FFF; border: 2px solid #474036; }
     #tabParent.active { background: #075985; box-shadow: 0 4px 12px rgba(2,132,199,0.4); }
 
     /* ===== MOBILE MONEY PAYMENT METHOD CARDS (MTN MoMo & Orange Money) ===== */
@@ -1246,6 +1246,33 @@
       overflow-x: hidden !important;
     }
 
+
+    details.panel > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, #35365A 0%, #66A3A7 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      border-radius: 10px;
+      border: 2px solid #474036;
+    }
+    details.panel > summary::after {
+      content: "▾ Expand";
+      font-size: 0.78rem;
+      background: #BFBAA1;
+      color: #35365A;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    details.panel[open] > summary::after {
+      content: "▴ Collapse";
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -1291,7 +1318,7 @@
         <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">Create / Recover Account</button>
         <button type="button" class="auth-tab apply-tab" id="tabApply" onclick="switchAuthTab('apply')">Apply for Admission</button>
         <button type="button" class="auth-tab" id="tabTeach" onclick="switchAuthTab('teach')">Apply to Teach</button>
-        <button type="button" class="auth-tab" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees</button>
+        <button type="button" class="auth-tab" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees MOMO MTN/Orange</button>
         <button type="button" class="auth-tab" id="tabParent" onclick="switchAuthTab('parent')">Parent Portal</button>
       </div>
 
@@ -1573,7 +1600,7 @@
           <div class="lock-banner" style="background:#e2e8f0;border-color:#94a3b8;color:#334155;margin-bottom:10px;text-align:center;">
           <strong>Mobile Money Unavailable:</strong> MTN MoMo and Orange Money services are not available at this time. These fields are grayed out and disabled.
         </div>
-          <div class="payment-methods" role="radiogroup" aria-label="Payment Method" style="opacity:0.5;filter:grayscale(100%);pointer-events:none;background:#f1f5f9;padding:8px;border-radius:10px;">
+          <div class="payment-methods" role="radiogroup" aria-label="Payment Method" style="background:#f8fafc;padding:8px;border-radius:10px;">
             <!-- MTN MoMo Option -->
             <label class="pay-card">
               <input type="radio" name="pay_method" value="MTN MoMo" checked />
@@ -1605,7 +1632,7 @@
           <input type="tel" id="pubPayPhone" required value="+237" placeholder="+2376XXXXXXXX" />
           <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">The payment prompt will be sent directly to this MTN MoMo or Orange Money number.</small>
         </div>
-        <button type="submit" class="btn btn-warning btn-block" id="pubPayBtn" disabled style="background:#94a3b8;border-color:#64748b;cursor:not-allowed;">Mobile Money Unavailable</button>
+        <button type="submit" class="btn btn-warning btn-block" id="pubPayBtn">Submit Fee Payment</button>
         <div id="publicPayResult" style="margin-top:12px;"></div>
       </form>
 
@@ -1691,15 +1718,18 @@
     </aside>
 
     <div class="main">
-      <header class="topbar" style="background:linear-gradient(135deg,#35365A 0%,#474036 100%);color:#FFFFFF;border-bottom:3px solid #66A3A7;padding:12px 20px;text-align:center;">
-        <div style="width:100%;text-align:center;font-weight:900;letter-spacing:0.9px;font-size:1.1rem;color:#FFFFFF;text-transform:uppercase;margin-bottom:6px;">
+      <header class="topbar" style="background:linear-gradient(135deg,#1A233A 0%,#253654 55%,#1D4E56 100%);color:#F8FAFC;border-bottom:3px solid #D4A359;padding:14px 22px;box-shadow:0 6px 20px rgba(15,23,42,0.28);">
+        <div style="width:100%;text-align:center;font-weight:900;letter-spacing:1.1px;font-size:1.15rem;color:#FFFFFF;text-transform:uppercase;margin-bottom:3px;">
           CAMEROON SCHOOL MANAGEMENT SYSTEM (CSMS)
         </div>
-        <div class="topbar-center" style="width:100%;display:flex;justify-content:center;margin-bottom:6px;">
-          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#BFBAA1;color:#35365A;border-color:#66A3A7;font-weight:800;">School</div>
+        <div style="width:100%;text-align:center;font-style:italic;font-weight:400;font-size:0.84rem;color:#E2E8F0;margin-bottom:8px;">
+          The Most Reliable and Trusted School Management System in Cameroon, Where You Can Manage Everything in One Place at Your Convenience
         </div>
-        <div class="topbar-left" style="color:#FFFFFF;">
-          <span id="pageTitle" style="color:#FFFFFF;font-weight:700;">Dashboard</span>
+        <div class="topbar-center" style="width:100%;display:flex;justify-content:center;margin-bottom:8px;">
+          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#F8FAFC;color:#1A233A;border-color:#D4A359;font-weight:800;">School</div>
+        </div>
+        <div class="topbar-left" style="color:#FDE68A;">
+          <span id="pageTitle" style="color:#FDE68A;font-weight:700;">Supporting Your Career</span>
         </div>
         <div class="topbar-right">
           <span class="conn-pill" id="connStatusPill">Live • Secure Session</span>
@@ -1709,10 +1739,10 @@
             ✉️<span class="mail-notif-badge" id="mailUnreadBadge" style="display:none;">0</span>
           </button>
         </div>
-        <div class="topbar-greeting no-print" id="liveGreetingBar" style="color:#BFBAA1;border-top-color:rgba(191,186,161,0.35);justify-content:center;">
-          <span id="liveGreetingText" style="color:#FFFFFF;">Hello</span>
+        <div class="topbar-greeting no-print" id="liveGreetingBar" style="color:#E2E8F0;border-top-color:rgba(212,163,89,0.45);justify-content:flex-start;text-align:left;">
+          <span id="liveGreetingText" style="color:#FFFFFF;font-weight:700;font-style:italic;">Welcome User</span>
           <span style="opacity:0.65;">•</span>
-          <span id="liveDateTime"></span>
+          <span id="liveDateTime" style="text-align:left;"></span>
         </div>
       </header>
       <main class="content" id="appContent"></main>
@@ -2648,7 +2678,7 @@
     const greetEl = document.getElementById('liveGreetingText'), dtEl = document.getElementById('liveDateTime');
     if (!greetEl || !dtEl) return;
     const fullName = (currentUser && currentUser.name) ? currentUser.name : 'User';
-    greetEl.innerHTML = `Hello <strong>${esc(fullName)}</strong>`;
+    greetEl.innerHTML = `<strong style="font-weight:700;font-style:italic;">Welcome ${esc(fullName)}</strong>`;
     const now = new Date();
     const dStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -4276,7 +4306,7 @@
     const items = [
       { id: 'dashboard', label: 'Dashboard', mobileKeep: true, short: 'Home' },
       { id: 'admissions', label: `Admissions & ${lt}`, show: canAdmit(), mobileKeep: true, short: 'Admit' },
-      { id: 'teacherapps', label: 'Teacher Apps', show: canManageTeacherApps(), mobileKeep: false },
+      { id: 'teacherapps', label: (state.role === 'student' ? 'Supporting Your Education' : 'Supporting Your Career'), show: canManageTeacherApps(), mobileKeep: false },
       { id: 'academics', label: 'Academics & Marks', mobileKeep: true, short: 'Marks' },
       { id: 'operations', label: 'Roll Call & Discipline', show: isStaff(), mobileKeep: false },
       { id: 'lessons', label: 'Lessons & Syllabus', show: canManageLessons(), mobileKeep: false },
@@ -4294,7 +4324,8 @@
         <span class="desktop-lbl">${i.label}</span>
       </button>`
     ).join('');
-    document.getElementById('pageTitle').textContent = (items.find(i => i.id === state.page) || items[0]).label;
+    const _pt = state.role === 'student' ? 'Supporting Your Education' : 'Supporting Your Career';
+    document.getElementById('pageTitle').textContent = (state.page === 'teacherapps') ? _pt : _pt;
   }
 
   function render() {
@@ -5095,7 +5126,7 @@
             ${FEE_TYPES.map(ft => `<div class="form-group"><label>${ft}</label><input type="number" id="feeStd_${ft.replace(/\s+/g, '_')}" value="${Number(std[ft] || 0)}" min="0" /></div>`).join('')}
           </div>
           <p style="font-size:0.86rem;margin-bottom:10px;"><strong>Total Standard Fee:</strong> ${totalStandardFee().toLocaleString()} XAF</p>
-          <button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Save Fee Components</button>
+          <button type="button" class="btn btn-emerald" onclick="saveFeeStandards()">Submit Fee Components</button>
         </div>` : state.feesTab === 'balances' ? `
         <div class="card">
           <h3>Student Fee Balances, Tranches &amp; Scholarships</h3>
@@ -5256,13 +5287,13 @@
                 ? `<span class="badge badge-danger">Revoked</span>${c.revoke_reason ? `<br/><small style="color:#9f1239;">${esc(c.revoke_reason)}</small>` : ''}`
                 : `<span class="badge ${inviteStatusBadge(st)}">${st}</span>`;
               return `<tr class="${rowCls}">
-                <td><span class="code-mono">${esc(c.code)}</span></td>
+                <td><span class="code-mono" id="code_mask_${esc(c.code)}" data-code="${escAttr(c.code)}">••••••••</span> <button type="button" class="btn btn-outline btn-sm" onclick="var el=document.getElementById('code_mask_${escJs(c.code)}');if(el){var hidden=el.textContent.includes('•');el.textContent=hidden?el.dataset.code:'••••••••';this.textContent=hidden?'Hide Code':'View Code';}">View Code</button></td>
                 <td>${esc(c.role)}</td>
                 <td>${statusCell}</td>
                 <td>${usedCell}</td>
                 <td>
                   <button type="button" class="btn btn-outline btn-sm" onclick="copyInviteCode('${escJs(c.code)}')">Copy</button>
-                  ${st !== 'Revoked' ? `<button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${escJs(c.code)}')">Revoke</button>` : ''}
+                  <button type="button" class="btn btn-danger btn-sm" onclick="handleRevokeInvite('${escJs(c.code)}')">Revoke</button>
                 </td>
               </tr>`;
             }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No invite codes found.</td></tr>'}
@@ -5330,7 +5361,7 @@
   function renderUserProfile() {
     const fullName = currentUser?.name || 'User';
     return `
-      <div class="card" style="max-width:620px;">
+      <div class="card" style="max-width:660px;background:linear-gradient(135deg,#1A233A 0%,#253654 60%,#1D4E56 100%);color:#FFFFFF;border:2px solid #D4A359;">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
           ${renderUserAvatar(currentUser?.id, fullName, 68)}
           <div>
@@ -5378,7 +5409,7 @@
               <div class="form-group"><label>Extra End</label><input type="time" id="ttCfgExtraEnd" value="${escAttr(cfg.extraEnd)}" /></div>
             </div>
             <div class="form-group"><label>Extracurricular Label</label><input type="text" id="ttCfgExtraLabel" value="${escAttr(cfg.extraLabel)}" /></div>
-            <button type="submit" class="btn btn-emerald btn-sm">Save Timetable Settings</button>
+            <button type="submit" class="btn btn-emerald btn-sm">Submit &amp; Save Timetable Settings</button>
           </form>` : ''}
       </div>`;
   }
@@ -8389,8 +8420,9 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     (function(){
       var f = document.getElementById('publicPayFeesForm');
       if (!f) return;
-      f.querySelectorAll('input,select').forEach(function(el){
-        if (el.id !== 'pubPaySchoolSel') { el.disabled = true; el.style.background = '#e2e8f0'; el.style.color = '#64748b'; }
+      ['pubPayStuId','pubPayStuName','pubPayLevel'].forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) { el.disabled = true; el.style.background = '#cbd5e1'; el.style.color = '#475569'; el.style.opacity = '0.72'; }
       });
     })();
 </script>
