@@ -1273,6 +1273,101 @@
       content: "▴ Collapse";
     }
 
+
+    /* ===== v14 MOBILE FIT, GEORGIA SCHOOL TITLES, COMPACT HEADER & ANIMATIONS ===== */
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden !important;
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    .lh-school-name, .school-name-center, #lockedSchoolBadge, .school-title, .auth-brand h1 {
+      font-family: Georgia, "Times New Roman", serif !important;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceHint {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .card, .modal-box, .tab-bar {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+    .btn, .nav-btn, .auth-tab {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .more-hint-bubble {
+      position: fixed;
+      top: 92px;
+      right: 12px;
+      z-index: 2600;
+      background: #1A233A;
+      color: #FFFFFF;
+      border: 2px solid #D4A359;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      animation: bounceHint 1.4s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .more-hint-bubble::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 7px solid #D4A359;
+    }
+    .dashboard-bottom-banner {
+      margin-top: 8px !important;
+      margin-bottom: 4px !important;
+      padding: 10px 14px !important;
+    }
+    .app-footer {
+      padding: 10px 14px !important;
+      margin-top: 0 !important;
+    }
+    .brand-credit .nowrap-copy {
+      white-space: nowrap !important;
+      display: inline-block;
+    }
+    @media (max-width: 768px) {
+      #appShell, .main, .content, .topbar, .card, .export-bar, .grid {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+      }
+      .topbar {
+        padding: 8px 10px !important;
+        gap: 4px !important;
+      }
+      .topbar-greeting {
+        padding-top: 3px !important;
+        gap: 4px !important;
+        font-size: 0.74rem !important;
+      }
+      .topbar-right {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 5px !important;
+      }
+      .conn-pill, .role-badge, .event-pill {
+        padding: 2px 7px !important;
+        font-size: 0.68rem !important;
+      }
+      .locked-school-badge {
+        padding: 4px 10px !important;
+        font-size: 0.76rem !important;
+      }
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -1687,7 +1782,7 @@
       </div>
     </div>
     <div class="auth-footer">
-      <span class="brand-credit">Built by: Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
+      <span class="brand-credit">Built by: Dieunedor Nkwelle • info@camedu.app • <span class="nowrap-copy">© 2026 CamEdu</span></span>
       <button type="button" onclick="openPrivacyModal()">Privacy</button><button type="button" onclick="openAupModal()">AUP</button>
     </div>
   </section>
@@ -1718,36 +1813,31 @@
     </aside>
 
     <div class="main">
-      <header class="topbar" style="background:linear-gradient(135deg,#1A233A 0%,#253654 55%,#1D4E56 100%);color:#F8FAFC;border-bottom:3px solid #D4A359;padding:14px 22px;box-shadow:0 6px 20px rgba(15,23,42,0.28);">
-        <div style="width:100%;text-align:center;font-weight:900;letter-spacing:1.1px;font-size:1.15rem;color:#FFFFFF;text-transform:uppercase;margin-bottom:3px;">
+      <header class="topbar" style="background:linear-gradient(135deg,#1A233A 0%,#253654 58%,#1D4E56 100%);color:#F8FAFC;border-bottom:2px solid #D4A359;padding:8px 14px;box-shadow:0 4px 14px rgba(15,23,42,0.24);">
+        <div style="width:100%;text-align:center;font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:0.6px;font-size:0.98rem;line-height:1.15;color:#FFFFFF;text-transform:uppercase;margin:0 0 2px 0;">
           CAMEROON SCHOOL MANAGEMENT SYSTEM (CSMS)
         </div>
-        <div style="width:100%;text-align:center;font-style:italic;font-weight:400;font-size:0.84rem;color:#E2E8F0;margin-bottom:8px;">
+        <div style="width:100%;text-align:center;font-style:italic;font-weight:400;font-size:0.74rem;line-height:1.18;color:#E2E8F0;margin:0 0 4px 0;">
           The Most Reliable and Trusted School Management System in Cameroon, Where You Can Manage Everything in One Place at Your Convenience
         </div>
-        <div class="topbar-center" style="width:100%;display:flex;justify-content:center;margin-bottom:8px;">
-          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#F8FAFC;color:#1A233A;border-color:#D4A359;font-weight:800;">School</div>
+        <div class="topbar-center" style="width:100%;display:flex;justify-content:center;margin:0 0 4px 0;">
+          <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#F8FAFC;color:#1A233A;border-color:#D4A359;font-family:Georgia,'Times New Roman',serif;font-weight:800;padding:3px 10px;font-size:0.78rem;">School</div>
         </div>
-        <div class="topbar-left" style="color:#FDE68A;">
-          <span id="pageTitle" style="color:#FDE68A;font-weight:700;">Supporting Your Career</span>
-        </div>
-        <div class="topbar-right">
-          <span class="conn-pill" id="connStatusPill">Live • Secure Session</span>
-          <span class="role-badge" id="roleHeaderBadge">Role</span>
-          <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events">Events</span>
-          <button type="button" class="mail-notif-btn no-print" id="mailNotifBtn" onclick="state.page='messages';markAllMessagesRead();render();" title="Messages &amp; Notifications">
+        <div class="topbar-greeting no-print" id="liveGreetingBar" style="width:100%;color:#FFFFFF;border-top:1px solid rgba(212,163,89,0.45);padding-top:3px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;text-align:left;font-size:0.74rem;line-height:1.2;">
+          <span id="liveGreetingText" style="color:#FDE68A;font-weight:700;font-style:italic;">Welcome User</span>
+          <span id="pageTitle" style="color:#FFFFFF;font-weight:600;display:none;">Supporting Your Career</span>
+          <span id="liveDateTime" style="color:#F8FAFC;"></span>
+          <span class="conn-pill" id="connStatusPill" style="background:#66A3A7;color:#FFFFFF;padding:2px 7px;font-size:0.68rem;">Live</span>
+          <span class="role-badge" id="roleHeaderBadge" style="background:#F8FAFC;color:#1A233A;padding:2px 7px;font-size:0.68rem;">Role</span>
+          <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events" style="background:#D4A359;color:#1A233A;border-color:#FDE68A;padding:2px 7px;font-size:0.68rem;">Events</span>
+          <button type="button" class="mail-notif-btn no-print" id="mailNotifBtn" onclick="state.page='messages';markAllMessagesRead();render();" title="Messages &amp; Notifications" style="width:26px;height:26px;font-size:0.8rem;">
             ✉️<span class="mail-notif-badge" id="mailUnreadBadge" style="display:none;">0</span>
           </button>
-        </div>
-        <div class="topbar-greeting no-print" id="liveGreetingBar" style="color:#E2E8F0;border-top-color:rgba(212,163,89,0.45);justify-content:flex-start;text-align:left;">
-          <span id="liveGreetingText" style="color:#FFFFFF;font-weight:700;font-style:italic;">Welcome User</span>
-          <span style="opacity:0.65;">•</span>
-          <span id="liveDateTime" style="text-align:left;"></span>
         </div>
       </header>
       <main class="content" id="appContent"></main>
       <footer class="app-footer no-print">
-        <span class="brand-credit">Built by: Dieunedor Nkwelle • info@camedu.app • © 2026 CamEdu</span>
+        <span class="brand-credit">Built by: Dieunedor Nkwelle • info@camedu.app • <span class="nowrap-copy">© 2026 CamEdu</span></span>
         <button type="button" onclick="openPrivacyModal()">Privacy</button><button type="button" onclick="openAupModal()">AUP</button>
       </footer>
     </div>
@@ -2678,7 +2768,7 @@
     const greetEl = document.getElementById('liveGreetingText'), dtEl = document.getElementById('liveDateTime');
     if (!greetEl || !dtEl) return;
     const fullName = (currentUser && currentUser.name) ? currentUser.name : 'User';
-    greetEl.innerHTML = `<strong style="font-weight:700;font-style:italic;">Welcome ${esc(fullName)}</strong>`;
+    greetEl.innerHTML = `<strong style="color:#FDE68A;font-weight:700;font-style:italic;">Welcome ${esc(fullName)}</strong>`;
     const now = new Date();
     const dStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -2729,14 +2819,15 @@
     pill.textContent = evs.length ? `${evs[0].symbol || '🎉'} ${evs[0].title}` : 'Events';
   }
   function openEventModal() {
-    const evs = schoolEvents.filter(e => e.schoolId === state.schoolId);
-    const formHtml = canManageEvents() ? `<form onsubmit="addSchoolEvent(event)" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;"><div class="grid grid-2"><div class="form-group"><label>Event Title *</label><input type="text" id="evTitle" required placeholder="e.g. Mock Exams / Youth Day" /></div><div class="form-group"><label>Symbol</label><select id="evSym"><option>🎉</option><option>📝</option><option>🏆</option><option>🎄</option><option>🇨🇲</option><option>🎓</option><option>🍎</option><option>🎒</option><option>🎭</option><option>🎆</option></select></div><div class="form-group"><label>Date *</label><input type="text" id="evDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required /></div><div class="form-group" style="display:flex;align-items:end;"><button type="submit" class="btn btn-emerald btn-block">+ Add Event</button></div></div></form>` : '';
+    const today = todayISO();
+    const evs = schoolEvents.filter(e => e.schoolId === state.schoolId && (!e.expiresDate || e.expiresDate >= today));
+    const formHtml = canManageEvents() ? `<form onsubmit="addSchoolEvent(event)" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;"><div class="grid grid-2"><div class="form-group"><label>Event Title *</label><input type="text" id="evTitle" required placeholder="e.g. Mock Exams / Youth Day" /></div><div class="form-group"><label>Symbol</label><select id="evSym"><option>🎉</option><option>📝</option><option>🏆</option><option>🎄</option><option>🇨🇲</option><option>🎓</option><option>🍎</option><option>🎒</option><option>🎭</option><option>🎆</option></select></div><div class="form-group"><label>Event Date *</label><input type="text" id="evDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" required /></div><div class="form-group"><label>Expiration Date (Optional)</label><input type="text" id="evExpDate" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div><div class="form-group" style="display:flex;align-items:end;grid-column:1/-1;"><button type="submit" class="btn btn-emerald btn-block">Submit &amp; Add Event</button></div></div></form>` : '';
     document.getElementById('eventModalBody').innerHTML = formHtml + (evs.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;"><div><strong style="font-size:0.9rem;">${esc(e.symbol)} ${esc(e.title)}</strong><br/><small style="color:var(--muted);">${formatDateCM(e.date)}</small></div>${canManageEvents() ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSchoolEvent('${escJs(e.id)}')">Remove</button>` : ''}</div>`).join('') || '<p style="font-size:0.84rem;color:var(--muted);">No upcoming events posted yet.</p>');
     document.getElementById('eventModal').classList.add('open');
   }
   function addSchoolEvent(e) {
     e.preventDefault();
-    const ev = { id: 'EV-' + Date.now(), schoolId: state.schoolId, title: document.getElementById('evTitle').value.trim(), symbol: document.getElementById('evSym').value, date: parseDDMMYYYYToISO(document.getElementById('evDate').value) || todayISO() };
+    const ev = { id: 'EV-' + Date.now(), schoolId: state.schoolId, title: document.getElementById('evTitle').value.trim(), symbol: document.getElementById('evSym').value, date: parseDDMMYYYYToISO(document.getElementById('evDate').value) || todayISO(), expiresDate: parseDDMMYYYYToISO(document.getElementById('evExpDate')?.value || '') || '' };
     schoolEvents.unshift(ev); saveAll(); updateGlobalEventPill(); openEventModal(); toast('Event added!');
     if (sb && state.schoolId) {
       sb.from('school_events').upsert([{ id: ev.id, school_id: ev.schoolId, title: ev.title, symbol: ev.symbol, event_date: ev.date }]).then(({ error }) => {
@@ -3122,6 +3213,33 @@
   }
   function getRollStatus(studentId, level, dateISO = state.rollDate) { return attendance[`${state.schoolId}::${dateISO}::${level}::${studentId}`] || 'P'; }
   function getRecentDatesISO(days = 14) { const arr = [], base = new Date(state.rollDate || todayISO()); for (let i = days - 1; i >= 0; i--) { const d = new Date(base); d.setDate(base.getDate() - i); arr.push(d.toISOString().slice(0, 10)); } return arr; }
+  
+  function sendTodayAttendanceToPrincipal(level) {
+    const list = schoolStudents().filter(s => level === 'ALL' || s.level === level);
+    if (!list.length) return toast('No learners in this class to submit.');
+    const dateISO = state.rollDate || todayISO();
+    const present = list.filter(s => getRollStatus(s.id, s.level, dateISO) === 'P').length;
+    const absent = list.filter(s => getRollStatus(s.id, s.level, dateISO) === 'A').length;
+    const late = list.filter(s => getRollStatus(s.id, s.level, dateISO) === 'L').length;
+    const rec = {
+      id: 'ATT-' + Date.now(),
+      schoolId: state.schoolId,
+      level,
+      submittedBy: currentUser?.name || 'Teacher',
+      submittedRole: roleLabel(),
+      fromDate: dateISO,
+      toDate: dateISO,
+      studentCount: list.length,
+      date: dateISO,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    rollCallSubmissions.unshift(rec);
+    saveAll();
+    logAuditEvent('DAILY_ATTENDANCE_SENT', `${level} (${formatDateCM(dateISO)}): P=${present}, A=${absent}, L=${late}`);
+    toast(`Today's attendance for ${level} sent! (P: ${present}, A: ${absent}, L: ${late})`);
+    render();
+  }
+
   function submitBiWeeklyRollCall(level) {
     const dates = getRecentDatesISO(14), classStudents = schoolStudents().filter(s => s.level === level);
     if (!classStudents.length) return toast('No learners in this class to submit.');
@@ -3719,7 +3837,7 @@
   }
   // Auto-logout on 1h inactivity or extended phone lock/background (>10m when 8h toggle is OFF)
   let _hiddenSince = 0;
-  const BACKGROUND_GRACE_MS = 10 * 60 * 1000;
+  const BACKGROUND_GRACE_MS = 60 * 60 * 1000;
   document.addEventListener('visibilitychange', () => {
     if (!currentUser) return;
     if (document.hidden) {
@@ -4230,7 +4348,7 @@
       syncAllSchoolDataFromSupabase().then(async () => {
         if (canManageInvites()) await loadInviteCodes();
         const pill = document.getElementById('connStatusPill');
-        if (pill) { pill.textContent = 'Live • Secure Session'; pill.className = 'conn-pill'; }
+        if (pill) { pill.textContent = 'Live'; pill.className = 'conn-pill'; }
         if (currentUser) render();
       });
       return;
@@ -4327,6 +4445,90 @@
     const _pt = state.role === 'student' ? 'Supporting Your Education' : 'Supporting Your Career';
     document.getElementById('pageTitle').textContent = (state.page === 'teacherapps') ? _pt : _pt;
   }
+
+  
+  window.CamEduV58 = window.CamEduV58 || (function() {
+    const _idem = new Set();
+    let _snaps = [];
+    const WF_KEY = 'ce58_workflow_states';
+    function _getWfMap() { return store.get(WF_KEY, {}); }
+    function _saveWfMap(m) { store.set(WF_KEY, m); }
+    return {
+      claimIdempotencyKey(key) {
+        if (!key) return true;
+        if (_idem.has(key)) return false;
+        _idem.add(key);
+        return true;
+      },
+      getWorkflowState(cls, seq) {
+        const m = _getWfMap();
+        return m[`${state.schoolId}::${cls}::${seq}`] || { status: 'Draft', note: '' };
+      },
+      setWorkflowState(cls, seq, status, note = '') {
+        const m = _getWfMap();
+        m[`${state.schoolId}::${cls}::${seq}`] = { status, note, updatedAt: new Date().toISOString() };
+        _saveWfMap(m);
+      },
+      getMissingMarksSummary(seqKey) {
+        const stu = schoolStudents().filter(s => state.scoreClass === 'ALL' || s.level === state.scoreClass);
+        const subj = state.scoreSubject;
+        let missing = 0;
+        stu.forEach(s => {
+          const sub = (s.subjects || []).find(x => x.name === subj);
+          const v = sub ? sub[seqKey] : null;
+          if (v === null || v === undefined || v === '') missing++;
+        });
+        return { missing, total: stu.length };
+      },
+      saveSnapshot(label = 'Snapshot') {
+        _snaps.push({ label, students: JSON.parse(JSON.stringify(students)) });
+        if (_snaps.length > 10) _snaps.shift();
+      },
+      restoreLatestSnapshot() {
+        if (!_snaps.length) return toast('No previous snapshot to undo.');
+        const snap = _snaps.pop();
+        students = snap.students;
+        saveAll();
+        toast('Undid last change (' + snap.label + ').');
+        render();
+      },
+      pasteMarksFromClipboardText(text, cls, subj, seqKey) {
+        const lines = String(text || '').split(/
+?
+/).map(x => x.trim()).filter(Boolean);
+        const list = schoolStudents().filter(s => cls === 'ALL' || s.level === cls);
+        const maxLim = Number(state.scoreMax) || 20;
+        let updated = 0;
+        list.forEach((s, idx) => {
+          if (idx >= lines.length) return;
+          const n = Number(lines[idx]);
+          if (isNaN(n)) return;
+          if (!Array.isArray(s.subjects)) s.subjects = [];
+          let sub = s.subjects.find(x => x.name === subj);
+          if (!sub) { sub = { name: subj, coef: 1 }; s.subjects.push(sub); }
+          sub[seqKey] = Math.max(0, Math.min(maxLim, n));
+          updated++;
+        });
+        saveAll();
+        toast(`Applied ${updated} mark(s) from pasted list.`);
+        render();
+      },
+      markAllPresent(cls) {
+        const list = schoolStudents().filter(s => cls === 'ALL' || s.level === cls);
+        if (!list.length) return toast('No learners in this class to mark present.');
+        list.forEach(s => {
+          const key = `${state.schoolId}::${state.rollDate}::${s.level}::${s.id}`;
+          attendance[key] = 'P';
+        });
+        saveAll();
+        toast(`Marked ${list.length} learner(s) Present for ${formatDateCM(state.rollDate)}.`);
+        render();
+      },
+      logOutreach(studentId, channel, note) {
+        logAuditEvent('OUTREACH', `${studentId} via ${channel}: ${note}`);
+      }
+    };
+  })();
 
   function render() {
     const _ae = document.activeElement;
@@ -4953,7 +5155,7 @@
             <input type="text" value="${formatDateCM(state.rollDate)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" onchange="const iso=parseDDMMYYYYToISO(this.value);if(iso){state.rollDate=iso;render();}" />
             <select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c => `<option value="${escAttr(c)}" ${state.rollClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
             <button type="button" class="btn btn-emerald btn-sm" onclick="window.CamEduV58?.markAllPresent('${escJs(state.rollClass)}')">Mark All Present</button>
-            ${activeCls ? `<button type="button" class="btn btn-primary btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeCls)}')">Submit 14-Day Roll Call</button>` : ''}
+            ${activeCls ? `<button type="button" class="btn btn-primary btn-sm" onclick="sendTodayAttendanceToPrincipal('${escJs(activeCls)}')">Send Today's Attendance</button> <button type="button" class="btn btn-outline btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeCls)}')">Submit 14-Day Roll Call</button>` : ''}
           </div>
           <div class="table-scroll">
           <table>
@@ -5513,7 +5715,7 @@
       pill.textContent = `Syncing ${pending} pending...`;
       pill.className = 'conn-pill warn';
     } else {
-      pill.textContent = 'Live • Secure Session';
+      pill.textContent = 'Live';
       pill.className = 'conn-pill';
     }
   }
@@ -8425,6 +8627,32 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         if (el) { el.disabled = true; el.style.background = '#cbd5e1'; el.style.color = '#475569'; el.style.opacity = '0.72'; }
       });
     })();
+
+  (function(){
+    let _moreHintTimer = null;
+    function scheduleMoreHint(){
+      clearTimeout(_moreHintTimer);
+      const old = document.getElementById('moreHintBubble');
+      if (old) old.remove();
+      if (!currentUser || state.page !== 'dashboard') return;
+      _moreHintTimer = setTimeout(function(){
+        if (!currentUser || state.page !== 'dashboard') return;
+        if (document.getElementById('moreHintBubble')) return;
+        const b = document.createElement('div');
+        b.id = 'moreHintBubble';
+        b.className = 'more-hint-bubble no-print';
+        b.textContent = 'Tap here for more options';
+        b.onclick = function(){ b.remove(); state.page = 'more'; render(); };
+        document.body.appendChild(b);
+      }, 5000);
+    }
+    const _origRender = render;
+    render = function(){
+      _origRender();
+      scheduleMoreHint();
+    };
+  })();
+
 </script>
 </body>
 </html>
