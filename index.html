@@ -2637,7 +2637,9 @@
     if (!customSubjects[state.schoolId]) customSubjects[state.schoolId] = [];
     if (!customSubjects[state.schoolId].some(x => x.toLowerCase() === clean.toLowerCase())) {
       customSubjects[state.schoolId].push(clean);
-      saveAll();
+      s._lastScoreBy = currentUser?.name || 'User';
+    logAuditEvent('SCORE_ENTERED', `${s.name} (${s.level}) | ${subjectName} ${seqKey} = ${sub[seqKey]} by ${s._lastScoreBy}`);
+    saveAll();
       if (sb && state.schoolId) {
         sb.from('school_custom_config').upsert([{
           school_id: state.schoolId,
@@ -2799,8 +2801,9 @@
   function renderUserAvatar(userId, name, size = 40) {
     const src = userAvatars[userId];
     if (src) return `<img class="avatar-img" src="${src}" alt="${escAttr(name)}" style="width:${size}px;height:${size}px;" />`;
-    const ini = String(name || 'CE').split(' ').filter(Boolean).map(x => x[0]).join('').slice(0, 2).toUpperCase();
-    return `<div class="mini-initials" style="width:${size}px;height:${size}px;">${esc(ini)}</div>`;
+    const roleTxt = (currentUser && currentUser.id === userId && state.role) ? roleLabel(state.role) : 'CE';
+    const shortRole = roleTxt.length > 10 ? roleTxt.split(' ')[0] : roleTxt;
+    return `<div class="mini-initials" style="width:${Math.max(size, 64)}px;height:${size}px;border-radius:12px;font-size:0.72rem;padding:0 6px;color:#1A233A;background:#F8FAFC;border:2px solid #D4A359;white-space:nowrap;">${esc(shortRole)}</div>`;
   }
   async function handleAvatarUpload(input) {
     const file = input.files?.[0]; if (!file || !currentUser) return;
@@ -3440,10 +3443,10 @@
         }
       });
     }
-    saveAll(); toast('Class Lesson Report saved.'); render();
+    saveAll(); toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
   function addSyllabusTopic(e) {
-    e.preventDefault(); const sylRec = { id: 'SYL-' + Date.now(), schoolId: state.schoolId, teacherId: currentUser.id, teacherName: currentUser.name, classLevel: document.getElementById('sylClass').value, subject: document.getElementById('sylSubj').value.trim(), topic: document.getElementById('sylTopic').value.trim(), expectedPeriods: Number(document.getElementById('sylPeriods').value) || 2, status: 'Not Started' };
+    e.preventDefault(); const sylRec = { id: 'SYL-' + Date.now(), schoolId: state.schoolId, teacherId: currentUser.id, teacherName: currentUser.name, classLevel: document.getElementById('sylClass').value, subject: document.getElementById('sylSubj').value.trim(), topic: document.getElementById('sylTopic').value.trim(), subtitles: (document.getElementById('sylSubtitles')?.value || '').trim(), estimatedCompletion: (document.getElementById('sylEstDate')?.value || '').trim(), comments: (document.getElementById('sylComments')?.value || '').trim(), expectedPeriods: Number(document.getElementById('sylPeriods').value) || 2, status: 'Not Started' };
     syllabusItems.unshift(sylRec);
     if (sb) {
       sb.from('syllabus_items').upsert([{
@@ -3452,7 +3455,7 @@
         expected_periods: sylRec.expectedPeriods, status: sylRec.status
       }]).then(({ error }) => { if (error) toast('Sync warning (syllabus): ' + error.message); });
     }
-    saveAll(); toast('Syllabus topic added.'); render();
+    saveAll(); toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
   function updateSyllabusStatus(id, status) {
     const it = syllabusItems.find(x => x.id === id);
@@ -5084,11 +5087,12 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="window.CamEduV58?.restoreLatestSnapshot()">Undo</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Review / Audit Marks</button>
           <button type="button" class="btn btn-emerald btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Save &amp; Submit Marks</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">Load Class CSV / Marks Sheet<input type="file" accept=".csv,.txt" class="hidden" onchange="importClassMarksCSV(this.files?.[0], '${escJs(state.scoreClass)}', '${escJs(state.scoreSubject)}', '${seqKey}');this.value='';" /></label>
         </div>
         ${isScoreLocked ? `<div class="lock-banner">Scores for ${esc(state.scoreClass)} — Sequence ${state.scoreSeq} are locked.</div>` : ''}
         <div class="table-scroll">
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${esc(state.scoreSubject)} (Seq ${state.scoreSeq} /${maxScore})</th><th>Coef</th></tr></thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${esc(state.scoreSubject)} (Seq ${state.scoreSeq} /${maxScore})</th><th>Coef</th><th>Entered By</th></tr></thead>
           <tbody>
             ${filtered.map(s => {
               const subObj = (s.subjects || []).find(x => x.name === state.scoreSubject) || { name: state.scoreSubject, coef: clsCoef };
@@ -5098,7 +5102,7 @@
                 <td>${esc(s.name)}</td>
                 <td>${esc(s.level)}</td>
                 <td><input type="text" inputmode="decimal" value="${escAttr(fmtMark(val))}" ${isScoreLocked ? 'disabled' : ''} style="width:90px;" onchange="const v=this.value.trim();const lim=Number(state.scoreMax)||20;const clamped=v===''?'':Math.max(0,Math.min(lim,Number(v)));saveStudentScore('${escJs(s.id)}','${escJs(state.scoreSubject)}','${seqKey}',clamped);this.value=fmtMark(clamped);" /></td>
-                <td>${Number(subObj.coef || clsCoef)}</td>
+                <td>${Number(subObj.coef || clsCoef)}</td><td><small>${esc(s._lastScoreBy || currentUser?.name || '—')}</small></td>
               </tr>`;
             }).join('') || '<tr><td colspan="5" style="text-align:center;">No learners match this class filter.</td></tr>'}
           </tbody>
@@ -5129,7 +5133,7 @@
         }
       });
     }
-    toast('Score saved.');
+    toast('Submitted successfully. Thank you for using CamEdu.');
   }
   function saveStudentCoef(studentId, subjectName, coefVal) {
     const s = students.find(x => x.id === studentId); if (!s) return;
@@ -5245,7 +5249,7 @@
         action: discRec.action, guardian_phone: discRec.guardianPhone, incident_date: discRec.date
       }]).then(({ error }) => { if (error) toast('Sync warning (discipline): ' + error.message); });
     }
-    saveAll(); toast('Discipline incident logged.'); render();
+    saveAll(); toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
 
   /* ===== LESSONS & SYLLABUS ===== */
@@ -5258,10 +5262,10 @@
     const mySlots = schoolTTSlots();
     return `
       <div class="tab-bar">
-        <button type="button" class="tab-btn tab-blue ${state.lessonsTab === 'signin' ? 'active' : ''}" onclick="state.lessonsTab='signin';render();">Lesson Sign-In/Out</button>
-        <button type="button" class="tab-btn tab-emerald ${state.lessonsTab === 'reports' ? 'active' : ''}" onclick="state.lessonsTab='reports';render();">Lesson Reports (${schReports.length})</button>
+        ${state.role !== 'student' && state.role !== 'principal' ? `<button type="button" class="tab-btn tab-blue ${state.lessonsTab === 'signin' ? 'active' : ''}" onclick="state.lessonsTab='signin';render();">Lesson Sign-In/Out</button>` : ''}
+        ${state.role !== 'student' ? `<button type="button" class="tab-btn tab-emerald ${state.lessonsTab === 'reports' ? 'active' : ''}" onclick="state.lessonsTab='reports';render();">Lesson Reports (${schReports.length})</button>` : ''}
         <button type="button" class="tab-btn tab-purple ${state.lessonsTab === 'syllabus' ? 'active' : ''}" onclick="state.lessonsTab='syllabus';render();">Syllabus Tracker (${schSyl.length})</button>
-        <button type="button" class="tab-btn tab-amber ${state.lessonsTab === 'library' ? 'active' : ''}" onclick="state.lessonsTab='library';render();">Resource Library (${schLib.length})</button>
+        ${state.role !== 'student' && state.role !== 'principal' ? `<button type="button" class="tab-btn tab-amber ${state.lessonsTab === 'library' ? 'active' : ''}" onclick="state.lessonsTab='library';render();">Resource Library (${schLib.length})</button>` : ''}
       </div>
       ${state.lessonsTab === 'signin' ? `
         <div class="card">
@@ -5440,7 +5444,7 @@
         }
       });
     }
-    saveAll(); toast(`Receipt ${receiptNo} issued!`); openReceiptModal(receiptNo); render();
+    saveAll(); toast(`Submitted successfully. Thank you for using CamEdu. (Receipt ${receiptNo})`); openReceiptModal(receiptNo); render();
   }
 
   /* ===== STAFF & PAYROLL ===== */
@@ -5594,13 +5598,14 @@
     announcements.unshift(ann); saveAll();
     clearManagedFiles('annFiles', 'annFilesPreview');
     if (sb) {
+      const annUuid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0, v = c=='x'?r:(r&3|8); return v.toString(16); }));
       const { error } = await sb.from('announcements').insert([{
-        school_id: state.schoolId || null, title: ann.title, body: ann.body,
+        id: annUuid, school_id: state.schoolId || null, title: ann.title, body: ann.body,
         audience: ann.audience, author: ann.author, attachments
       }]);
       if (error) { if (String(error.message || '').includes('title')) window._annPollDisabled = true; console.warn('Announcement insert warning:', error.message); }
     }
-    toast('Announcement posted!'); render();
+    toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
 
   /* ===== USER PROFILE ===== */
@@ -5617,7 +5622,7 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          <label class="btn btn-primary btn-sm" style="cursor:pointer;">Upload Profile Picture<input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleAvatarUpload(this)" /></label>
+          <label class="btn btn-emerald btn-sm" style="cursor:pointer;color:#FFFFFF;background:#1D4E56;border:2px solid #FDE68A;">Upload Profile Picture<input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleAvatarUpload(this)" /></label>
           <button type="button" class="btn btn-outline btn-sm" onclick="removeUserAvatar()">Remove Picture</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="handleSignOut()">Sign Out</button>
         </div>
@@ -5657,6 +5662,16 @@
             <div class="form-group"><label>Extracurricular Label</label><input type="text" id="ttCfgExtraLabel" value="${escAttr(cfg.extraLabel)}" /></div>
             <button type="submit" class="btn btn-emerald btn-sm">Submit &amp; Save Timetable Settings</button>
           </form>` : ''}
+
+        <div class="section-divider">Admin Audit Trail (Who Did What)</div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Time</th><th>User Name &amp; Role</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody>
+              ${auditLogs.filter(a => !state.schoolId || !a.schoolId || a.schoolId === state.schoolId).slice(0, 30).map(a => `<tr><td><small>${esc(a.timestamp || '')}</small></td><td><strong>${esc(a.actor || '—')}</strong></td><td><span class="badge badge-info">${esc(a.action || '')}</span></td><td>${esc(a.details || '')}</td></tr>`).join('') || '<tr><td colspan="4">No audit entries yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
       </div>`;
   }
 
@@ -5947,6 +5962,55 @@
   }
 
   /* ===== v5.6 UNIFIED HELPERS ===== */
+  
+  function importClassMarksCSV(file, targetClass, subjectName, seqKey) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = String(ev.target?.result || '');
+      const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+      let imported = 0;
+      const lim = Number(state.scoreMax) || 20;
+      rows.forEach((line, idx) => {
+        const parts = line.split(/[,;\t]/).map(p => p.trim().replace(/^"|"$/g, ''));
+        if (idx === 0 && /name|student|pupil/i.test(parts[0] || '')) return;
+        const name = titleCaseName(parts[0] || '');
+        if (!name) return;
+        const rowClass = (parts[1] && classesInclude(parts[1])) ? parts[1] : (targetClass || state.scoreClass || 'Form 1');
+        let stu = students.find(s => s.schoolId === state.schoolId && s.name.toLowerCase() === name.toLowerCase());
+        if (!stu) {
+          stu = {
+            id: (isPrimary() ? 'PU-' : 'ST-') + Math.floor(10000 + Math.random() * 89999),
+            schoolId: state.schoolId, name, sex: '', level: rowClass, stream: '',
+            guardian: '', guardianPhone: '', expectedFee: totalStandardFee(),
+            feeBreakdown: { ...getFeeStandards() }, subjects: []
+          };
+          students.unshift(stu);
+        } else if (targetClass && targetClass !== 'ALL') {
+          stu.level = targetClass;
+        }
+        const markRaw = parts[2];
+        if (markRaw !== undefined && markRaw !== '' && !isNaN(Number(markRaw))) {
+          if (!Array.isArray(stu.subjects)) stu.subjects = [];
+          const subj = subjectName || state.scoreSubject || getAllSchoolSubjects()[0] || 'Mathematics';
+          let subObj = stu.subjects.find(x => x.name === subj);
+          if (!subObj) { subObj = { name: subj, coef: 1 }; stu.subjects.push(subObj); }
+          subObj[seqKey || ('s' + state.scoreSeq)] = Math.max(0, Math.min(lim, Number(markRaw)));
+        }
+        stu._lastScoreBy = currentUser?.name || 'CSV Import';
+        imported++;
+      });
+      saveAll();
+      logAuditEvent('CSV_MARKS_IMPORT', `Imported ${imported} learner record(s) for ${targetClass || 'class'} by ${currentUser?.name || 'User'}`);
+      toast(`Submitted successfully. Thank you for using CamEdu. (${imported} record(s) imported)`);
+      render();
+    };
+    reader.readAsText(file);
+  }
+  function classesInclude(v) {
+    return [...PRIMARY_CLASSES, ...SECONDARY_LEVELS].some(c => c.toLowerCase() === String(v || '').toLowerCase());
+  }
+
   function renderMoreMenu() {
     const cards = [
       { id: 'teacherapps', label: 'Teacher Apps', show: canManageTeacherApps() },
@@ -5962,6 +6026,7 @@
     ].filter(c => c.show !== false);
     return `
       <div class="card">
+        <div class="notice-lock" style="margin-bottom:10px;text-align:center;"><strong>Tap here for more options</strong></div>
         <h3>More Features &amp; Navigation</h3>
         <p style="font-size:0.83rem;color:var(--muted);margin-bottom:14px;">Tap any section below to open it:</p>
         <div class="more-menu-grid">
