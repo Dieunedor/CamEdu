@@ -7551,7 +7551,7 @@
     function getTimetableHtml() {
       var src = document.getElementById('camedu-timetable-source');
       if (!src) return '';
-      return src.textContent.replace(/<\\/script>/gi, '</script>');
+      return src.textContent.replace(/<\\\/script>/gi, '<' + '/script>');
     }
     window.openCamEduTimetable = function () {
       var overlay = document.getElementById('cameduTtOverlay');
