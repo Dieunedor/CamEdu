@@ -1219,6 +1219,33 @@
     .tt-v10-wrap .section-view:not(.active) { display: none !important; }
     .tt-v10-wrap .table-wrap { overflow-x: auto; max-width: 100%; }
     #appContent { max-width: 100%; overflow-x: hidden; }
+
+    /* v10 hard containment */
+    .modal-backdrop, .modal-backdrop:not(.open) {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+    .modal-backdrop.open {
+      display: flex !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      height: 100dvh !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2500 !important;
+      background: rgba(15, 33, 74, 0.68) !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px !important;
+    }
+    #appShell, .main, .content, .tt-v10-wrap {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -1821,145 +1848,30 @@
     </div>
   </div>
 
-<!-- ==================== MODAL: SECONDARY LESSON ==================== -->
-  <div class="modal-backdrop" id="secLessonModal" role="dialog" aria-modal="true" aria-labelledby="secModalTitle">
-    <div class="modal">
-      <h3 id="secModalTitle">Add Lesson</h3>
-      <div class="error-box" id="secModalError" role="alert"></div>
-      <input type="hidden" id="secEditId" />
-      <div class="form-grid">
-        <div class="field">
-          <label for="mDay">Day</label>
-          <select id="mDay"></select>
-        </div>
-        <div class="field">
-          <label for="mPeriod">Period</label>
-          <select id="mPeriod"></select>
-        </div>
-        <div class="field">
-          <label for="mClass">Primary Class</label>
-          <select id="mClass" onchange="populateSecSubjectDropdown('')"></select>
-        </div>
-        <div class="field">
-          <label for="mType">Lesson Type</label>
-          <select id="mType">
-            <option value="Individual">Individual</option>
-            <option value="Shared">Shared (Also Apply To)</option>
-            <option value="Parallel">Parallel / Elective</option>
-            <option value="Practical">Practical (Group A / B)</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label>Class Series / Specialty (Read-Only)</label>
-          <div id="mClassSeriesBadge" style="padding:8px 12px;border-radius:6px;background:#f0f9ff;border:1px solid #bae6fd;color:var(--navy);font-weight:700;font-size:0.86rem;">
-            —
-          </div>
-        </div>
-
 <!-- ==================== MODAL: NURSERY & PRIMARY ENTRY ==================== -->
     </div>
   </div>
-  <div class="modal-backdrop" id="npModal" role="dialog" aria-modal="true" aria-labelledby="npModalTitle">
-    <div class="modal">
-      <h3 id="npModalTitle">Add Activity / Lesson</h3>
-      <div class="error-box" id="npModalError" role="alert"></div>
-      <input type="hidden" id="npEditId" />
-      <div class="form-grid" id="npFormFields"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-danger" id="btnDeleteNP" style="display:none;" onclick="deleteNPEntry()">Delete</button>
-        <div style="margin-left:auto;display:flex;gap:8px;">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('npModal')">Cancel</button>
-          <button type="button" class="btn btn-primary" onclick="saveNPEntry()">Save</button>
-        </div>
-      </div>
+  
 
 <!-- ==================== MODAL: ADD / EDIT TEACHER ==================== -->
     </div>
   </div>
-  <div class="modal-backdrop" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
-    <div class="modal modal-sm">
-      <h3 id="teacherModalTitle">Add Staff Member</h3>
-      <div class="error-box" id="teacherModalError" role="alert"></div>
-      <input type="hidden" id="teacherEditIndex" value="-1" />
-      <div class="form-grid">
-        <div class="field">
-          <label for="tIdInput">Staff ID</label>
-          <input type="text" id="tIdInput" placeholder="e.g. T009" />
-        </div>
-        <div class="field">
-          <label for="tMaxLoadInput">Max Periods / Wk</label>
-          <input type="number" id="tMaxLoadInput" min="1" max="50" value="24" />
-        </div>
-        <div class="field full">
-          <label for="tNameInput">Full Name</label>
-          <input type="text" id="tNameInput" placeholder="e.g. Mr. Kouam" />
-        </div>
-        <div class="field full">
-          <label for="tRoleInput">Role / Category</label>
-          <input type="text" id="tRoleInput" placeholder="e.g. Secondary Teacher" />
-        </div>
-        <div class="field full">
-          <label for="tSubjectsInput">Subject(s) / Focus</label>
-          <input type="text" id="tSubjectsInput" placeholder="e.g. Physics, Mathematics" />
-        </div>
-      </div>
+  
 
 <!-- ==================== MODAL: ADD / EDIT ROOM ==================== -->
     </div>
   </div>
-  <div class="modal-backdrop" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
-    <div class="modal modal-sm">
-      <h3 id="roomModalTitle">Add Facility</h3>
-      <div class="error-box" id="roomModalError" role="alert"></div>
-      <input type="hidden" id="roomEditIndex" value="-1" />
-      <div class="form-grid">
-        <div class="field">
-          <label for="rCodeInput">Code</label>
-          <input type="text" id="rCodeInput" placeholder="e.g. R6" />
-        </div>
-        <div class="field">
-          <label for="rCapInput">Capacity</label>
-          <input type="number" id="rCapInput" min="1" max="500" value="40" />
-        </div>
-        <div class="field full">
-          <label for="rNameInput">Facility Name</label>
-          <input type="text" id="rNameInput" placeholder="e.g. Room 6" />
-        </div>
-        <div class="field full">
-          <label for="rTypeInput">Type</label>
-          <input type="text" id="rTypeInput" placeholder="e.g. Ordinary Classroom" />
-        </div>
-      </div>
+  
 
 <!-- ==================== MODAL: CUSTOM CONFIRM ==================== -->
     </div>
   </div>
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal modal-sm">
-      <h3 id="confirmTitle">Confirm Action</h3>
-      <p class="modal-desc" id="confirmMessage"></p>
-      <div class="modal-actions" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
-        <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
-      </div>
-    </div>
+  
 
 <!-- ==================== MODAL: CUSTOM INPUT ==================== -->
     </div>
   </div>
-  <div class="modal-backdrop" id="inputModal" role="dialog" aria-modal="true" aria-labelledby="inputTitle">
-    <div class="modal modal-sm">
-      <h3 id="inputTitle">Enter Value</h3>
-      <p class="modal-desc" id="inputMessage"></p>
-      <div class="field" style="margin-bottom:12px;">
-        <input type="text" id="inputField" />
-      </div>
-      <div class="error-box" id="inputError" role="alert"></div>
-      <div class="modal-actions" style="justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('inputModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" id="inputOkBtn">Save</button>
-      </div>
-    </div>
+  
     </div>
   </div>
   <div class="toast-container" id="tt10ToastContainer" aria-live="polite" aria-atomic="true"></div>
@@ -5909,7 +5821,7 @@
   // Real-time popup notification for incoming messages
   setInterval(() => {
     if (!currentUser || !sb || !state.schoolId) return;
-    sb.from('announcements').select('id,title,author,created_at').eq('school_id', state.schoolId).limit(1).then(({ data }) => {
+    sb.from('announcements').select('*').eq('school_id', state.schoolId).limit(1).then(({ data }) => {
       if (!Array.isArray(data) || !data.length) return;
       const latest = data[0];
       const lastAlerted = store.get('ce56_last_msg_id', '');
