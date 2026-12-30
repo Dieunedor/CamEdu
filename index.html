@@ -4493,9 +4493,7 @@
         render();
       },
       pasteMarksFromClipboardText(text, cls, subj, seqKey) {
-        const lines = String(text || '').split(/
-?
-/).map(x => x.trim()).filter(Boolean);
+        const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n').map(x => x.trim()).filter(Boolean);
         const list = schoolStudents().filter(s => cls === 'ALL' || s.level === cls);
         const maxLim = Number(state.scoreMax) || 20;
         let updated = 0;
