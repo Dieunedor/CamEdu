@@ -1368,6 +1368,26 @@
       }
     }
 
+
+    /* ===== v20 CONTRAST & ROLE VISIBILITY FIXES ===== */
+    .profile-dark-card, .profile-dark-card h3, .profile-dark-card p, .profile-dark-card small, .profile-dark-card div {
+      color: #FFFFFF !important;
+    }
+    .card, .card p, .card td, .card th, .card label, .card small, .card li {
+      color: #1A233A;
+    }
+    .more-menu-card {
+      color: #1A233A !important;
+      background: #FFFFFF !important;
+    }
+    .topbar, .topbar span, .topbar div {
+      color: #FFFFFF;
+    }
+    #lockedSchoolBadge, #roleHeaderBadge {
+      color: #1A233A !important;
+      background: #F8FAFC !important;
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -4191,6 +4211,7 @@
         }));
         ledger = [...mappedLed, ...ledger.filter(l => l.schoolId !== sid)];
       }
+      if (annRes.error && (String(annRes.error.code || '').startsWith('42') || String(annRes.error.message || '').includes('column'))) { window._annPollDisabled = true; }
       if (!annRes.error && Array.isArray(annRes.data)) {
         const mappedAnn = await Promise.all(annRes.data.map(async r => ({
           id: r.id, schoolId: r.school_id || sid, title: r.title || '', body: r.body || '',
@@ -4434,7 +4455,7 @@
       { id: 'invites', label: 'Invite Codes', show: canManageInvites(), mobileKeep: false },
       { id: 'messages', label: 'Messages', mobileKeep: false },
       { id: 'profile', label: 'User Profile', mobileKeep: false },
-      { id: 'settings', label: 'Settings', show: state.role !== 'student', mobileKeep: false },
+      { id: 'settings', label: 'Settings', show: !['student', 'teacher'].includes(state.role), mobileKeep: false },
       { id: 'more', label: 'More', mobileKeep: true, short: 'More' }
     ];
     document.getElementById('sidebarNav').innerHTML = items.filter(i => i.show !== false).map(i =>
@@ -4528,6 +4549,31 @@
     };
   })();
 
+  
+  (function(){
+    function _wrapSafeModal(fnName, prop) {
+      const orig = window[fnName];
+      window[fnName] = function(...args) {
+        try {
+          if (typeof orig === 'function') return orig.apply(this, args);
+        } catch (err) {
+          toast('Modal control unavailable in this view; use the inline form.');
+        }
+      };
+    }
+    document.addEventListener('DOMContentLoaded', function(){
+      ['openNPAddModal', 'openSecLessonModal'].forEach(fn => {
+        if (typeof window[fn] === 'function') {
+          const prev = window[fn];
+          window[fn] = function(...args) {
+            try { return prev.apply(this, args); }
+            catch (e) { toast('Please use the inline timetable editor controls.'); }
+          };
+        }
+      });
+    });
+  })();
+
   function render() {
     const _ae = document.activeElement;
     const _focusInfo = (_ae && _ae.tagName === 'INPUT' && (_ae.type === 'text' || _ae.type === 'search'))
@@ -4547,7 +4593,7 @@
       invites: renderInviteCodes,
       messages: renderMessages,
       profile: renderUserProfile,
-      settings: renderSettings,
+      settings: () => !['student', 'teacher'].includes(state.role) ? renderSettings() : renderDashboard(),
       more: renderMoreMenu
     };
     el.innerHTML = (pages[state.page] || renderDashboard)();
@@ -5561,7 +5607,7 @@
   function renderUserProfile() {
     const fullName = currentUser?.name || 'User';
     return `
-      <div class="card" style="max-width:660px;background:linear-gradient(135deg,#1A233A 0%,#253654 60%,#1D4E56 100%);color:#FFFFFF;border:2px solid #D4A359;">
+      <div class="card profile-dark-card" style="max-width:660px;background:linear-gradient(135deg,#1A233A 0%,#253654 60%,#1D4E56 100%);color:#FFFFFF;border:2px solid #D4A359;">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
           ${renderUserAvatar(currentUser?.id, fullName, 68)}
           <div>
@@ -5893,7 +5939,7 @@
       { id: 'invites', label: 'Invite Codes', show: canManageInvites() },
       { id: 'messages', label: 'Messages', show: true },
       { id: 'profile', label: 'User Profile', show: true },
-      { id: 'settings', label: 'Settings', show: state.role !== 'student' }
+      { id: 'settings', label: 'Settings', show: !['student', 'teacher'].includes(state.role) }
     ].filter(c => c.show !== false);
     return `
       <div class="card">
@@ -6058,8 +6104,14 @@
   // Real-time popup notification for incoming messages
   setInterval(() => {
     if (!currentUser || !sb || !state.schoolId || !navigator.onLine) return;
-    sb.from('announcements').select('id,title,author,created_at').eq('school_id', state.schoolId).limit(1).then(({ data, error }) => {
-      if (error) return;
+    if (window._annPollDisabled) return;
+    sb.from('announcements').select('*').eq('school_id', state.schoolId).limit(1).then(({ data, error }) => {
+      if (error) {
+        if (String(error.code || '').startsWith('42') || String(error.message || '').includes('column') || String(error.message || '').includes('schema cache')) {
+          window._annPollDisabled = true;
+        }
+        return;
+      }
       if (!Array.isArray(data) || !data.length) return;
       const latest = data[0];
       const lastAlerted = store.get('ce56_last_msg_id', '');
