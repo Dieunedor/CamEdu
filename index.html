@@ -3511,6 +3511,11 @@
     out.innerHTML = html || '<p style="font-size:0.82rem;color:#64748b;">No matching records found.</p>';
   }
 
+  
+  function isValidUUID(id) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || '').trim());
+  }
+
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
     store.set('ce52p_att', attendance); store.set('ce52p_disc', discipline); store.set('ce52p_ann', announcements);
@@ -4768,7 +4773,14 @@
           date: (r.created_at || todayISO()).slice(0, 10),
           attachments: await hydrateAttachmentUrls(r.attachments || [])
         })));
-        announcements = [...mappedAnn, ...announcements.filter(a => a.schoolId !== sid)];
+        const otherAnns = announcements.filter(a => a.schoolId !== sid);
+        const localSidAnns = announcements.filter(a => a.schoolId === sid);
+        const mergedMap = new Map();
+        [...localSidAnns, ...mappedAnn].forEach(a => {
+          const key = a.id || (a.title + '||' + a.body);
+          mergedMap.set(key, a);
+        });
+        announcements = [...Array.from(mergedMap.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))), ...otherAnns];
       }
       if (!discRes.error && Array.isArray(discRes.data)) {
         const mappedDisc = discRes.data.map(r => ({
@@ -4993,8 +5005,7 @@
     const lt = learnersTitle();
     const items = [
       { id: 'dashboard', label: 'Dashboard', mobileKeep: true, short: 'Home' },
-      { id: 'admissions', label: `Admissions & ${lt}`, show: canAdmit(), mobileKeep: true, short: 'Admit' },
-      { id: 'teacherapps', label: (state.role === 'student' ? 'Supporting Your Education' : 'Supporting Your Career'), show: canManageTeacherApps(), mobileKeep: false },
+      { id: 'admissions', label: 'Applications & Admissions', show: canAdmit(), mobileKeep: true, short: 'Admit' },
       { id: 'academics', label: 'Academics & Marks', mobileKeep: true, short: 'Marks' },
       { id: 'operations', label: 'Roll Call & Discipline', show: isStaff(), mobileKeep: false },
       { id: 'lessons', label: 'Lessons & Syllabus', show: canManageLessons(), mobileKeep: false },
@@ -5002,7 +5013,6 @@
       { id: 'fees', label: 'Fees & Receipts', show: canViewFeesPage(), mobileKeep: false },
       { id: 'payroll', label: 'Staff & Payroll', show: canViewPayrollTab(), mobileKeep: false },
       { id: 'invites', label: 'Invite Codes', show: canManageInvites(), mobileKeep: false },
-      { id: 'teachersubs', label: "Teachers' Submissions", show: canViewTeachersSubmissions(), mobileKeep: false },
       { id: 'profile', label: 'User Profile', mobileKeep: false },
       { id: 'more', label: 'More', mobileKeep: true, short: 'More' }
     ];
@@ -5225,8 +5235,9 @@
         <button type="button" class="tab-btn tab-blue ${state.admTab === 'queue' ? 'active' : ''}" onclick="state.admTab='queue';render();">Applications Queue (${adm.length})</button>
         <button type="button" class="tab-btn tab-teal ${state.admTab === 'apply' ? 'active' : ''}" onclick="state.admTab='apply';render();">+ Admission Application</button>
         <button type="button" class="tab-btn tab-emerald ${state.admTab === 'new' ? 'active' : ''}" onclick="state.admTab='new';render();">+ Direct Enrollment</button>
+        ${canManageTeacherApps() ? `<button type="button" class="tab-btn tab-purple ${state.admTab === 'teachapps' ? 'active' : ''}" onclick="state.admTab='teachapps';render();">Teaching Applications (${schoolTeacherApplications().length})</button>` : ''}
       </div>
-      ${state.admTab === 'apply' ? `
+      ${state.admTab === 'teachapps' ? renderTeacherApps() : state.admTab === 'apply' ? `
         <div class="card">
           <h3>Submit Admission Application (${esc(sch.name)})</h3>
           <form onsubmit="handleAdminAdmissionApplication(event)">
@@ -5675,7 +5686,7 @@
       return `<tr><td>${esc(s.name)}</td><td>${esc(s.level)}</td><td style="text-align:center;">${esc(disp)}</td><td style="text-align:center;">${subObj.coef || 1}</td></tr>`;
     }).join('');
     document.getElementById('formReviewTitle').textContent = `Pre-Save Marks Audit — ${state.scoreSubject} (Seq ${state.scoreSeq})`;
-    document.getElementById('formReviewBody').innerHTML = `<div class="table-scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Mark (/${maxScore})</th><th>Coef</th></tr></thead><tbody>${rows}</tbody></table></div><p style="font-size:0.8rem;margin-top:8px;">Click Confirm &amp; Submit to save and forward these marks to the Principal, Vice Principal, Head Teacher, or Secretary.</p>`;
+    document.getElementById('formReviewBody').innerHTML = `<div class="table-scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Mark (/${maxScore})</th><th>Coef</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     document.getElementById('formReviewConfirmBtn').onclick = () => {
       closeModal('formReviewModal');
       submitMarksToAdmins();
@@ -5742,7 +5753,7 @@
         ${isScoreLocked ? `<div class="lock-banner">Scores for ${esc(state.scoreClass)} — Sequence ${state.scoreSeq} are locked.</div>` : ''}
         <div class="table-scroll">
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${esc(state.scoreSubject)} (Seq ${state.scoreSeq} /${maxScore})</th><th>Coef</th><th>Entered By</th></tr></thead>
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${esc(state.scoreSubject)} (Seq ${state.scoreSeq} /${maxScore})</th><th>Coef</th><th>Total (×Coef)</th><th>Grade</th><th>Entered By</th></tr></thead>
           <tbody>
             ${filtered.map(s => {
               const subObj = (s.subjects || []).find(x => x.name === state.scoreSubject) || { name: state.scoreSubject, coef: clsCoef };
@@ -5751,8 +5762,11 @@
                 <td><span class="code-mono">${esc(s.id)}</span></td>
                 <td>${esc(s.name)}</td>
                 <td>${esc(s.level)}</td>
-                <td><input type="text" inputmode="decimal" value="${escAttr(fmtMark(val))}" ${isScoreLocked ? 'disabled' : ''} style="width:90px;" onchange="const v=this.value.trim();const lim=Number(state.scoreMax)||20;const clamped=v===''?'':Math.max(0,Math.min(lim,Number(v)));saveStudentScore('${escJs(s.id)}','${escJs(state.scoreSubject)}','${seqKey}',clamped);this.value=fmtMark(clamped);" /></td>
-                <td>${Number(subObj.coef || clsCoef)}</td><td><small>${esc(s._lastScoreBy || currentUser?.name || '—')}</small></td>
+                <td><input type="text" inputmode="decimal" value="${escAttr(fmtMark(val))}" ${isScoreLocked ? 'disabled' : ''} style="width:90px;" onchange="const v=this.value.trim();const lim=Number(state.scoreMax)||20;const clamped=v===''?'':Math.max(0,Math.min(lim,Number(v)));saveStudentScore('${escJs(s.id)}','${escJs(state.scoreSubject)}','${seqKey}',clamped);this.value=fmtMark(clamped);this.blur();render();" /></td>
+                <td>${Number(subObj.coef || clsCoef)}</td>
+                <td><strong>${val === '' || val === null || val === undefined ? '—' : (Number(val) * Number(subObj.coef || clsCoef)).toFixed(1)}</strong></td>
+                <td>${val === '' || val === null || val === undefined ? '—' : (() => { const n20 = (Number(val) / (Number(state.scoreMax) || 20)) * 20; const g = angloSaxonGrade(n20); return `<span class="badge ${g.pass ? 'badge-ok' : 'badge-danger'}">${g.grade}</span>`; })()}</td>
+                <td><small>${esc(s._lastScoreBy || currentUser?.name || '—')}</small></td>
               </tr>`;
             }).join('') || '<tr><td colspan="5" style="text-align:center;">No learners match this class filter.</td></tr>'}
           </tbody>
@@ -5787,11 +5801,13 @@
       toast('Saved offline — will sync when connected.');
       return;
     }
-    if (sb) {
+    if (sb && isValidUUID(s.id)) {
       sb.from('students').update({ subjects: s.subjects }).eq('id', s.id).then(({ error }) => {
         if (error) {
-          OfflineQueue.enqueue('students', stuUpdate, 'update');
-          toast('Sync warning (score queued offline): ' + error.message);
+          if (!/invalid input syntax for type uuid/i.test(error.message || '')) {
+            OfflineQueue.enqueue('students', stuUpdate, 'update');
+          }
+          toast('Sync warning: ' + error.message);
         }
       });
     }
@@ -6011,7 +6027,8 @@
           <div class="table-scroll">
           <table><thead><tr><th>Title</th><th>Subject / Class</th><th>Category</th><th>Uploaded By</th><th>File</th></tr></thead><tbody>${schLib.map(r => `<tr><td><strong>${esc(r.title)}</strong></td><td>${esc(r.subject)} (${esc(r.classLevel)})</td><td><span class="badge badge-info">${esc(r.category)}</span></td><td>${esc(r.teacherName)}</td><td>${renderAttachmentChips(r.attachments && r.attachments.length ? r.attachments : (r.fileName ? [r.fileName] : []))}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No library resources uploaded yet.</td></tr>'}</tbody></table>
           </div>
-        </div>`}`;
+        </div>`}
+      ${canViewTeachersSubmissions() ? `<div style="margin-top:16px;">${renderTeachersSubmissions()}</div>` : ''}`;
   }
 
 
@@ -6511,7 +6528,10 @@
             const { id, ...rest } = item.payload;
             ({ error: err } = await sb.from(item.table).update(rest).eq('id', id));
           } else ({ error: err } = await sb.from(item.table).upsert(item.payload));
-          if (!err) { await remove(item.qid); synced++; }
+          if (!err || /invalid input syntax for type uuid/i.test(err.message || '') || err.code === '22P02' || err.code === '23505') {
+            await remove(item.qid);
+            if (!err) synced++;
+          }
         } catch (e) { console.warn('Sync retry deferred:', e); }
       }
       if (synced > 0) toast(`Synced ${synced} offline change(s) to cloud!`);
@@ -6776,7 +6796,6 @@
 
   function renderMoreMenu() {
     const cards = [
-      { id: 'teacherapps', label: 'Teacher Apps', show: canManageTeacherApps() },
       { id: 'operations', label: 'Roll Call & Discipline', show: isStaff() },
       { id: 'lessons', label: 'Lessons & Syllabus', show: canManageLessons() },
       { id: 'timetable', label: 'Timetable', show: true },
