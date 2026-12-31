@@ -2434,9 +2434,27 @@
     else { el.style.color = '#0d9488'; el.textContent = '✓ Password meets CamEdu requirements.'; }
   }
 
-  async function logAuditEvent(action, details = '') {
+  async 
+  const AUDIT_ALLOWED_ACTIONS = new Set([
+    'SCORE_ENTERED', 'MARKS_SUBMITTED', 'CSV_MARKS_IMPORT',
+    'FEE_RECORDED', 'REPORT_CARD_MARK_ENTRY',
+    'TIMETABLE_CONFIG_SAVED', 'TIMETABLE_SLOT_ADDED', 'TIMETABLE_SLOT_DELETED'
+  ]);
+  function isAuditableAction(action) {
+    return AUDIT_ALLOWED_ACTIONS.has(String(action || '').toUpperCase());
+  }
+  function getAuditBadgeHTML(actionFilter) {
+    const matches = auditLogs.filter(a => (!state.schoolId || !a.schoolId || a.schoolId === state.schoolId) && isAuditableAction(a.action) && (!actionFilter || String(a.action).toUpperCase().includes(actionFilter)));
+    if (!matches.length) return '';
+    const latest = matches[0];
+    const titleTxt = `Performed by ${latest.actor || 'User'} on ${latest.timestamp || ''}`;
+    return `<button type="button" class="btn btn-outline btn-sm" style="font-size:0.7rem;padding:2px 7px;" title="${escAttr(titleTxt)}" onclick="toast('Audit: ${escJs(titleTxt)} — ${escJs(latest.details || '')}')">Audit: ${esc(latest.actor || 'User')} (${esc(latest.timestamp || '')})</button>`;
+  }
+
+  function logAuditEvent(action, details = '') {
     const entry = { id: 'AUD-' + Date.now(), timestamp: todayCM() + ' ' + new Date().toLocaleTimeString(), actor: currentUser ? `${currentUser.name} (${roleLabel()})` : 'Anonymous', schoolId: state.schoolId || '', action, details };
     auditLogs.unshift(entry); auditLogs = auditLogs.slice(0, 200); store.set('ce54_audit', auditLogs);
+    if (!isAuditableAction(action)) return;
     if (sb && currentUser) { try { await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }]); } catch (e) {} }
   }
 
@@ -2802,8 +2820,8 @@
     const src = userAvatars[userId];
     if (src) return `<img class="avatar-img" src="${src}" alt="${escAttr(name)}" style="width:${size}px;height:${size}px;" />`;
     const roleTxt = (currentUser && currentUser.id === userId && state.role) ? roleLabel(state.role) : 'CE';
-    const shortRole = roleTxt.length > 10 ? roleTxt.split(' ')[0] : roleTxt;
-    return `<div class="mini-initials" style="width:${Math.max(size, 64)}px;height:${size}px;border-radius:12px;font-size:0.72rem;padding:0 6px;color:#1A233A;background:#F8FAFC;border:2px solid #D4A359;white-space:nowrap;">${esc(shortRole)}</div>`;
+    const shortRole = roleTxt.length > 12 ? roleTxt.split(' ')[0] : roleTxt;
+    return `<div class="mini-initials" style="width:${Math.max(size, 76)}px;height:${size}px;border-radius:12px;font-size:0.78rem;font-weight:900;padding:0 8px;color:#000000;background:#FFFFFF;border:2px solid #000000;white-space:nowrap;">${esc(shortRole)}</div>`;
   }
   async function handleAvatarUpload(input) {
     const file = input.files?.[0]; if (!file || !currentUser) return;
@@ -3141,7 +3159,7 @@
   function printAdmittedList() {
     const admitted = getAdmittedList(); if (!admitted.length) return toast('No admitted pupils/students to print yet.');
     const sch = getSchool(), lt = learnerTitle(sch);
-    const body = `<table class="doc-table"><thead><tr><th>#</th><th>Ref</th><th>${lt} Name</th><th>Sex</th><th>Class / Level</th><th>Guardian</th><th>Phone</th></tr></thead><tbody>${admitted.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(a.ref)}</td><td><strong>${esc(a.name)}</strong></td><td style="text-align:center;">${esc(a.sex || '—')}</td><td>${esc(a.level)}</td><td>${esc(a.guardian)}</td><td>${esc(a.phone)}</td></tr>`).join('')}</tbody></table><p style="font-size:8.5px;margin-top:6px;"><strong>Total Admitted:</strong> ${admitted.length}</p>`;
+    const body = `<table class="doc-table"><thead><tr><th>#</th><th>Ref</th><th>${lt} Name</th><th>Sex</th><th>Class / Level</th><th>Guardian</th><th>Phone</th>${canAdmit() ? '<th>Assign / Reassign Class &amp; Arm</th>' : ''}</tr></thead><tbody>${admitted.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(a.ref)}</td><td><strong>${esc(a.name)}</strong></td><td style="text-align:center;">${esc(a.sex || '—')}</td><td>${esc(a.level)}</td><td>${esc(a.guardian)}</td><td>${esc(a.phone)}</td></tr>`).join('')}</tbody></table><p style="font-size:8.5px;margin-top:6px;"><strong>Total Admitted:</strong> ${admitted.length}</p>`;
     document.getElementById('docModalTitle').textContent = `Official Admission List — ${sch.name}`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL ADMISSION LIST (${admitted.length})`, body, sch);
     _currentDocMeta = { fileName: `${sch.name}_Admission_List.pdf`, message: `Official Admission List — ${sch.name} (${admitted.length} admitted)`, phone: '' };
@@ -3331,7 +3349,7 @@
     if (sb && state.schoolId) {
       sb.from('tt_configs').upsert([{ school_id: state.schoolId, config: cfg }]).then(({ error }) => { if (error) toast('Sync warning (timetable settings): ' + error.message); });
     }
-    toast('Timetable settings saved!'); render();
+    logAuditEvent('TIMETABLE_CONFIG_SAVED', 'Updated timetable configuration'); toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
   async function addTTSlot(e) {
     e.preventDefault(); if (!canEditTT()) return toast('Access denied: Only the Principal and Secretary / IT can edit timetables.');
@@ -3773,7 +3791,15 @@
 
   async function decideTeacherApp(id, status) {
     const a = teacherApplications.find(x => x.id === id); if (!a) return;
-    a.status = status; saveAll();
+    a.status = status;
+    if (status === 'Shortlisted' && !teacherRoster.some(t => t.schoolId === state.schoolId && t.name.toLowerCase() === a.fullName.toLowerCase())) {
+      teacherRoster.unshift({
+        id: 'TR-' + Date.now(), schoolId: state.schoolId, idCode: a.ref,
+        name: a.fullName, sex: '', phone: a.phone, email: a.email,
+        classLevel: (a.levels || '').split(',')[0].trim() || '', subjects: (a.subjects || '').split(',').map(x=>x.trim()).filter(Boolean)
+      });
+    }
+    saveAll();
     if (sb) {
       const { error } = await sb.from('teacher_applications').update({ status }).eq('ref', a.ref);
       if (error) toast('Sync warning (teacher application): ' + error.message);
@@ -4458,7 +4484,6 @@
       { id: 'invites', label: 'Invite Codes', show: canManageInvites(), mobileKeep: false },
       { id: 'messages', label: 'Messages', mobileKeep: false },
       { id: 'profile', label: 'User Profile', mobileKeep: false },
-      { id: 'settings', label: 'Settings', show: !['student', 'teacher'].includes(state.role), mobileKeep: false },
       { id: 'more', label: 'More', mobileKeep: true, short: 'More' }
     ];
     document.getElementById('sidebarNav').innerHTML = items.filter(i => i.show !== false).map(i =>
@@ -4596,12 +4621,12 @@
       invites: renderInviteCodes,
       messages: renderMessages,
       profile: renderUserProfile,
-      settings: () => !['student', 'teacher'].includes(state.role) ? renderSettings() : renderDashboard(),
+      
       more: renderMoreMenu
     };
     el.innerHTML = (pages[state.page] || renderDashboard)();
     updateMailUnreadBadge();
-    if (document.getElementById('appContent')) {
+    if (state.page === 'dashboard' && document.getElementById('appContent')) {
       document.getElementById('appContent').insertAdjacentHTML('beforeend', `<div class="dashboard-bottom-banner no-print">If you love using <strong>CamEdu</strong>, please share it with a colleague or another school! • For feedback, support, or suggestions, email <a href="mailto:info@camedu.app">info@camedu.app</a>.</div>`);
     }
     if (_focusInfo && _focusInfo.placeholder) {
@@ -4665,7 +4690,7 @@
   function renderAdmissions() {
     if (!canAdmit()) return `<div class="lock-banner">Access Denied: Only administrators can manage admissions.</div>`;
     const sch = getSchool(), adm = schoolAdmissions(), lt = learnerTitle(sch), prim = isPrimary(sch);
-    const filtered = adm.filter(a => (state.admFilter === 'ALL' || a.status === state.admFilter) && matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone, a.status]));
+    const filtered = [...adm].sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))).filter(a => (state.admFilter === 'ALL' || a.status === state.admFilter) && matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone, a.status]));
     return `
       <div class="export-bar">
         <div style="font-weight:800;color:var(--primary);">Admissions &amp; Enrollment Queue (${adm.length})</div>
@@ -4749,6 +4774,19 @@
           </table>
           </div>
         </div>`}`;
+  }
+
+  
+  function assignStudentClassArm(studentId, newLevel, newArm) {
+    const s = students.find(x => x.id === studentId);
+    if (!s) return;
+    const arm = (newArm || '').trim();
+    s.level = newLevel;
+    s.stream = arm;
+    saveAll();
+    if (sb) sb.from('students').update({ level: newLevel, stream: arm }).eq('id', s.id).then(() => {});
+    toast(`Assigned ${s.name} to ${newLevel}${arm ? ' ' + arm : ''}.`);
+    render();
   }
 
   async function decideAdmission(ref, status) {
@@ -4936,7 +4974,7 @@
               <th class="sortable-th" onclick="toggleSort('name')">Name ${state.sort.key === 'name' ? (state.sort.dir === 'asc' ? '▲' : '▼') : '↕'}</th>
               <th>Sex</th>
               <th class="sortable-th" onclick="toggleSort('level')">Class / Level ${state.sort.key === 'level' ? (state.sort.dir === 'asc' ? '▲' : '▼') : '↕'}</th>
-              <th>Guardian</th><th>Phone</th>
+              <th>Guardian</th><th>Phone</th>${canAdmit() ? '<th>Assign / Reassign Class &amp; Arm</th>' : ''}
             </tr></thead>
             <tbody>
               ${sortItems(stu.filter(s => (state.clsFilterLvl === 'ALL' || s.level === state.clsFilterLvl) && matchQuery(state.search.cls, [s.id, s.name, s.level, s.guardian])), (s, k) => s[k]).map(s => `<tr>
@@ -4945,7 +4983,7 @@
                 <td>${esc(s.sex || '—')}</td>
                 <td>${esc(s.level)}${s.stream ? ` <small>(${esc(s.stream)})</small>` : ''}</td>
                 <td>${esc(s.guardian || '—')}</td>
-                <td>${esc(s.guardianPhone || '—')}</td>
+                <td>${esc(s.guardianPhone || '—')}</td>${canAdmit() ? `<td><select onchange="assignStudentClassArm('${escJs(s.id)}', this.value, '${escJs(s.stream || '')}')">${classes.map(c => `<option value="${escAttr(c)}" ${s.level===c?'selected':''}>${esc(c)}</option>`).join('')}</select> <select onchange="assignStudentClassArm('${escJs(s.id)}', '${escJs(s.level)}', this.value)">${getSubclassesForSchool().map(a => `<option value="${escAttr(a)}" ${s.stream===a?'selected':''}>${esc(a)}</option>`).join('')}</select></td>` : ''}
               </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No enrolled learners found.</td></tr>'}
             </tbody>
           </table>
@@ -5064,7 +5102,7 @@
     return `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <h3 style="margin:0;">Sequence Score Entry (Over /${maxScore})</h3>
+          <h3 style="margin:0;">Sequence Score Entry (Over /${maxScore})</h3> ${isStaff() ? getAuditBadgeHTML("SCORE") : ""}
           <span class="wf-chip ${isScoreLocked ? 'locked' : ''}">${window.CamEduV58 ? esc(window.CamEduV58.getWorkflowState(state.scoreClass, state.scoreSeq).status) : 'Draft'}</span>
           <span class="sync-pill sync-synced">${window.CamEduV58 ? window.CamEduV58.getMissingMarksSummary(seqKey).missing + ' missing' : ''}</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -5609,16 +5647,43 @@
   }
 
   /* ===== USER PROFILE ===== */
+  function canEditSchoolBranding() {
+    return ['principal', 'secretary'].includes(state.role);
+  }
+  function saveSchoolBrandingFromProfile(e) {
+    e.preventDefault();
+    if (!canEditSchoolBranding()) return toast('Only Principal and Secretary / IT can edit school settings.');
+    const sch = getSchool();
+    sch.name = (document.getElementById('profSchName')?.value || sch.name).trim();
+    sch.code = (document.getElementById('profSchCode')?.value || sch.code).trim();
+    sch.system = (document.getElementById('profSchSub')?.value || sch.system).trim();
+    sch.ministry = (document.getElementById('profSchMin')?.value || sch.ministry).trim();
+    currentSchool = sch;
+    const idx = schools.findIndex(s => s.id === sch.id);
+    if (idx >= 0) schools[idx] = sch;
+    saveAll();
+    if (sb && sch.id) {
+      sb.from('schools').update({
+        name: sch.name, school_code: sch.code, subsystem: sch.system, ministry_header: sch.ministry
+      }).eq('id', sch.id).then(() => {});
+    }
+    const badge = document.getElementById('lockedSchoolBadge');
+    if (badge) badge.textContent = `${sch.name} (${sch.code})`;
+    toast('Submitted successfully. Thank you for using CamEdu.');
+    render();
+  }
   function renderUserProfile() {
     const fullName = currentUser?.name || 'User';
+    const sch = getSchool();
+    const canEditSch = canEditSchoolBranding();
     return `
-      <div class="card profile-dark-card" style="max-width:660px;background:linear-gradient(135deg,#1A233A 0%,#253654 60%,#1D4E56 100%);color:#FFFFFF;border:2px solid #D4A359;">
+      <div class="card profile-dark-card" style="max-width:720px;background:linear-gradient(135deg,#1A233A 0%,#253654 60%,#1D4E56 100%);color:#FFFFFF;border:2px solid #D4A359;">
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
           ${renderUserAvatar(currentUser?.id, fullName, 68)}
           <div>
             <h3 style="margin:0;">${esc(fullName)}</h3>
-            <p style="font-size:0.84rem;color:var(--muted);">${esc(roleLabel())} • ${esc(getSchool().name)} (${esc(getSchool().code)})</p>
-            <p style="font-size:0.82rem;color:var(--muted);">${esc(maskSyntheticEmail(currentUser?.email, currentUser?.phone))}</p>
+            <p style="font-size:0.84rem;color:#FFFFFF;">${esc(roleLabel())} • ${esc(sch.name)} (${esc(sch.code)})</p>
+            <p style="font-size:0.82rem;color:#FFFFFF;">${esc(maskSyntheticEmail(currentUser?.email, currentUser?.phone))}</p>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
@@ -5626,6 +5691,27 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="removeUserAvatar()">Remove Picture</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="handleSignOut()">Sign Out</button>
         </div>
+      </div>
+      <div class="card" style="max-width:720px;">
+        <h3>School Settings &amp; Branding</h3>
+        ${canEditSch ? `
+          <form onsubmit="saveSchoolBrandingFromProfile(event)">
+            <div class="grid grid-2">
+              <div class="form-group"><label>School Name</label><input type="text" id="profSchName" value="${escAttr(sch.name)}" required /></div>
+              <div class="form-group"><label>School Code</label><input type="text" id="profSchCode" value="${escAttr(sch.code)}" required /></div>
+              <div class="form-group"><label>Subsystem</label><input type="text" id="profSchSub" value="${escAttr(sch.system)}" required /></div>
+              <div class="form-group"><label>Ministry Header</label><input type="text" id="profSchMin" value="${escAttr(sch.ministry)}" required /></div>
+            </div>
+            <button type="submit" class="btn btn-emerald btn-sm">Save School Settings</button>
+          </form>
+        ` : `
+          <div class="grid grid-2" style="font-size:0.86rem;">
+            <div><strong>School Name:</strong> ${esc(sch.name)}</div>
+            <div><strong>School Code:</strong> <span class="code-mono">${esc(sch.code)}</span></div>
+            <div><strong>Subsystem:</strong> ${esc(sch.system)}</div>
+            <div><strong>Ministry Header:</strong> ${esc(sch.ministry)}</div>
+          </div>
+        `}
       </div>`;
   }
 
@@ -6022,8 +6108,7 @@
       { id: 'invites', label: 'Invite Codes', show: canManageInvites() },
       { id: 'messages', label: 'Messages', show: true },
       { id: 'profile', label: 'User Profile', show: true },
-      { id: 'settings', label: 'Settings', show: !['student', 'teacher'].includes(state.role) }
-    ].filter(c => c.show !== false);
+      ].filter(c => c.show !== false);
     return `
       <div class="card">
         <div class="notice-lock" style="margin-bottom:10px;text-align:center;"><strong>Tap here for more options</strong></div>
@@ -8048,6 +8133,35 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     wrap.querySelectorAll('.tt10-subnav button').forEach(b => b.classList.toggle('active', b.dataset.tt10tab === tabId));
     wrap.querySelectorAll('.section-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabId));
   }
+  
+  function renderTimetableConfigBanner() {
+    if (!canEditTT()) return '';
+    const cfg = getTTConfig();
+    const isPrim = isPrimary(getSchool());
+    return `<details class="panel" style="margin-bottom:14px;"><summary>TIMETABLE SCHEDULE CONFIGURATION (${isPrim ? 'Nursery &amp; Primary' : 'Secondary Schools'})</summary>
+      <div class="card" style="margin-top:8px;">
+        <form onsubmit="saveTTConfig(event)">
+          <div class="grid grid-3">
+            <div class="form-group"><label>Start Time</label><input type="time" id="ttCfgStart" value="${escAttr(cfg.startTime)}" /></div>
+            <div class="form-group"><label>End Time</label><input type="time" id="ttCfgEnd" value="${escAttr(cfg.endTime)}" /></div>
+            <div class="form-group"><label>Period Duration (min)</label><input type="number" id="ttCfgDur" value="${Number(cfg.duration || 50)}" min="15" max="120" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            ${ALL_DAYS.map(d => `<label class="tt-day-check"><input type="checkbox" id="ttDay_${d}" ${cfg.days.includes(d) ? 'checked' : ''} /> ${d}</label>`).join('')}
+          </div>
+          <div class="grid grid-4">
+            <div class="form-group"><label><input type="checkbox" id="ttCfgBlockExtra" ${cfg.blockExtra ? 'checked' : ''} style="width:auto;" /> Block Extracurriculars</label></div>
+            <div class="form-group"><label>Extra Day</label><select id="ttCfgExtraDay">${ALL_DAYS.map(d => `<option ${cfg.extraDay === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Extra Start</label><input type="time" id="ttCfgExtraStart" value="${escAttr(cfg.extraStart)}" /></div>
+            <div class="form-group"><label>Extra End</label><input type="time" id="ttCfgExtraEnd" value="${escAttr(cfg.extraEnd)}" /></div>
+          </div>
+          <div class="form-group"><label>Extracurricular Label</label><input type="text" id="ttCfgExtraLabel" value="${escAttr(cfg.extraLabel)}" /></div>
+          <button type="submit" class="btn btn-emerald btn-sm">Submit &amp; Save Timetable Settings</button>
+        </form>
+      </div>
+    </details>`;
+  }
+
   function renderTimetable() {
     const canEdit = canEditTT();
     const isStu = state.role === 'student';
