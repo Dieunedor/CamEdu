@@ -2434,7 +2434,6 @@
     else { el.style.color = '#0d9488'; el.textContent = '✓ Password meets CamEdu requirements.'; }
   }
 
-  async 
   const AUDIT_ALLOWED_ACTIONS = new Set([
     'SCORE_ENTERED', 'MARKS_SUBMITTED', 'CSV_MARKS_IMPORT',
     'FEE_RECORDED', 'REPORT_CARD_MARK_ENTRY',
@@ -5072,7 +5071,7 @@
     document.getElementById('formReviewModal').classList.add('open');
   }
 
-  async function submitMarksToAdmins() {
+  async async function submitMarksToAdmins() {
     const _idem = `MARKS-${state.schoolId}-${state.scoreClass}-${state.scoreSubject}-${state.scoreSeq}-${new Date().toISOString().slice(0,13)}`;
     if (window.CamEduV58 && !window.CamEduV58.claimIdempotencyKey(_idem)) {
       return toast('These marks were already submitted this hour.');
