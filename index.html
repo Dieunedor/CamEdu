@@ -1847,7 +1847,7 @@
           <span id="liveGreetingText" style="color:#FDE68A;font-weight:700;font-style:italic;">Welcome User</span>
           <span id="pageTitle" style="color:#FFFFFF;font-weight:600;display:none;">Supporting Your Career</span>
           <span id="liveDateTime" style="color:#F8FAFC;"></span>
-          <span class="conn-pill" id="connStatusPill" onclick="retryPendingSyncQueue()" title="Click to retry pending cloud sync" style="cursor:pointer;"background:#66A3A7;color:#FFFFFF;padding:2px 7px;font-size:0.68rem;">Live</span>
+          <span class="conn-pill" id="connStatusPill" onclick="retryPendingSyncQueue()" title="Click to retry pending cloud sync" style="cursor:pointer;background:#00E676;color:#052E16;border:2px solid #16A34A;font-weight:900;padding:2px 9px;font-size:0.7rem;box-shadow:0 0 10px rgba(0,230,118,0.85);">Live</span>
           <span class="role-badge" id="roleHeaderBadge" style="background:#F8FAFC;color:#1A233A;padding:2px 7px;font-size:0.68rem;">Role</span>
           <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events" style="background:#D4A359;color:#1A233A;border-color:#FDE68A;padding:2px 7px;font-size:0.68rem;">Events</span>
           <button type="button" class="mail-notif-btn no-print" id="mailNotifBtn" onclick="state.page='messages';markAllMessagesRead();render();" title="Messages &amp; Notifications" style="width:26px;height:26px;font-size:0.8rem;">
@@ -4654,7 +4654,7 @@
       syncAllSchoolDataFromSupabase().then(async () => {
         if (canManageInvites()) await loadInviteCodes();
         const pill = document.getElementById('connStatusPill');
-        if (pill) { pill.textContent = 'Live'; pill.className = 'conn-pill'; }
+        if (pill) { pill.textContent = 'Live'; pill.className = 'conn-pill'; pill.style.background = '#00E676'; pill.style.color = '#052E16'; pill.style.border = '2px solid #16A34A'; pill.style.boxShadow = '0 0 10px rgba(0,230,118,0.85)'; }
         if (currentUser) render();
       });
       return;
@@ -4944,7 +4944,7 @@
   /* ===== ADMISSIONS & STUDENTS ===== */
   function renderAdmissions() {
     if (!canAdmit()) return `<div class="lock-banner">Access Denied: Only administrators can manage admissions.</div>`;
-    const sch = getSchool(), adm = schoolAdmissions(), lt = learnerTitle(sch), prim = isPrimary(sch);
+    const sch = getSchool(), admAll = schoolAdmissions(), adm = admAll.filter(x => x.status === 'Pending' || x.status === 'pending'), lt = learnerTitle(sch), prim = isPrimary(sch);
     const baseAdmList = state.admFilter === 'ALL' ? admAll : admAll.filter(a => a.status === state.admFilter || (state.admFilter === 'Admitted' && a.status === 'accepted') || (state.admFilter === 'Rejected' && a.status === 'rejected')); const filtered = [...baseAdmList].sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))).filter(a => matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone, a.status]));
     return `
       <div class="export-bar">
