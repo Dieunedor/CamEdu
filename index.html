@@ -1388,6 +1388,44 @@
       background: #F8FAFC !important;
     }
 
+
+    /* ===== v31 TIMETABLE HEADINGS & CONTRAST FIX ===== */
+    .tt-table th, .doc-table th, table thead th {
+      background: #1A233A !important;
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.5px;
+      text-shadow: none !important;
+    }
+    .tt-table th *, .doc-table th *, table thead th * {
+      color: #FFFFFF !important;
+    }
+    .more-hint-bubble {
+      animation: none !important;
+      top: auto !important;
+      position: fixed !important;
+      bottom: 58px !important;
+      right: 12px !important;
+    }
+    .more-hint-bubble::after {
+      display: none !important;
+    }
+    .rc-one-page {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      max-height: 277mm;
+      overflow: hidden;
+    }
+    @media print {
+      .rc-one-page {
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+      }
+      .rc-one-page:last-child {
+        page-break-after: auto !important;
+      }
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -1598,6 +1636,7 @@
             </select>
           </div>
           <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="text" id="pubDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
+          <div class="form-group"><label>Place of Birth</label><input type="text" id="pubPob" placeholder="Place of birth (e.g. Bamenda, Buea, Douala)" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label id="pubLvlLbl">Class / Level *</label><select id="pubLvl" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubCatWrap"><label>Section / Category *</label><select id="pubCat" onchange="syncPubSeries()"></select></div>
           <div class="form-group" id="pubSeriesWrap"><label>Series / Specialty *</label><select id="pubSeries" onchange="document.getElementById('pubCustomSeriesWrap').classList.toggle('hidden', this.value!=='OTHER_CUSTOM')"></select></div>
@@ -1844,11 +1883,11 @@
           <div class="locked-school-badge school-name-center" id="lockedSchoolBadge" style="background:#F8FAFC;color:#1A233A;border-color:#D4A359;font-family:Georgia,'Times New Roman',serif;font-weight:800;padding:3px 10px;font-size:0.78rem;">School</div>
         </div>
         <div class="topbar-greeting no-print" id="liveGreetingBar" style="width:100%;color:#FFFFFF;border-top:1px solid rgba(212,163,89,0.45);padding-top:3px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;text-align:left;font-size:0.74rem;line-height:1.2;">
-          <span id="liveGreetingText" style="color:#FDE68A;font-weight:700;font-style:italic;">Welcome User</span>
+          <span id="liveGreetingText" onclick="state.page='profile';render();" title="Open User Profile" style="cursor:pointer;color:#FDE68A;font-weight:700;font-style:italic;">Welcome User</span>
           <span id="pageTitle" style="color:#FFFFFF;font-weight:600;display:none;">Supporting Your Career</span>
-          <span id="liveDateTime" style="color:#F8FAFC;"></span>
+          <span id="liveDateTime" onclick="openReadOnlyCalendarModal()" title="View calendar & date (read-only)" style="cursor:pointer;color:#F8FAFC;text-decoration:underline;"></span>
           <span class="conn-pill" id="connStatusPill" onclick="retryPendingSyncQueue()" title="Click to retry pending cloud sync" style="cursor:pointer;background:#00E676;color:#052E16;border:2px solid #16A34A;font-weight:900;padding:2px 9px;font-size:0.7rem;box-shadow:0 0 10px rgba(0,230,118,0.85);">Live</span>
-          <span class="role-badge" id="roleHeaderBadge" style="background:#F8FAFC;color:#1A233A;padding:2px 7px;font-size:0.68rem;">Role</span>
+          <span class="role-badge" id="roleHeaderBadge" onclick="state.page='profile';render();" title="Open User Profile" style="cursor:pointer;background:#F8FAFC;color:#1A233A;padding:2px 7px;font-size:0.68rem;">Role</span>
           <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events" style="background:#D4A359;color:#1A233A;border-color:#FDE68A;padding:2px 7px;font-size:0.68rem;">Events</span>
           <button type="button" class="mail-notif-btn no-print" id="mailNotifBtn" onclick="state.page='messages';markAllMessagesRead();render();" title="Messages &amp; Notifications" style="width:26px;height:26px;font-size:0.8rem;">
             ✉️<span class="mail-notif-badge" id="mailUnreadBadge" style="display:none;">0</span>
@@ -2828,7 +2867,7 @@
     return out;
   }
   function canViewReportCards() {
-    return ['principal', 'vice_principal', 'headteacher', 'secretary', 'bursar', 'discipline', 'super_admin'].includes(state.role);
+    return ['principal', 'secretary', 'super_admin'].includes(state.role);
   }
 
   function getAllSchoolSubjects(schId = state.schoolId) { return [...new Set([...(isPrimary(getSchool(schId)) ? PRIMARY_ALL_SUBJECTS : SECONDARY_DEFAULT_SUBJECTS), ...(customSubjects[schId] || [])])]; }
@@ -3247,6 +3286,231 @@
   function toast(msg) { const t = document.getElementById('toastMsg'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = 'none', 3200); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
   function openPrivacyModal() { document.getElementById('privacyModal').classList.add('open'); }
+  
+  /* ===== v31 HELPERS: NUMBER-TO-WORDS, TEACHER SHORT NAME, CALENDAR, SUBMISSIONS, SEARCH HERE ===== */
+  let teacherSubmissions = store.get('ce58_teacher_submissions', []);
+
+  function numberToWordsSimple(num) {
+    const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten',
+      'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+    const n = Number(num);
+    if (isNaN(n)) return 'zero';
+    const parts = n.toFixed(2).replace(/\.?0+$/, '').split('.');
+    const intPart = Math.max(0, Math.min(20, parseInt(parts[0], 10) || 0));
+    const intWord = words[intPart] || String(intPart);
+    if (parts.length === 1 || !parts[1]) return intWord;
+    const decWords = parts[1].split('').map(d => words[parseInt(d, 10)] || d).join(' ');
+    return `${intWord} point ${decWords}`;
+  }
+
+  function formatTeacherShortName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'Staff';
+    if (parts.length === 1) return parts[0].slice(0, 6);
+    const first = parts[0].slice(0, 5);
+    const lastInit = parts[parts.length - 1].charAt(0).toUpperCase();
+    return (lastInit + first).slice(0, 6);
+  }
+
+  function getTeacherForSubjectOnReportCard(subjectName, classLevel) {
+    const slot = schoolTTSlots().find(sl =>
+      String(sl.subject || '').toLowerCase() === String(subjectName || '').toLowerCase() &&
+      (!classLevel || sl.level === classLevel)
+    );
+    if (slot && slot.teacher) return formatTeacherShortName(slot.teacher);
+    const entry = teacherRoster.find(t =>
+      t.schoolId === state.schoolId &&
+      Array.isArray(t.subjects) &&
+      t.subjects.some(sub => String(sub).toLowerCase() === String(subjectName || '').toLowerCase())
+    );
+    return entry && entry.name ? formatTeacherShortName(entry.name) : '—';
+  }
+
+  function openReadOnlyCalendarModal() {
+    const now = new Date();
+    const dStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    const tStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const monthName = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const bg = document.getElementById('eventModal');
+    if (!bg) return;
+    document.getElementById('eventModalBody').innerHTML = `
+      <div style="background:#e2e8f0;color:#475569;padding:14px;border-radius:10px;border:1.5px solid #94a3b8;opacity:0.82;pointer-events:none;user-select:none;">
+        <h3 style="margin:0 0 6px 0;color:#334155;">${esc(monthName)} (Read-Only)</h3>
+        <div class="form-group"><label>Current Date</label><input type="text" value="${escAttr(dStr)}" disabled style="background:#cbd5e1;color:#334155;" /></div>
+        <div class="form-group"><label>Current Time</label><input type="text" value="${escAttr(tStr)}" disabled style="background:#cbd5e1;color:#334155;" /></div>
+        <small style="display:block;text-align:center;">Date and time are locked by the system and cannot be altered.</small>
+      </div>
+      <div style="text-align:right;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button></div>
+    `;
+    bg.classList.add('open');
+  }
+
+  function routeTeacherSubmission(type, cls, summary, payload = {}) {
+    const rec = {
+      id: 'TSUB-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      schoolId: state.schoolId,
+      type,
+      classLevel: cls || '—',
+      teacherName: currentUser?.name || 'Teacher',
+      date: todayCM(),
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      summary: summary || '',
+      payload
+    };
+    teacherSubmissions.unshift(rec);
+    store.set('ce58_teacher_submissions', teacherSubmissions);
+    toast(`Submitted ${type} to Principal and Secretary / IT.`);
+  }
+
+  function canViewTeachersSubmissions() {
+    return ['principal', 'secretary', 'super_admin'].includes(state.role);
+  }
+
+  function renderTeachersSubmissions() {
+    if (!canViewTeachersSubmissions()) {
+      return '<div class="lock-banner">Access Denied: Only the Principal and Secretary / IT can view Teachers\' Submissions.</div>';
+    }
+    const list = teacherSubmissions.filter(x => !x.schoolId || x.schoolId === state.schoolId);
+    const q = (state.search && state.search.tsub) || '';
+    const filtered = list.filter(x => matchQuery(q, [x.type, x.teacherName, x.classLevel, x.date, x.summary]));
+    return `
+      <div class="card">
+        <h3>Teachers' Submissions (View Only)</h3>
+        <p style="font-size:0.82rem;color:#475569;margin-bottom:10px;">All submissions routed from teachers (Score Entry, Discipline Log, Lesson Reports, Syllabus Tracker, Sign-In/Out, and 14-Day Roll Call). Principal and Secretary / IT have view-only access.</p>
+        <div style="margin-bottom:10px;">
+          <input type="text" placeholder="Search by type, teacher, class, or date..." value="${escAttr(q)}" oninput="state.search.tsub=this.value;render();" style="width:100%;" />
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Date &amp; Time</th><th>Type of Submission</th><th>Teacher Name</th><th>Class</th><th>Summary / Details</th></tr></thead>
+            <tbody>
+              ${filtered.map(r => `<tr>
+                <td>${esc(r.date)}<br/><small>${esc(r.time || '')}</small></td>
+                <td><span class="badge badge-info">${esc(r.type)}</span></td>
+                <td><strong>${esc(r.teacherName)}</strong></td>
+                <td>${esc(r.classLevel)}</td>
+                <td>${esc(r.summary)}</td>
+              </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No teacher submissions received yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function isRollCall14DaySubmitDue() {
+    const subs = rollCallSubmissions.filter(r => r.schoolId === state.schoolId && (state.rollClass === 'ALL' || r.level === state.rollClass));
+    if (!subs.length) return true;
+    const latest = subs[0];
+    const dt = new Date(latest.date || todayISO());
+    const diffDays = Math.floor((Date.now() - dt.getTime()) / (86400 * 1000));
+    return diffDays >= 14;
+  }
+
+  function exportTeacherMarksCSV() {
+    const stu = schoolStudents().filter(s => state.scoreClass === 'ALL' || s.level === state.scoreClass);
+    const subj = state.scoreSubject || getAllSchoolSubjects()[0] || 'Mathematics';
+    const seqKey = 's' + state.scoreSeq;
+    const headers = ['ID', 'Student Name', 'Class', 'Subject', 'Sequence', 'Mark (/' + (Number(state.scoreMax) || 20) + ')', 'Coef'];
+    const rows = stu.map(s => {
+      const subObj = (s.subjects || []).find(x => x.name === subj) || { coef: 1 };
+      return [s.id, s.name, s.level, subj, state.scoreSeq, fmtMark(subObj[seqKey] ?? ''), subObj.coef || 1];
+    });
+    exportTableToCSV(headers, rows, `${subj}_Seq${state.scoreSeq}_Marks.csv`);
+  }
+
+  function bulkPrintReportCards() {
+    const sch = getSchool();
+    const stu = schoolStudents().filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
+    if (!stu.length) return toast('No students match this class filter.');
+    const sheets = stu.map(s => {
+      const avg20 = studentTermAverage(s, state.rcTerm), info = angloSaxonGrade(avg20);
+      const rowsHtml = (s.subjects || []).map(sub => {
+        const a = termAvgForSubject(sub, state.rcTerm), aVal = a === null ? 0 : a;
+        const g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(aVal);
+        const coef = Number(sub.coef || 1);
+        const tShort = getTeacherForSubjectOnReportCard(sub.name, s.level);
+        return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${esc(tShort)}</td><td style="text-align:center;">${coef}</td><td style="text-align:center;">${a === null ? '—' : aVal.toFixed(1)}</td><td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td><td style="text-align:center;">${g.grade}</td><td>${g.remark}</td></tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;">No subject scores yet.</td></tr>';
+      const inner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;margin-bottom:6px;">
+        <div><strong>Name:</strong> ${esc(s.name)}</div><div><strong>ID:</strong> ${esc(s.id)}</div>
+        <div><strong>Class:</strong> ${esc(s.level)}${s.series ? ' • ' + esc(s.series) : ''}${s.stream ? ' ' + esc(s.stream) : ''}</div><div><strong>Term:</strong> Term ${state.rcTerm}</div>
+      </div>
+      <table class="doc-table"><thead><tr><th>Subject</th><th>Teacher</th><th>Coef</th><th>Avg (/20)</th><th>Weighted</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div style="background:#f0f9ff;border:1px solid #cbd5e1;padding:5px 8px;font-size:9px;margin-top:4px;">
+        <strong>Average:</strong> ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average) &nbsp;|&nbsp;
+        <strong>GPA:</strong> ${info.gpa} (${esc(numberToWordsSimple(info.gpa))}) &nbsp;|&nbsp; <strong>Grade:</strong> ${info.grade}
+      </div>
+      <div style="font-size:7.8px;color:#991b1b;font-weight:700;text-align:center;margin-top:5px;">Any alteration or attempt to alter in this report card renders the document invalid</div>
+      <div class="sig-row"><div class="sig-box">Class Teacher</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
+      return `<div class="rc-one-page">${wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${state.rcTerm}`, inner, sch)}</div>`;
+    }).join('');
+    document.getElementById('docModalTitle').textContent = `Bulk Report Cards (${stu.length}) — ${state.rcClass}`;
+    document.getElementById('docModalBody').innerHTML = sheets;
+    _currentDocMeta = { fileName: `ReportCards_${state.rcClass}_Term${state.rcTerm}.pdf`, message: `Bulk Report Cards (${stu.length})`, phone: '' };
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  function openDashboardSearchHere() {
+    const isAdmin = ['principal', 'secretary', 'vice_principal', 'headteacher', 'super_admin'].includes(state.role);
+    const isTeacher = state.role === 'teacher';
+    if (!isAdmin && !isTeacher) return toast('Access restricted.');
+    const bg = document.getElementById('eventModal');
+    if (!bg) return;
+    document.getElementById('eventModalBody').innerHTML = `
+      <div>
+        <h3 style="margin:0 0 8px 0;">Search Here (${isAdmin ? 'Full School Directory' : 'Student Academic Lookup'})</h3>
+        <input type="text" id="dashSearchInput" placeholder="Type student, teacher, or admin name / ID..." style="width:100%;margin-bottom:10px;" oninput="runDashboardSearchHere(this.value)" />
+        <div id="dashSearchResults" style="max-height:360px;overflow-y:auto;"></div>
+        <div style="text-align:right;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button></div>
+      </div>`;
+    bg.classList.add('open');
+    setTimeout(() => document.getElementById('dashSearchInput')?.focus(), 60);
+  }
+
+  function runDashboardSearchHere(query) {
+    const out = document.getElementById('dashSearchResults');
+    if (!out) return;
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) { out.innerHTML = '<small style="color:#64748b;">Start typing a name or ID...</small>'; return; }
+    const isAdmin = ['principal', 'secretary', 'vice_principal', 'headteacher', 'super_admin'].includes(state.role);
+    const dash = '— — —';
+    const stuMatches = schoolStudents().filter(s => matchQuery(q, [s.id, s.name, s.level, s.series || '', s.stream || '']));
+    const staffMatches = isAdmin ? teacherRoster.filter(t => t.schoolId === state.schoolId && matchQuery(q, [t.idCode, t.name, t.email, t.phone, t.classLevel])) : [];
+    const html = [
+      ...stuMatches.map(s => {
+        const feePaid = isAdmin ? `${paidOf(s.id).toLocaleString()} XAF` : dash;
+        const feeOwed = isAdmin ? `${balOf(s).toLocaleString()} XAF` : dash;
+        const absences = Object.entries(attendance).filter(([k, v]) => k.startsWith(`${state.schoolId}::`) && k.endsWith(`::${s.id}`) && v === 'A').length;
+        const disc = discipline.filter(d => d.schoolId === state.schoolId && d.studentId === s.id).length;
+        const admMatch = admissions.find(a => a.schoolId === state.schoolId && a.name.toLowerCase() === s.name.toLowerCase()) || {};
+        const avg1 = studentTermAverage(s, '1').toFixed(2);
+        return `<div class="card" style="padding:10px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            ${renderUserAvatar(s.id, s.name, 42)}
+            <div><strong>${esc(s.name)}</strong> <span class="badge badge-info">Student</span><br/><small>Matricule: ${esc(s.id)} • ${esc(s.level)}${s.series ? ' • ' + esc(s.series) : ''}${s.stream ? ' ' + esc(s.stream) : ''}</small></div>
+          </div>
+          <div class="grid grid-2" style="font-size:0.78rem;gap:4px;">
+            <div><strong>Date of Admission:</strong> ${isAdmin ? esc(formatDateCM(admMatch.date || '')) : dash}</div>
+            <div><strong>Date of Birth:</strong> ${isAdmin ? esc(formatDateCM(admMatch.dob || '')) : dash}</div>
+            <div><strong>Place of Birth:</strong> ${isAdmin ? esc(admMatch.pob || '—') : dash}</div>
+            <div><strong>Parent / Guardian:</strong> ${isAdmin ? esc(s.guardian || '—') : dash}</div>
+            <div><strong>Guardian Contact:</strong> ${isAdmin ? esc(s.guardianPhone || '—') : dash}</div>
+            <div><strong>Fees Paid:</strong> ${feePaid}</div>
+            <div><strong>Fees Owed:</strong> ${feeOwed}</div>
+            <div><strong>Absences:</strong> ${absences}</div>
+            <div><strong>Discipline Records:</strong> ${disc}</div>
+            <div><strong>Term 1 Avg / GPA:</strong> ${isAdmin ? `${avg1}/20 (${angloSaxonGrade(avg1).gpa})` : dash}</div>
+          </div>
+        </div>`;
+      }),
+      ...staffMatches.map(t => `<div class="card" style="padding:10px;margin-bottom:8px;">
+        <strong>${esc(t.name)}</strong> <span class="badge badge-ok">Staff / Teacher</span><br/>
+        <small>ID: ${esc(t.idCode || '—')} • Phone: ${esc(t.phone || '—')} • Email: ${esc(t.email || '—')} • Class: ${esc(t.classLevel || '—')}</small>
+      </div>`)
+    ].join('');
+    out.innerHTML = html || '<p style="font-size:0.82rem;color:#64748b;">No matching records found.</p>';
+  }
+
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
     store.set('ce52p_att', attendance); store.set('ce52p_disc', discipline); store.set('ce52p_ann', announcements);
@@ -3403,7 +3667,7 @@
     const sch = getSchool(), lt = learnerTitle(sch), avg20 = studentTermAverage(s, term), info = angloSaxonGrade(avg20);
     const rowsHtml = (s.subjects || []).map(sub => { const a = termAvgForSubject(sub, term), aVal = a === null ? 0 : a, g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(aVal), coef = Number(sub.coef || 1); return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${coef}</td><td style="text-align:center;">${a === null ? 'Missing' : aVal.toFixed(1) + ' / 20'}</td><td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No subject scores recorded yet for Term ${term}.</td></tr>`;
     const specSeriesLabel = [s.level, s.stream].filter(Boolean).join(' — ');
-    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:28%;white-space:normal;">Subject</th><th style="width:9%;white-space:normal;">Coef</th><th style="width:17%;white-space:normal;">Term ${term} Avg (/20)</th><th style="width:14%;white-space:normal;">Weighted</th><th style="width:11%;white-space:normal;">Grade</th><th style="width:21%;white-space:normal;">Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div style="display:flex;justify-content:space-between;background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;"><span>Term Average: ${avg20.toFixed(2)} / 20</span><span>Grade: ${info.grade} (GPA ${info.gpa})</span><span>Remark: ${info.remark}</span></div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
+    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:28%;white-space:normal;">Subject</th><th style="width:9%;white-space:normal;">Coef</th><th style="width:17%;white-space:normal;">Term ${term} Avg (/20)</th><th style="width:14%;white-space:normal;">Weighted</th><th style="width:11%;white-space:normal;">Grade</th><th style="width:21%;white-space:normal;">Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div style="display:flex;justify-content:space-between;background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;"><span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span><span>Grade: ${info.grade} (GPA ${info.gpa} — ${esc(numberToWordsSimple(info.gpa))})</span><span>Remark: ${info.remark}</span></div><div style="font-size:8px;color:#991b1b;font-weight:700;text-align:center;margin:4px 0;">Any alteration or attempt to alter in this report card renders the document invalid</div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
     document.getElementById('docModalTitle').textContent = `Report Card — ${s.name} (Term ${term})`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${term}`, body, sch);
     _currentDocMeta = { fileName: `ReportCard_${s.name}_Term${term}.pdf`, message: `Official Term ${term} Report Card for ${s.name} (${s.level}) — Average: ${avg20.toFixed(2)}/20 (${info.grade})`, phone: s.guardianPhone || '' };
@@ -3933,7 +4197,7 @@
       }
       const payload = {
         ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name: fullName,
-        sex: document.getElementById('pubSex').value, dob: parseDDMMYYYYToISO(document.getElementById('pubDob').value),
+        sex: document.getElementById('pubSex').value, dob: parseDDMMYYYYToISO(document.getElementById('pubDob').value), pob: titleCaseName(document.getElementById('pubPob')?.value || ''),
         level: lvl, category: prim ? '' : document.getElementById('pubCat').value,
         stream: prim ? '' : (pubSeriesVal === 'OTHER_CUSTOM' ? pubCustomSeriesVal : pubSeriesVal), guardian: titleCaseName(document.getElementById('pubGuard').value),
         phone: phCheck.phone, documents: docAttachments, routedTo: ['Principal', 'Vice Principal', 'Head Teacher', 'Secretary / IT'],
@@ -4738,6 +5002,7 @@
       { id: 'fees', label: 'Fees & Receipts', show: canViewFeesPage(), mobileKeep: false },
       { id: 'payroll', label: 'Staff & Payroll', show: canViewPayrollTab(), mobileKeep: false },
       { id: 'invites', label: 'Invite Codes', show: canManageInvites(), mobileKeep: false },
+      { id: 'teachersubs', label: "Teachers' Submissions", show: canViewTeachersSubmissions(), mobileKeep: false },
       { id: 'profile', label: 'User Profile', mobileKeep: false },
       { id: 'more', label: 'More', mobileKeep: true, short: 'More' }
     ];
@@ -4874,6 +5139,7 @@
       fees: renderFees,
       payroll: renderPayroll,
       invites: renderInviteCodes,
+      teachersubs: renderTeachersSubmissions,
       messages: renderMessages,
       profile: renderUserProfile,
       
@@ -4924,6 +5190,7 @@
       <div class="grid grid-2">
         <div class="card">
           <h3>Quick Actions</h3>
+          ${(['principal','secretary','vice_principal','headteacher','super_admin','teacher'].includes(state.role)) ? `<button type="button" class="btn btn-primary btn-sm" style="margin-bottom:8px;" onclick="openDashboardSearchHere()">Search Here</button>` : ''}
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             ${canAdmit() ? `<button type="button" class="btn btn-primary btn-sm" onclick="state.page='admissions';render();">Admissions</button>` : ''}
             ${canManageTeacherApps() ? `<button type="button" class="btn btn-emerald btn-sm" onclick="state.page='teacherapps';render();">Teacher Applications</button>` : ''}
@@ -4969,6 +5236,7 @@
               <div class="form-group"><label>Middle Name</label><input type="text" id="admAppMid" onblur="this.value=titleCaseName(this.value)" /></div>
               <div class="form-group"><label>Sex *</label><select id="admAppSex"><option>Male</option><option>Female</option></select></div>
               <div class="form-group"><label>Date of Birth (DD/MM/YYYY)</label><input type="text" id="admAppDob" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
+              <div class="form-group"><label>Place of Birth</label><input type="text" id="admAppPob" placeholder="Place of birth" onblur="this.value=titleCaseName(this.value)" /></div>
               <div class="form-group"><label>Class / Level *</label><select id="admAppLvl">${(prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c => `<option>${c}</option>`).join('')}</select></div>
               ${!prim ? `<div class="form-group"><label>Series / Specialty</label><input type="text" id="admAppStream" placeholder="e.g. Science, Arts, A1, Accounting" /></div>` : ''}
               <div class="form-group"><label>Parent / Guardian Name *</label><input type="text" id="admAppGuard" required onblur="this.value=titleCaseName(this.value)" /></div>
@@ -5154,7 +5422,7 @@
     const rec = {
       ref, schoolId: sch.id, schoolName: sch.name, schoolCode: sch.code || '', name,
       sex: document.getElementById('admAppSex').value,
-      dob: parseDDMMYYYYToISO(document.getElementById('admAppDob').value),
+      dob: parseDDMMYYYYToISO(document.getElementById('admAppDob').value), pob: titleCaseName(document.getElementById('admAppPob')?.value || ''),
       level, category: '', stream,
       guardian: titleCaseName(document.getElementById('admAppGuard').value),
       phone: ph.phone, documents: docs, status: 'pending', date: todayISO()
@@ -5468,6 +5736,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="window.CamEduV58?.restoreLatestSnapshot()">Undo</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Review / Audit Marks</button>
           <button type="button" class="btn btn-emerald btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Save &amp; Submit Marks</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportTeacherMarksCSV()">Print / Download CSV Marks</button>
           <label class="btn btn-outline btn-sm" style="cursor:pointer;">Load Class CSV / Marks Sheet<input type="file" accept=".csv,.txt" class="hidden" onchange="importClassMarksCSV(this.files?.[0], '${escJs(state.scoreClass)}', '${escJs(state.scoreSubject)}', '${seqKey}');this.value='';" /></label>
         </div>
         ${isScoreLocked ? `<div class="lock-banner">Scores for ${esc(state.scoreClass)} — Sequence ${state.scoreSeq} are locked.</div>` : ''}
@@ -5498,7 +5767,19 @@
     let sub = s.subjects.find(x => x.name === subjectName);
     if (!sub) { sub = { name: subjectName, coef: 1 }; s.subjects.push(sub); }
     const _maxLim = Number(state.scoreMax) || 20;
-    sub[seqKey] = rawVal === '' ? null : Math.max(0, Math.min(_maxLim, Number(rawVal)));
+    const prevVal = sub[seqKey];
+    const nextVal = rawVal === '' ? null : Math.max(0, Math.min(_maxLim, Number(rawVal)));
+    if (prevVal !== null && prevVal !== undefined && prevVal !== '' && prevVal !== nextVal) {
+      const reason = window.prompt(`Score changed from ${fmtMark(prevVal)} to ${fmtMark(nextVal)} for ${s.name}. Required: Enter reason for this score change:`);
+      if (!reason || !reason.trim()) {
+        toast('Reason required to change an existing score. Change cancelled.');
+        render();
+        return;
+      }
+      logAuditEvent('SCORE_CHANGED', `${s.name} (${s.level}) ${subjectName} ${seqKey}: ${fmtMark(prevVal)} -> ${fmtMark(nextVal)} | Reason: ${reason.trim()}`);
+      routeTeacherSubmission('Score Change', s.level, `${s.name} ${subjectName} ${seqKey}: ${fmtMark(prevVal)} -> ${fmtMark(nextVal)} (Reason: ${reason.trim()})`);
+    }
+    sub[seqKey] = nextVal;
     saveAll();
     const stuUpdate = { id: s.id, subjects: s.subjects };
     if (!navigator.onLine) {
@@ -5535,7 +5816,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
           <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c => `<option value="${escAttr(c)}" ${state.rcClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm === '1' ? 'selected' : ''}>Term 1</option><option value="2" ${state.rcTerm === '2' ? 'selected' : ''}>Term 2</option><option value="3" ${state.rcTerm === '3' ? 'selected' : ''}>Term 3</option></select>
-          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print View</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="bulkPrintReportCards()">Bulk Print / Download</button>
         </div>
         <div class="table-scroll">
         <table>
@@ -5582,9 +5863,9 @@
         <div class="card">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
             <input type="text" value="${formatDateCM(state.rollDate)}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" onchange="const iso=parseDDMMYYYYToISO(this.value);if(iso){state.rollDate=iso;render();}" />
-            <select onchange="state.rollClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c => `<option value="${escAttr(c)}" ${state.rollClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+            <select onchange="state.rollClass=this.value;render();">${state.role==='teacher' ? '' : '<option value="ALL">All Classes</option>'}${classes.map(c => `<option value="${escAttr(c)}" ${state.rollClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
             <button type="button" class="btn btn-emerald btn-sm" onclick="window.CamEduV58?.markAllPresent('${escJs(state.rollClass)}')">Mark All Present</button>
-            ${activeCls ? `<button type="button" class="btn btn-primary btn-sm" onclick="sendTodayAttendanceToPrincipal('${escJs(activeCls)}')">Send Today's Attendance</button> <button type="button" class="btn btn-outline btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeCls)}')">Submit 14-Day Roll Call</button>` : ''}
+            ${activeCls && (state.role !== 'teacher' || isRollCall14DaySubmitDue()) ? `<button type="button" class="btn btn-primary btn-sm" onclick="submitBiWeeklyRollCall('${escJs(activeCls)}');routeTeacherSubmission('14-Day Roll Call','${escJs(activeCls)}','Consolidated 14-day attendance submitted');">Submit 14-Day Roll Call</button>` : (state.role==='teacher' ? '<span class="badge badge-info">14-Day Submit Unlocks Every 14 Days</span>' : '')}
           </div>
           <div class="table-scroll">
           <table>
