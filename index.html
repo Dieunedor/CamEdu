@@ -2622,6 +2622,115 @@
   const MONTH_SHORT_TC = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
   let customSubclasses = store.get('ce57_subclasses', {});
   
+  
+  const ANGLOPHONE_LEVEL_CATEGORIES = {
+    'Daycare': ['Early Childhood'],
+    'Pre-Nursery': ['Early Childhood'],
+    'Nursery 1': ['Early Childhood'],
+    'Nursery 2': ['Early Childhood'],
+    'Class 1': ['Primary Education (MINEDUB)'],
+    'Class 2': ['Primary Education (MINEDUB)'],
+    'Class 3': ['Primary Education (MINEDUB)'],
+    'Class 4': ['Primary Education (MINEDUB)'],
+    'Class 5': ['Primary Education (MINEDUB)'],
+    'Class 6': ['Primary Education (MINEDUB)'],
+    'Form 1': ['General Education (GCE O/L)'],
+    'Form 2': ['General Education (GCE O/L)'],
+    'Form 3': ['General Education (GCE O/L)'],
+    'Form 4': ['General Education — Science', 'General Education — Arts', 'Commercial Orientation', 'Technical / Industrial'],
+    'Form 5': ['General Education — Science', 'General Education — Arts', 'Commercial Orientation', 'Technical / Industrial'],
+    'Lower Sixth': ['Science (GCE A/L)', 'Arts (GCE A/L)', 'Commercial / TVEE', 'Technical / Industrial'],
+    'Upper Sixth': ['Science (GCE A/L)', 'Arts (GCE A/L)', 'Commercial / TVEE', 'Technical / Industrial'],
+    'Year 1 (Technical / CAP)': ['Technical & Industrial (CAP / TVEE)'],
+    'Year 2 (Technical / CAP)': ['Technical & Industrial (CAP / TVEE)'],
+    'Year 3 (Technical / CAP)': ['Technical & Industrial (CAP / TVEE)'],
+    'Year 4 (Technical / CAP)': ['Technical & Industrial (CAP / TVEE)'],
+    'Probatoire / Lower Sixth Tech': ['Technical & Industrial (TVEE)', 'Commercial Specialties (TVEE)'],
+    'Baccalauréat / Upper Sixth Tech': ['Technical & Industrial (TVEE)', 'Commercial Specialties (TVEE)']
+  };
+  const ANGLOPHONE_CATEGORY_SPECIALTIES = {
+    'Early Childhood': ['Standard'],
+    'Primary Education (MINEDUB)': ['Standard Bilingual'],
+    'General Education (GCE O/L)': ['General Core'],
+    'General Education — Science': ['Science Track (Maths, Physics, Chemistry, Biology)'],
+    'General Education — Arts': ['Arts Track (Literature, History, Geography, Economics)'],
+    'Commercial Orientation': ['Commercial Track (Accounting, Commerce, Economics)'],
+    'Technical / Industrial': ['F1 Mechanics', 'F2 Electronics', 'F3 Electricity', 'F4 Building Construction', 'CAP Woodwork', 'CAP Auto'],
+    'Science (GCE A/L)': ['S1', 'S2', 'S3', 'S4', 'S5'],
+    'Arts (GCE A/L)': ['A1', 'A2', 'A3', 'A4', 'A5'],
+    'Commercial / TVEE': ['G1 (Secretariat)', 'G2 (Accounting)', 'G3 (Marketing)', 'Banking & Finance'],
+    'Technical / Industrial (CAP / TVEE)': ['F1 Mechanics', 'F2 Electronics', 'F3 Electricity', 'F4 Civil Engineering', 'CAP Auto', 'CAP Plumbing', 'CAP Welding'],
+    'Technical & Industrial (TVEE)': ['F1', 'F2', 'F3', 'F4', 'IT / Software'],
+    'Commercial Specialties (TVEE)': ['G1', 'G2', 'G3', 'BF']
+  };
+  function getCategoriesForLevel(level) {
+    const base = ANGLOPHONE_LEVEL_CATEGORIES[level] || ['General Education (GCE O/L)', 'Science (GCE A/L)', 'Arts (GCE A/L)', 'Commercial / TVEE', 'Technical & Industrial (CAP / TVEE)'];
+    const custom = (getSchoolCatalog().categoriesByLevel && getSchoolCatalog().categoriesByLevel[level]) || [];
+    return [...new Set([...base, ...custom])];
+  }
+  function getSpecialtiesForCategory(cat) {
+    const base = ANGLOPHONE_CATEGORY_SPECIALTIES[cat] || [];
+    const extra = getSchoolCatalog().seriesSpecialties || [];
+    return [...new Set([...base, ...extra])];
+  }
+  function canCustomizeCatalogV28() {
+    return state.role && !['student', 'parent'].includes(state.role);
+  }
+  function canManuallyAddMissingStudent() {
+    return ['principal', 'secretary', 'super_admin'].includes(state.role);
+  }
+  function addCustomCatalogItem(kind, value, levelOrCat = '') {
+    if (!canCustomizeCatalogV28()) return toast('Only staff (excluding students and parents) can customize catalog items.');
+    const val = String(value || '').trim();
+    if (!val) return;
+    const cat = getSchoolCatalog();
+    if (kind === 'class' && !cat.classes.includes(val)) cat.classes.push(val);
+    if (kind === 'series' && !cat.seriesSpecialties.includes(val)) cat.seriesSpecialties.push(val);
+    if (kind === 'subclass' && !cat.subclasses.includes(val)) cat.subclasses.push(val);
+    if (kind === 'category' && levelOrCat) {
+      cat.categoriesByLevel = cat.categoriesByLevel || {};
+      cat.categoriesByLevel[levelOrCat] = [...new Set([...(cat.categoriesByLevel[levelOrCat] || []), val])];
+    }
+    saveSchoolCatalog(state.schoolId, cat);
+    toast('Submitted successfully. Thank you for using CamEdu.');
+    render();
+  }
+  function manuallyAddMissingStudentAnywhere(name, level, series, arm, guardian, phone) {
+    if (!canManuallyAddMissingStudent()) return toast('Only the Principal and Secretary / IT can manually add missing students.');
+    const cleanName = titleCaseName(name);
+    if (!cleanName) return toast('Please enter the student name.');
+    const lvl = (level || getSchoolCatalog().classes[0] || 'Form 1').trim();
+    const ser = (series || '').trim();
+    const sub = (arm || (getSchoolCatalog().subclasses[0] || 'A')).trim();
+    const prefix = isPrimary() ? 'PU-' : 'ST-';
+    const stuObj = {
+      id: prefix + Math.floor(10000 + Math.random() * 89999),
+      schoolId: state.schoolId,
+      name: cleanName,
+      sex: '',
+      level: lvl,
+      series: ser,
+      stream: sub,
+      guardian: titleCaseName(guardian || ''),
+      guardianPhone: normalizeCameroonPhone(phone || ''),
+      expectedFee: totalStandardFee(),
+      feeBreakdown: { ...getFeeStandards() },
+      subjects: []
+    };
+    students.unshift(stuObj);
+    saveAll();
+    if (sb) {
+      sb.from('students').upsert([{
+        id: stuObj.id, school_id: stuObj.schoolId, name: stuObj.name, sex: stuObj.sex,
+        level: stuObj.level, stream: stuObj.stream, guardian_name: stuObj.guardian,
+        guardian_phone: stuObj.guardianPhone, expected_fee: stuObj.expectedFee,
+        fee_breakdown: stuObj.feeBreakdown, subjects: stuObj.subjects
+      }]).then(() => {});
+    }
+    toast('Submitted successfully. Thank you for using CamEdu.');
+    render();
+  }
+
   const ANGLOPHONE_DEFAULT_CLASSES = [
     'Nursery 1', 'Nursery 2',
     'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6',
@@ -2661,7 +2770,7 @@
     }
   }
   function canCustomizeCatalog() {
-    return ['principal', 'secretary', 'headteacher', 'vice_principal', 'super_admin'].includes(state.role);
+    return canCustomizeCatalogV28();
   }
   function promptCustomizeCatalog() {
     if (!canCustomizeCatalog()) return toast('Only Principal or Secretary / IT can customize classes, series, specialties, and subclasses.');
@@ -3684,16 +3793,31 @@
     document.getElementById('pubLastLbl').textContent = prim ? 'Pupil Last Name *' : 'Student Last Name *';
     document.getElementById('pubMiddleLbl').textContent = prim ? 'Pupil Middle Name' : 'Student Middle Name';
     document.getElementById('pubLvlLbl').textContent = prim ? 'Class (Daycare – Class 6) *' : 'Level *';
-    document.getElementById('pubLvl').innerHTML = (prim ? PRIMARY_CLASSES : SECONDARY_LEVELS).map(c => `<option>${c}</option>`).join('');
-    document.getElementById('pubCatWrap').classList.toggle('hidden', prim);
-    document.getElementById('pubSeriesWrap').classList.toggle('hidden', prim);
+    const allLevels = getSchoolCatalog(val).classes || (prim ? PRIMARY_CLASSES : SECONDARY_LEVELS);
+    document.getElementById('pubLvl').innerHTML = allLevels.map(c => `<option>${esc(c)}</option>`).join('');
+    document.getElementById('pubLvl').onchange = () => { syncPubCategories(); };
+    document.getElementById('pubCatWrap').classList.remove('hidden');
+    document.getElementById('pubSeriesWrap').classList.remove('hidden');
     document.getElementById('pubCustomSeriesWrap').classList.add('hidden');
     document.getElementById('pubSecQuestions').classList.toggle('hidden', prim);
-    if (!prim) { document.getElementById('pubCat').innerHTML = Object.keys(SECONDARY_CATS).map(k => `<option>${k}</option>`).join(''); syncPubSeries(); }
+    syncPubCategories();
+  }
+  function syncPubCategories() {
+    const lvl = document.getElementById('pubLvl')?.value || 'Form 1';
+    const cats = getCategoriesForLevel(lvl);
+    const catSel = document.getElementById('pubCat');
+    if (catSel) {
+      catSel.innerHTML = cats.map(k => `<option value="${escAttr(k)}">${esc(k)}</option>`).join('') + `<option value="OTHER_CUSTOM">Other / Specify Section...</option>`;
+    }
+    syncPubSeries();
   }
   function syncPubSeries() {
-    const c = document.getElementById('pubCat')?.value, schId = document.getElementById('pubSchoolSel')?.value, _rawCust = (schId && customSeries[schId]) ? customSeries[schId] : []; const customs = Array.isArray(_rawCust) ? _rawCust : [];
-    if (c) document.getElementById('pubSeries').innerHTML = [...(SECONDARY_CATS[c] || []), ...customs].map(x => `<option value="${escAttr(x)}">${esc(x)}</option>`).join('') + `<option value="OTHER_CUSTOM">Other / Specify Custom Series...</option>`;
+    const c = document.getElementById('pubCat')?.value || '';
+    const specs = getSpecialtiesForCategory(c);
+    const serSel = document.getElementById('pubSeries');
+    if (serSel) {
+      serSel.innerHTML = specs.map(x => `<option value="${escAttr(x)}">${esc(x)}</option>`).join('') + `<option value="OTHER_CUSTOM">Other / Specify Custom Series...</option>`;
+    }
   }
 
   let pubAdmFails = 0;
@@ -5044,6 +5168,25 @@
         ${isStaff() ? `<button type="button" class="tab-btn tab-rose ${state.acadTab === 'analytics' ? 'active' : ''}" onclick="state.acadTab='analytics';render();">GCE / Subject Analytics</button>` : ''}
       </div>
       ${state.acadTab === 'classlists' ? `
+      ${canManuallyAddMissingStudent() ? `
+        <details class="panel" style="margin-bottom:12px;">
+          <summary>Manually Add Missing Student (Principal &amp; Secretary / IT Only)</summary>
+          <div class="card" style="margin-top:8px;">
+            <form onsubmit="event.preventDefault(); manuallyAddMissingStudentAnywhere(document.getElementById('manStuName').value, document.getElementById('manStuLvl').value, document.getElementById('manStuSer').value, document.getElementById('manStuArm').value, document.getElementById('manStuGuard').value, document.getElementById('manStuPhone').value); this.reset();">
+              <div class="grid grid-3">
+                <div class="form-group"><label>Full Name *</label><input type="text" id="manStuName" required placeholder="e.g. Ndifor Faith" /></div>
+                <div class="form-group"><label>Class / Level *</label><select id="manStuLvl">${getSchoolCatalog().classes.map(c => `<option value="${escAttr(c)}">${esc(c)}</option>`).join('')}</select></div>
+                <div class="form-group"><label>Series / Specialty (or Specify)</label><input type="text" id="manStuSer" list="manSeriesList" placeholder="Select or type series/specialty" /><datalist id="manSeriesList">${getSchoolCatalog().seriesSpecialties.map(sp => `<option value="${escAttr(sp)}"></option>`).join('')}</datalist></div>
+                <div class="form-group"><label>Subclass / Arm</label><input type="text" id="manStuArm" list="manArmList" value="${escAttr(getSchoolCatalog().subclasses[0] || 'A')}" /><datalist id="manArmList">${getSchoolCatalog().subclasses.map(a => `<option value="${escAttr(a)}"></option>`).join('')}</datalist></div>
+                <div class="form-group"><label>Guardian Name</label><input type="text" id="manStuGuard" placeholder="Optional" /></div>
+                <div class="form-group"><label>Guardian Phone</label><input type="text" id="manStuPhone" placeholder="+2376..." /></div>
+              </div>
+              <button type="submit" class="btn btn-emerald btn-sm">Add &amp; Cross-Populate Student</button>
+            </form>
+          </div>
+        </details>
+      ` : ''}
+
         <div class="card">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <input type="text" placeholder="Search ${learnerTitle(sch).toLowerCase()}..." value="${escAttr(state.search.cls)}" oninput="state.search.cls=this.value;render();" style="flex:1;min-width:160px;" />
@@ -5492,9 +5635,10 @@
       ${state.feesTab === 'collect' && canCollectFees() ? `
         <div class="card">
           <h3>Record Fee Payment</h3>
+          <div style="margin-bottom:8px;"><input type="text" placeholder="Search student by name, ID, class, series, or arm..." value="${escAttr(state.search.fees || '')}" oninput="state.search.fees=this.value;render();" /></div>
           <form onsubmit="recordFeePayment(event)">
             <div class="grid grid-3">
-              <div class="form-group"><label>${learnerTitle(sch)} *</label><select id="payStu" required>${stu.map(s => `<option value="${escAttr(s.id)}">${esc(s.name)} (${esc(s.level)}) — Bal: ${balOf(s).toLocaleString()} XAF</option>`).join('')}</select></div>
+              <div class="form-group"><label>${learnerTitle(sch)} *</label><select id="payStu" required>${stu.filter(s => matchQuery(state.search.fees || '', [s.id, s.name, s.level, s.series || '', s.stream || ''])).map(s => `<option value="${escAttr(s.id)}">${esc(s.name)} (${esc(s.level)}${s.stream ? ' ' + esc(s.stream) : ''}) — Bal: ${balOf(s).toLocaleString()} XAF</option>`).join('')}</select></div>
               <div class="form-group"><label>Fee Component *</label><select id="payType">${FEE_TYPES.map(ft => `<option>${ft}</option>`).join('')}</select></div>
               <div class="form-group"><label>Amount (XAF) *</label><input type="number" id="payAmt" required min="100" value="10000" /></div>
               <div class="form-group"><label>Payment Method</label><select id="payMethod"><option>Cash</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option></select></div>
@@ -5513,6 +5657,7 @@
         </div>` : state.feesTab === 'balances' ? `
         <div class="card">
           <h3>Student Fee Balances, Tranches &amp; Scholarships</h3>
+          <div style="margin-bottom:8px;"><input type="text" placeholder="Search student balance by name, ID, class, arm..." value="${escAttr(state.search.bal || '')}" oninput="state.search.bal=this.value;render();" /></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <span class="badge badge-info">1st Tranche: ${getFeeTranches()[0].pct}%</span>
             <span class="badge badge-info">2nd Tranche: ${getFeeTranches()[1].pct}%</span>
@@ -5520,7 +5665,7 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Class','Standard Fee','Discount','Effective Fee','Paid','Balance'], schoolStudents().map(s=>[s.id,s.name,s.level,totalStandardFee(),getStudentDiscount(s.id),effectiveFeeOf(s),paidOf(s.id),balOf(s)]), 'CamEdu_Fee_Balances.csv')">Export CSV</button>
           </div>
           <div class="table-scroll">
-          <table><thead><tr><th>Name</th><th>Class</th><th>Effective Fee</th><th>Discount</th><th>Paid</th><th>Balance</th><th>Tranche Status</th>${canCollectFees() ? '<th>Action</th>' : ''}</tr></thead><tbody>${stu.map(s => {
+          <table><thead><tr><th>Name</th><th>Class</th><th>Effective Fee</th><th>Discount</th><th>Paid</th><th>Balance</th><th>Tranche Status</th>${canCollectFees() ? '<th>Action</th>' : ''}</tr></thead><tbody>${stu.filter(s => matchQuery(state.search.bal || '', [s.id, s.name, s.level, s.series || '', s.stream || ''])).map(s => {
             const disc = getStudentDiscount(s.id);
             const eff = effectiveFeeOf(s);
             const paid = paidOf(s.id);
@@ -5543,8 +5688,9 @@
         </div>` : `
         <div class="card">
           <h3>Receipts Ledger</h3>
+          <div style="margin-bottom:8px;"><input type="text" placeholder="Search receipt #, student, class, method..." value="${escAttr(state.search.fees || '')}" oninput="state.search.fees=this.value;render();" /></div>
           <div class="table-scroll">
-          <table><thead><tr><th>Receipt #</th><th>Date</th><th>Name</th><th>Fee Type</th><th>Amount</th><th>Method</th><th>Actions</th></tr></thead><tbody>${schLedger.map(r => `<tr><td><span class="code-mono">${esc(r.receiptNo)}</span></td><td>${formatDateCM(r.date)}</td><td><strong>${esc(r.name)}</strong> (${esc(r.level)})</td><td>${esc(r.feeType)}</td><td style="color:#0d9488;font-weight:800;">${Number(r.amount).toLocaleString()} XAF</td><td>${esc(r.method)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">View</button> <button type="button" class="btn btn-primary btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">Share</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No fee payments recorded yet.</td></tr>'}</tbody></table>
+          <table><thead><tr><th>Receipt #</th><th>Date</th><th>Name</th><th>Fee Type</th><th>Amount</th><th>Method</th><th>Actions</th></tr></thead><tbody>${schLedger.filter(r => matchQuery(state.search.fees || '', [r.receiptNo, r.name, r.level, r.feeType, r.method])).map(r => `<tr><td><span class="code-mono">${esc(r.receiptNo)}</span></td><td>${formatDateCM(r.date)}</td><td><strong>${esc(r.name)}</strong> (${esc(r.level)})</td><td>${esc(r.feeType)}</td><td style="color:#0d9488;font-weight:800;">${Number(r.amount).toLocaleString()} XAF</td><td>${esc(r.method)}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="openReceiptModal('${escJs(r.receiptNo)}')">View</button> <button type="button" class="btn btn-primary btn-sm" onclick="shareReceipt('${escJs(r.receiptNo)}')">Share</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No fee payments recorded yet.</td></tr>'}</tbody></table>
           </div>
         </div>`}`;
   }
