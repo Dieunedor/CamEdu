@@ -2621,6 +2621,72 @@
   }
   const MONTH_SHORT_TC = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sept','Oct','Nov','Dec'];
   let customSubclasses = store.get('ce57_subclasses', {});
+  
+  const ANGLOPHONE_DEFAULT_CLASSES = [
+    'Nursery 1', 'Nursery 2',
+    'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6',
+    'Form 1', 'Form 2', 'Form 3', 'Form 4', 'Form 5',
+    'Lower Sixth', 'Upper Sixth'
+  ];
+  const ANGLOPHONE_DEFAULT_SERIES_SPECIALTIES = [
+    'General — Arts', 'General — Science',
+    'A1', 'A2', 'A3', 'A4', 'A5',
+    'S1', 'S2', 'S3', 'S4', 'S5',
+    'Commercial — G1 (Secretariat)', 'Commercial — G2 (Accounting)', 'Commercial — G3 (Marketing)',
+    'Technical — F1 (Mechanics)', 'Technical — F2 (Electronics)', 'Technical — F3 (Electricity)', 'Technical — F4 (Building Construction)',
+    'CAP / Craft'
+  ];
+  let customSchoolCatalog = store.get('ce58_anglophone_catalog', {});
+  function getSchoolCatalog(schId = state.schoolId) {
+    if (!customSchoolCatalog[schId]) {
+      customSchoolCatalog[schId] = {
+        classes: [...ANGLOPHONE_DEFAULT_CLASSES],
+        seriesSpecialties: [...ANGLOPHONE_DEFAULT_SERIES_SPECIALTIES],
+        subclasses: ['A', 'B', 'C', 'D']
+      };
+    }
+    return customSchoolCatalog[schId];
+  }
+  function saveSchoolCatalog(schId, cat) {
+    customSchoolCatalog[schId] = cat;
+    customSubclasses[schId] = cat.subclasses;
+    store.set('ce58_anglophone_catalog', customSchoolCatalog);
+    store.set('ce57_subclasses', customSubclasses);
+    if (sb && schId) {
+      sb.from('school_custom_config').upsert([{
+        school_id: schId,
+        custom_subjects: customSubjects[schId] || [],
+        custom_series: cat
+      }]).then(() => {});
+    }
+  }
+  function canCustomizeCatalog() {
+    return ['principal', 'secretary', 'headteacher', 'vice_principal', 'super_admin'].includes(state.role);
+  }
+  function promptCustomizeCatalog() {
+    if (!canCustomizeCatalog()) return toast('Only Principal or Secretary / IT can customize classes, series, specialties, and subclasses.');
+    const cat = getSchoolCatalog();
+    uiPrompt('Classes (comma-separated, Cameroon Anglophone default):', cat.classes.join(', '), 'Customize Classes', 'Next').then(clsVal => {
+      if (clsVal === null) return;
+      const classes = clsVal.split(',').map(x => x.trim()).filter(Boolean);
+      uiPrompt('Series / Specialties (comma-separated):', cat.seriesSpecialties.join(', '), 'Customize Series & Specialties', 'Next').then(serVal => {
+        if (serVal === null) return;
+        const seriesSpecialties = serVal.split(',').map(x => x.trim()).filter(Boolean);
+        uiPrompt('Subclasses / Arms (comma-separated, e.g. A, B, C, D):', cat.subclasses.join(', '), 'Customize Subclasses / Arms', 'Save Catalog').then(subVal => {
+          if (subVal === null) return;
+          const subclasses = subVal.split(',').map(x => x.trim()).filter(Boolean);
+          saveSchoolCatalog(state.schoolId, {
+            classes: classes.length ? [...new Set(classes)] : [...ANGLOPHONE_DEFAULT_CLASSES],
+            seriesSpecialties: seriesSpecialties.length ? [...new Set(seriesSpecialties)] : [...ANGLOPHONE_DEFAULT_SERIES_SPECIALTIES],
+            subclasses: subclasses.length ? [...new Set(subclasses)] : ['A', 'B', 'C', 'D']
+          });
+          toast('Submitted successfully. Thank you for using CamEdu.');
+          render();
+        });
+      });
+    });
+  }
+
   function getSubclassesForSchool(schId = state.schoolId) {
     if (!customSubclasses[schId]) customSubclasses[schId] = ['A', 'B', 'C', 'D'];
     return customSubclasses[schId];
@@ -4784,15 +4850,26 @@
   }
 
   
-  function assignStudentClassArm(studentId, newLevel, newArm) {
+  function assignStudentClassArm(studentId, newLevel, newArm, newSeries) {
+    if (!canAdmit()) return toast('Only Principal or Secretary / IT can assign or move students.');
     const s = students.find(x => x.id === studentId);
     if (!s) return;
-    const arm = (newArm || '').trim();
-    s.level = newLevel;
+    const level = (newLevel || s.level || '').trim();
+    const arm = (newArm !== undefined ? newArm : (s.stream || '')).trim();
+    const series = (newSeries !== undefined ? newSeries : (s.series || '')).trim();
+    s.level = level;
     s.stream = arm;
+    s.series = series;
     saveAll();
-    if (sb) sb.from('students').update({ level: newLevel, stream: arm }).eq('id', s.id).then(({ error }) => { if (error) { if (window.OfflineQueue) OfflineQueue.enqueue('students', { id: s.id, level: newLevel, stream: arm }, 'update'); toast('Arm saved locally (sync queued): ' + error.message); } });
-    toast(`Assigned ${s.name} to ${newLevel}${arm ? ' ' + arm : ''}.`);
+    if (sb) {
+      sb.from('students').update({ level, stream: arm }).eq('id', s.id).then(({ error }) => {
+        if (error) {
+          if (window.OfflineQueue) OfflineQueue.enqueue('students', { id: s.id, level, stream: arm }, 'update');
+          toast('Saved locally (sync queued): ' + error.message);
+        }
+      });
+    }
+    toast(`Submitted successfully. Thank you for using CamEdu.`);
     render();
   }
 
@@ -4802,13 +4879,15 @@
     let newStu = null;
     if (status === 'Admitted' && !students.some(s => s.schoolId === state.schoolId && s.name.toLowerCase() === a.name.toLowerCase() && s.level === a.level)) {
       const prefix = isPrimary() ? 'PU-' : 'ST-';
+      const defaultSub = (getSchoolCatalog().subclasses && getSchoolCatalog().subclasses[0]) || 'A';
       newStu = {
         id: prefix + Math.floor(10000 + Math.random() * 89999),
         schoolId: state.schoolId,
         name: a.name,
         sex: a.sex || '',
-        level: a.level,
-        stream: a.stream || '',
+        level: a.level || 'Form 1',
+        series: a.stream || a.category || '',
+        stream: defaultSub,
         guardian: a.guardian,
         guardianPhone: a.phone,
         expectedFee: totalStandardFee(),
@@ -4967,12 +5046,21 @@
       ${state.acadTab === 'classlists' ? `
         <div class="card">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <input type="text" placeholder="Search ${learnerTitle(sch).toLowerCase()}..." value="${escAttr(state.search.cls)}" oninput="state.search.cls=this.value;render();" style="flex:1;min-width:180px;" />
+            <input type="text" placeholder="Search ${learnerTitle(sch).toLowerCase()}..." value="${escAttr(state.search.cls)}" oninput="state.search.cls=this.value;render();" style="flex:1;min-width:160px;" />
             <select onchange="state.clsFilterLvl=this.value;render();">
               <option value="ALL">All Classes</option>
-              ${classes.map(c => `<option value="${escAttr(c)}" ${state.clsFilterLvl === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              ${getSchoolCatalog().classes.map(c => `<option value="${escAttr(c)}" ${state.clsFilterLvl === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
             </select>
-            <button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Class','Guardian','Phone'], schoolStudents().map(s=>[s.id,s.name,s.sex,s.level,s.guardian,s.guardianPhone]), '${escJs(sch.name)}_Class_List.csv')">Export CSV</button>
+            <select onchange="state.clsFilterSeries=this.value;render();">
+              <option value="ALL">All Series / Specialties</option>
+              ${getSchoolCatalog().seriesSpecialties.map(sp => `<option value="${escAttr(sp)}" ${state.clsFilterSeries === sp ? 'selected' : ''}>${esc(sp)}</option>`).join('')}
+            </select>
+            <select onchange="state.clsFilterArm=this.value;render();">
+              <option value="ALL">All Subclasses / Arms</option>
+              ${getSchoolCatalog().subclasses.map(ar => `<option value="${escAttr(ar)}" ${state.clsFilterArm === ar ? 'selected' : ''}>${esc(ar)}</option>`).join('')}
+            </select>
+            ${canCustomizeCatalog() ? `<button type="button" class="btn btn-outline btn-sm" onclick="promptCustomizeCatalog()">Customize Catalog</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportTableToCSV(['ID','Name','Sex','Class','Series/Specialty','Subclass/Arm','Guardian','Phone'], schoolStudents().map(s=>[s.id,s.name,s.sex,s.level,s.series||'',s.stream||'',s.guardian,s.guardianPhone]), '${escJs(sch.name)}_Class_List.csv')">Export CSV</button>
           </div>
           <div class="table-scroll">
           <table>
@@ -4984,13 +5072,13 @@
               <th>Guardian</th><th>Phone</th>${canAdmit() ? '<th>Assign / Reassign Class &amp; Arm</th>' : ''}
             </tr></thead>
             <tbody>
-              ${sortItems(stu.filter(s => (state.clsFilterLvl === 'ALL' || s.level === state.clsFilterLvl) && matchQuery(state.search.cls, [s.id, s.name, s.level, s.guardian])), (s, k) => s[k]).map(s => `<tr>
+              ${sortItems(stu.filter(s => (state.clsFilterLvl === 'ALL' || s.level === state.clsFilterLvl) && (!state.clsFilterSeries || state.clsFilterSeries === 'ALL' || (s.series || '') === state.clsFilterSeries) && (!state.clsFilterArm || state.clsFilterArm === 'ALL' || (s.stream || '') === state.clsFilterArm) && matchQuery(state.search.cls, [s.id, s.name, s.level, s.series || '', s.stream || '', s.guardian])), (s, k) => s[k]).map(s => `<tr>
                 <td><span class="code-mono">${esc(s.id)}</span></td>
                 <td><strong>${esc(s.name)}</strong></td>
                 <td>${esc(s.sex || '—')}</td>
-                <td>${esc(s.level)}${s.stream ? ` <small>(${esc(s.stream)})</small>` : ''}</td>
+                <td>${esc(s.level)}${s.series ? ` • <small>${esc(s.series)}</small>` : ''}${s.stream ? ` <span class="badge badge-info">${esc(s.stream)}</span>` : ''}</td>
                 <td>${esc(s.guardian || '—')}</td>
-                <td>${esc(s.guardianPhone || '—')}</td>${canAdmit() ? `<td><select onchange="assignStudentClassArm('${escJs(s.id)}', this.value, '${escJs(s.stream || '')}')">${classes.map(c => `<option value="${escAttr(c)}" ${s.level===c?'selected':''}>${esc(c)}</option>`).join('')}</select> <select onchange="assignStudentClassArm('${escJs(s.id)}', '${escJs(s.level)}', this.value)">${getSubclassesForSchool().map(a => `<option value="${escAttr(a)}" ${s.stream===a?'selected':''}>${esc(a)}</option>`).join('')}</select></td>` : ''}
+                <td>${esc(s.guardianPhone || '—')}</td>${canAdmit() ? `<td><select onchange="assignStudentClassArm('${escJs(s.id)}', this.value, '${escJs(s.stream || '')}', '${escJs(s.series || '')}')">${getSchoolCatalog().classes.map(c => `<option value="${escAttr(c)}" ${s.level===c?'selected':''}>${esc(c)}</option>`).join('')}</select> <select onchange="assignStudentClassArm('${escJs(s.id)}', '${escJs(s.level)}', '${escJs(s.stream || '')}', this.value)"><option value="">Series/Spec</option>${getSchoolCatalog().seriesSpecialties.map(sp => `<option value="${escAttr(sp)}" ${s.series===sp?'selected':''}>${esc(sp)}</option>`).join('')}</select> <select onchange="assignStudentClassArm('${escJs(s.id)}', '${escJs(s.level)}', this.value, '${escJs(s.series || '')}')">${getSchoolCatalog().subclasses.map(a => `<option value="${escAttr(a)}" ${s.stream===a?'selected':''}>${esc(a)}</option>`).join('')}</select></td>` : ''}
               </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No enrolled learners found.</td></tr>'}
             </tbody>
           </table>
