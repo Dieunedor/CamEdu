@@ -1614,7 +1614,7 @@
       <!-- PUBLIC NO-SIGNUP ADMISSION REQUEST FORM -->
       <form id="publicApplyForm" class="hidden" onsubmit="requestFormReview(event, 'Review Admission Application', getAdmissionSummary, () => handlePublicAdmission(event))">
         <div class="notice-lock" style="margin-bottom:10px;">
-          <strong>Public Admission Form:</strong> No account or sign-up required. Select a registered school below to submit your application straight to the school's Pending queue (visible to the <strong>Principal, Vice Principal, Head Teacher, and Secretary / IT</strong>).
+          <strong>Public Admission Form:</strong> No account or sign-up required. Select a registered school below to submit your application straight to the school's Pending queue.
         </div>
         <div class="form-group">
           <label>Select School *</label>
@@ -1665,7 +1665,7 @@
       <!-- PUBLIC APPLY TO TEACH FORM -->
       <form id="publicTeachForm" class="hidden" onsubmit="requestFormReview(event, 'Review Teaching Application', getTeachSummary, () => handlePublicTeacherApplication(event))">
         <div class="notice-lock" style="margin-bottom:10px;">
-          <strong>Teaching Job Application:</strong> Select one of the registered schools below. Your application and attached files will be delivered directly to the <strong>Principal, Vice Principal, Head Teacher, and Secretary / IT</strong> of that selected school.
+          <strong>Teaching Job Application:</strong> Select one of the registered schools below. Your application and attached files will be submitted to your selected school.
         </div>
         <div class="form-group">
           <label>Select School You Are Applying To *</label>
@@ -2585,6 +2585,22 @@
     const valid = termSequences(term).map(k => sub[k]).filter(v => v !== null && v !== undefined && v !== '');
     return valid.length ? valid.reduce((a, b) => a + Number(b), 0) / valid.length : null;
   }
+  
+  function annualAverage(s) {
+    const t1 = studentTermAverage(s, '1');
+    const t2 = studentTermAverage(s, '2');
+    const t3 = studentTermAverage(s, '3');
+    return (t1 + t2 + t3) / 3;
+  }
+  function getSubjectInputTeacherShort(student, subjectName, classLevel) {
+    const sub = (student && Array.isArray(student.subjects))
+      ? student.subjects.find(x => String(x.name || '').toLowerCase() === String(subjectName || '').toLowerCase())
+      : null;
+    if (sub && sub._lastBy) return formatTeacherShortName(sub._lastBy);
+    if (student && student._lastScoreBy) return formatTeacherShortName(student._lastScoreBy);
+    return getTeacherForSubjectOnReportCard(subjectName, classLevel);
+  }
+
   function studentTermAverage(s, term) {
     let totalW = 0, totalC = 0;
     (s.subjects || []).forEach(sub => { const a = termAvgForSubject(sub, term); if (a === null) return; const coef = Number(sub.coef || 1); totalW += a * coef; totalC += coef; });
@@ -2758,7 +2774,7 @@
     };
     students.unshift(stuObj);
     saveAll();
-    if (sb) {
+    if (sb && isValidUUID(stuObj.id)) {
       sb.from('students').upsert([{
         id: stuObj.id, school_id: stuObj.schoolId, name: stuObj.name, sex: stuObj.sex,
         level: stuObj.level, stream: stuObj.stream, guardian_name: stuObj.guardian,
@@ -3359,38 +3375,140 @@
     };
     teacherSubmissions.unshift(rec);
     store.set('ce58_teacher_submissions', teacherSubmissions);
-    toast(`Submitted ${type} to Principal and Secretary / IT.`);
+    toast(`Submitted ${type}.`);
   }
 
   function canViewTeachersSubmissions() {
     return ['principal', 'secretary', 'super_admin'].includes(state.role);
   }
 
+  
+  let reviewedSubmissionIds = store.get('ce58_reviewed_tsubs', {});
+  function markSubmissionReviewed(id) {
+    reviewedSubmissionIds[id] = true;
+    store.set('ce58_reviewed_tsubs', reviewedSubmissionIds);
+  }
+  function openTeacherSubmissionSheet(id) {
+    const r = teacherSubmissions.find(x => x.id === id);
+    if (!r) return;
+    markSubmissionReviewed(id);
+    const sch = getSchool();
+    const p = r.payload || {};
+    let body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;">
+      <div><strong>Type:</strong> ${esc(r.type)}</div>
+      <div><strong>Teacher:</strong> ${esc(r.teacherName)}</div>
+      <div><strong>Class:</strong> ${esc(r.classLevel)}</div>
+      <div><strong>Date &amp; Time:</strong> ${esc(r.date)} ${esc(r.time || '')}</div>
+    </div>`;
+
+    if (r.type === 'Marks Sheet' || r.type === 'Score Entry') {
+      const rows = Array.isArray(p.rows) ? p.rows : [];
+      body += `<table class="doc-table"><thead><tr><th>ID</th><th>Student Name</th><th>Raw Mark (/${esc(p.maxScore || 20)})</th><th>Coef</th><th>Total (×Coef)</th><th>Grade</th><th>Remark</th></tr></thead><tbody>` +
+        (rows.map(x => `<tr><td>${esc(x.id)}</td><td><strong>${esc(x.name)}</strong></td><td style="text-align:center;">${esc(x.mark)}</td><td style="text-align:center;">${esc(x.coef)}</td><td style="text-align:center;"><strong>${esc(x.total)}</strong></td><td style="text-align:center;">${esc(x.grade)}</td><td>${esc(x.remark)}</td></tr>`).join('') || `<tr><td colspan="7" style="text-align:center;">${esc(r.summary || 'No rows recorded')}</td></tr>`) +
+        `</tbody></table>`;
+    } else if (r.type === 'Score Change') {
+      body += `<div class="card" style="padding:10px;background:#fffbeb;border:1px solid #d97706;">
+        <p style="font-size:0.88rem;"><strong>Details:</strong> ${esc(r.summary)}</p>
+        <p style="font-size:0.8rem;color:#475569;margin-top:4px;">Recorded by ${esc(r.teacherName)} on ${esc(r.date)} ${esc(r.time || '')}.</p>
+      </div>`;
+    } else if (r.type === '14-Day Roll Call') {
+      const stu = schoolStudents().filter(s => !r.classLevel || r.classLevel === 'ALL' || s.level === r.classLevel);
+      const dates = getRecentDatesISO(14);
+      body += `<table class="doc-table"><thead><tr><th>Student Name</th><th>Present (P)</th><th>Absent (A)</th><th>Late (L)</th><th>Attendance %</th></tr></thead><tbody>` +
+        (stu.map(s => {
+          let pC = 0, aC = 0, lC = 0;
+          dates.forEach(d => {
+            const st = getRollStatus(s.id, s.level, d);
+            if (st === 'P') pC++; else if (st === 'A') aC++; else if (st === 'L') lC++;
+          });
+          const pct = dates.length ? Math.round(((pC + lC) / dates.length) * 100) : 0;
+          return `<tr><td><strong>${esc(s.name)}</strong></td><td style="text-align:center;">${pC}</td><td style="text-align:center;">${aC}</td><td style="text-align:center;">${lC}</td><td style="text-align:center;"><strong>${pct}%</strong></td></tr>`;
+        }).join('') || `<tr><td colspan="5" style="text-align:center;">No students in ${esc(r.classLevel)}.</td></tr>`) +
+        `</tbody></table>`;
+    } else {
+      body += `<div class="card" style="padding:10px;font-size:0.88rem;">${esc(r.summary || 'No additional details.')}</div>`;
+    }
+
+    document.getElementById('docModalTitle').textContent = `${r.type} — ${r.classLevel} (${r.teacherName})`;
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`${String(r.type).toUpperCase()} — READ-ONLY`, body, sch);
+    _currentDocMeta = { fileName: `${String(r.type).replace(/\s+/g, '_')}_${r.classLevel}.pdf`, message: `${r.type} (${r.classLevel})`, phone: '' };
+    document.getElementById('docModal').classList.add('open');
+    render();
+  }
+
   function renderTeachersSubmissions() {
     if (!canViewTeachersSubmissions()) {
-      return '<div class="lock-banner">Access Denied: Only the Principal and Secretary / IT can view Teachers\' Submissions.</div>';
+      return '<div class="lock-banner">Access Denied.</div>';
     }
-    const list = teacherSubmissions.filter(x => !x.schoolId || x.schoolId === state.schoolId);
+    const all = teacherSubmissions.filter(x => !x.schoolId || x.schoolId === state.schoolId);
+    state.tsubTab = state.tsubTab || 'marks';
+    state.tsubClassFilter = state.tsubClassFilter || 'ALL';
+    state.tsubTeacherFilter = state.tsubTeacherFilter || 'ALL';
     const q = (state.search && state.search.tsub) || '';
-    const filtered = list.filter(x => matchQuery(q, [x.type, x.teacherName, x.classLevel, x.date, x.summary]));
+
+    const countBy = (fn) => all.filter(x => !reviewedSubmissionIds[x.id] && fn(x)).length;
+    const isMarks = x => ['Score Change', 'Marks Sheet', 'Score Entry'].includes(x.type);
+    const isRoll = x => x.type === '14-Day Roll Call';
+    const isLesson = x => x.type === 'Lesson Report';
+    const isSyl = x => x.type === 'Syllabus Tracker';
+    const isDisc = x => x.type === 'Discipline Log';
+    const isSign = x => x.type === 'Lesson Sign-In/Out';
+
+    let tabList = all;
+    if (state.tsubTab === 'marks') tabList = all.filter(isMarks);
+    else if (state.tsubTab === 'rollcall') tabList = all.filter(isRoll);
+    else if (state.tsubTab === 'lessons') tabList = all.filter(isLesson);
+    else if (state.tsubTab === 'syllabus') tabList = all.filter(isSyl);
+    else if (state.tsubTab === 'discipline') tabList = all.filter(isDisc);
+    else if (state.tsubTab === 'signin') tabList = all.filter(isSign);
+
+    const classes = [...new Set(all.map(x => x.classLevel).filter(Boolean))].sort();
+    const teachers = [...new Set(all.map(x => x.teacherName).filter(Boolean))].sort();
+
+    const filtered = tabList.filter(x =>
+      (state.tsubClassFilter === 'ALL' || x.classLevel === state.tsubClassFilter) &&
+      (state.tsubTeacherFilter === 'ALL' || x.teacherName === state.tsubTeacherFilter) &&
+      matchQuery(q, [x.type, x.teacherName, x.classLevel, x.date, x.summary])
+    );
+
+    const badge = n => n > 0 ? ` <span class="badge badge-danger">${n}</span>` : '';
     return `
       <div class="card">
-        <h3>Teachers' Submissions (View Only)</h3>
-        <p style="font-size:0.82rem;color:#475569;margin-bottom:10px;">All submissions routed from teachers (Score Entry, Discipline Log, Lesson Reports, Syllabus Tracker, Sign-In/Out, and 14-Day Roll Call). Principal and Secretary / IT have view-only access.</p>
-        <div style="margin-bottom:10px;">
-          <input type="text" placeholder="Search by type, teacher, class, or date..." value="${escAttr(q)}" oninput="state.search.tsub=this.value;render();" style="width:100%;" />
+        <h3>Teachers' Submissions (Read-Only)</h3>
+        <div class="tab-bar" style="margin-top:8px;">
+          <button type="button" class="tab-btn tab-blue ${state.tsubTab==='marks'?'active':''}" onclick="state.tsubTab='marks';render();">Marks &amp; Score Changes${badge(countBy(isMarks))}</button>
+          <button type="button" class="tab-btn tab-emerald ${state.tsubTab==='rollcall'?'active':''}" onclick="state.tsubTab='rollcall';render();">14-Day Roll Call${badge(countBy(isRoll))}</button>
+          <button type="button" class="tab-btn tab-purple ${state.tsubTab==='lessons'?'active':''}" onclick="state.tsubTab='lessons';render();">Lesson Reports${badge(countBy(isLesson))}</button>
+          <button type="button" class="tab-btn tab-amber ${state.tsubTab==='syllabus'?'active':''}" onclick="state.tsubTab='syllabus';render();">Syllabus Tracker${badge(countBy(isSyl))}</button>
+          <button type="button" class="tab-btn tab-rose ${state.tsubTab==='discipline'?'active':''}" onclick="state.tsubTab='discipline';render();">Discipline Logs${badge(countBy(isDisc))}</button>
+          <button type="button" class="tab-btn tab-teal ${state.tsubTab==='signin'?'active':''}" onclick="state.tsubTab='signin';render();">Sign-In / Sign-Out${badge(countBy(isSign))}</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="text" placeholder="Search by teacher, class, subject, or date..." value="${escAttr(q)}" oninput="state.search.tsub=this.value;render();" style="flex:1;min-width:190px;" />
+          <select onchange="state.tsubClassFilter=this.value;render();">
+            <option value="ALL">All Classes</option>
+            ${classes.map(c => `<option value="${escAttr(c)}" ${state.tsubClassFilter===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+          <select onchange="state.tsubTeacherFilter=this.value;render();">
+            <option value="ALL">All Teachers</option>
+            ${teachers.map(t => `<option value="${escAttr(t)}" ${state.tsubTeacherFilter===t?'selected':''}>${esc(t)}</option>`).join('')}
+          </select>
         </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Date &amp; Time</th><th>Type of Submission</th><th>Teacher Name</th><th>Class</th><th>Summary / Details</th></tr></thead>
+            <thead><tr><th>Date &amp; Time</th><th>Status</th><th>Teacher</th><th>Class</th><th>Summary</th><th>Action</th></tr></thead>
             <tbody>
-              ${filtered.map(r => `<tr>
-                <td>${esc(r.date)}<br/><small>${esc(r.time || '')}</small></td>
-                <td><span class="badge badge-info">${esc(r.type)}</span></td>
-                <td><strong>${esc(r.teacherName)}</strong></td>
-                <td>${esc(r.classLevel)}</td>
-                <td>${esc(r.summary)}</td>
-              </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;">No teacher submissions received yet.</td></tr>'}
+              ${filtered.map(r => {
+                const isRev = !!reviewedSubmissionIds[r.id];
+                return `<tr>
+                  <td>${esc(r.date)}<br/><small>${esc(r.time || '')}</small></td>
+                  <td><span class="badge ${isRev ? 'badge-ok' : 'badge-warn'}">${isRev ? 'Reviewed' : 'New'}</span></td>
+                  <td><strong>${esc(r.teacherName)}</strong></td>
+                  <td>${esc(r.classLevel)}</td>
+                  <td>${esc(r.summary)}</td>
+                  <td><button type="button" class="btn btn-primary btn-sm" onclick="openTeacherSubmissionSheet('${escJs(r.id)}')">View Full Sheet</button></td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No submissions in this category yet.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -3428,7 +3546,7 @@
         const a = termAvgForSubject(sub, state.rcTerm), aVal = a === null ? 0 : a;
         const g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(aVal);
         const coef = Number(sub.coef || 1);
-        const tShort = getTeacherForSubjectOnReportCard(sub.name, s.level);
+        const tShort = getSubjectInputTeacherShort(s, sub.name, s.level);
         return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${esc(tShort)}</td><td style="text-align:center;">${coef}</td><td style="text-align:center;">${a === null ? '—' : aVal.toFixed(1)}</td><td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td><td style="text-align:center;">${g.grade}</td><td>${g.remark}</td></tr>`;
       }).join('') || '<tr><td colspan="7" style="text-align:center;">No subject scores yet.</td></tr>';
       const inner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;margin-bottom:6px;">
@@ -3437,7 +3555,7 @@
       </div>
       <table class="doc-table"><thead><tr><th>Subject</th><th>Teacher</th><th>Coef</th><th>Avg (/20)</th><th>Weighted</th><th>Grade</th><th>Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <div style="background:#f0f9ff;border:1px solid #cbd5e1;padding:5px 8px;font-size:9px;margin-top:4px;">
-        <strong>Average:</strong> ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average) &nbsp;|&nbsp;
+        <strong>Average:</strong> ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)${String(state.rcTerm)==='3' ? ` &nbsp;|&nbsp; <strong>Annual Avg:</strong> ${annualAverage(s).toFixed(2)} / 20 (${esc(numberToWordsSimple(annualAverage(s)))} average)` : ''} &nbsp;|&nbsp;
         <strong>GPA:</strong> ${info.gpa} (${esc(numberToWordsSimple(info.gpa))}) &nbsp;|&nbsp; <strong>Grade:</strong> ${info.grade}
       </div>
       <div style="font-size:7.8px;color:#991b1b;font-weight:700;text-align:center;margin-top:5px;">Any alteration or attempt to alter in this report card renders the document invalid</div>
@@ -3672,7 +3790,7 @@
     const sch = getSchool(), lt = learnerTitle(sch), avg20 = studentTermAverage(s, term), info = angloSaxonGrade(avg20);
     const rowsHtml = (s.subjects || []).map(sub => { const a = termAvgForSubject(sub, term), aVal = a === null ? 0 : a, g = a === null ? { grade: '—', remark: 'Missing' } : angloSaxonGrade(aVal), coef = Number(sub.coef || 1); return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${coef}</td><td style="text-align:center;">${a === null ? 'Missing' : aVal.toFixed(1) + ' / 20'}</td><td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`; }).join('') || `<tr><td colspan="6" style="text-align:center;color:#64748b;">No subject scores recorded yet for Term ${term}.</td></tr>`;
     const specSeriesLabel = [s.level, s.stream].filter(Boolean).join(' — ');
-    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:28%;white-space:normal;">Subject</th><th style="width:9%;white-space:normal;">Coef</th><th style="width:17%;white-space:normal;">Term ${term} Avg (/20)</th><th style="width:14%;white-space:normal;">Weighted</th><th style="width:11%;white-space:normal;">Grade</th><th style="width:21%;white-space:normal;">Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div style="display:flex;justify-content:space-between;background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;"><span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span><span>Grade: ${info.grade} (GPA ${info.gpa} — ${esc(numberToWordsSimple(info.gpa))})</span><span>Remark: ${info.remark}</span></div><div style="font-size:8px;color:#991b1b;font-weight:700;text-align:center;margin:4px 0;">Any alteration or attempt to alter in this report card renders the document invalid</div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
+    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:28%;white-space:normal;">Subject</th><th style="width:9%;white-space:normal;">Coef</th><th style="width:17%;white-space:normal;">Term ${term} Avg (/20)</th><th style="width:14%;white-space:normal;">Weighted</th><th style="width:11%;white-space:normal;">Grade</th><th style="width:21%;white-space:normal;">Remark</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div style="display:flex;justify-content:space-between;background:#f0f9ff;border:1px solid #cbd5e1;padding:6px 10px;font-size:9.5px;font-weight:800;border-radius:4px;margin-top:6px;"><span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span>${String(term)==='3' ? `<span>Annual Avg: ${annualAverage(s).toFixed(2)} / 20 (${esc(numberToWordsSimple(annualAverage(s)))} average)</span>` : ''}<span>Grade: ${info.grade} (GPA ${info.gpa} — ${esc(numberToWordsSimple(info.gpa))})</span><span>Remark: ${info.remark}</span></div><div style="font-size:8px;color:#991b1b;font-weight:700;text-align:center;margin:4px 0;">Any alteration or attempt to alter in this report card renders the document invalid</div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
     document.getElementById('docModalTitle').textContent = `Report Card — ${s.name} (Term ${term})`;
     document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${term}`, body, sch);
     _currentDocMeta = { fileName: `ReportCard_${s.name}_Term${term}.pdf`, message: `Official Term ${term} Report Card for ${s.name} (${s.level}) — Average: ${avg20.toFixed(2)}/20 (${info.grade})`, phone: s.guardianPhone || '' };
@@ -3783,7 +3901,7 @@
       }]).then(({ error }) => { if (error) toast('Sync warning (roll call): ' + error.message); });
     }
     logAuditEvent('BIWEEKLY_ROLLCALL_SUBMITTED', `${level}: ${formatDateCM(submission.fromDate)} to ${formatDateCM(submission.toDate)}`);
-    toast(`Consolidated 14-day roll call for ${level} submitted to school administrators!`); render();
+    toast(`Consolidated 14-day roll call for ${level} submitted!`); render();
   }
 
   function getTTConflicts() {
@@ -5333,7 +5451,7 @@
     s.stream = arm;
     s.series = series;
     saveAll();
-    if (sb) {
+    if (sb && isValidUUID(s.id)) {
       sb.from('students').update({ level, stream: arm }).eq('id', s.id).then(({ error }) => {
         if (error) {
           if (window.OfflineQueue) OfflineQueue.enqueue('students', { id: s.id, level, stream: arm }, 'update');
@@ -5405,14 +5523,14 @@
       const dbStatus = status === 'Admitted' ? 'accepted' : status === 'Rejected' ? 'rejected' : 'pending';
       const { error } = await sb.from('admissions').update({ status: dbStatus }).eq('ref', ref);
       if (error) toast('Sync warning (admission status): ' + error.message);
-      if (newStu) {
+      if (newStu && isValidUUID(newStu.id)) {
         const { error: stuErr } = await sb.from('students').upsert([{
           id: newStu.id, school_id: newStu.schoolId, name: newStu.name, sex: newStu.sex,
           level: newStu.level, stream: newStu.stream, guardian_name: newStu.guardian,
           guardian_phone: newStu.guardianPhone, expected_fee: newStu.expectedFee,
           fee_breakdown: newStu.feeBreakdown, subjects: newStu.subjects
         }]);
-        if (stuErr) toast('Sync warning (enroll student): ' + stuErr.message);
+        if (stuErr) console.warn('Student sync skipped:', stuErr.message);
       }
     }
     toast(`${a.name} marked as ${status}!`); render();
@@ -5474,13 +5592,13 @@
       ledger.unshift(initRec);
     }
     saveAll();
-    if (sb) {
+    if (sb && isValidUUID(stuObj.id)) {
       sb.from('students').upsert([{
         id: stuObj.id, school_id: stuObj.schoolId, name: stuObj.name, sex: stuObj.sex,
         level: stuObj.level, stream: stuObj.stream, guardian_name: stuObj.guardian,
         guardian_phone: stuObj.guardianPhone, expected_fee: stuObj.expectedFee,
         fee_breakdown: stuObj.feeBreakdown, subjects: stuObj.subjects
-      }]).then(({ error }) => { if (error) toast('Sync warning (direct enroll): ' + error.message); });
+      }]).then(({ error }) => { if (error) console.warn('Direct enroll sync skipped:', error.message); });
       if (initRec) {
         sb.from('fee_ledger').insert([{
           receipt_no: initRec.receiptNo, school_id: initRec.schoolId, student_id: initRec.studentId,
@@ -5667,7 +5785,7 @@
         if (!sub) { sub = { name: subjectName, coef: c }; s.subjects.push(sub); }
         else sub.coef = c;
         count++;
-        if (sb) sb.from('students').update({ subjects: s.subjects }).eq('id', s.id).then(() => {});
+        if (sb && isValidUUID(s.id)) sb.from('students').update({ subjects: s.subjects }).eq('id', s.id).then(() => {});
       }
     });
     saveAll();
@@ -5705,10 +5823,10 @@
     if (sb && state.schoolId) {
       const stuList = schoolStudents().filter(s => state.scoreClass === 'ALL' || s.level === state.scoreClass);
       for (const s of stuList) {
-        await sb.from('students').update({ subjects: s.subjects || [] }).eq('id', s.id).then(() => {});
+        if (isValidUUID(s.id)) await sb.from('students').update({ subjects: s.subjects || [] }).eq('id', s.id).then(() => {});
       }
     }
-    toast(`Marks for ${state.scoreSubject} (Seq ${state.scoreSeq}) saved and submitted to administrators!`);
+    toast(`Marks for ${state.scoreSubject} (Seq ${state.scoreSeq}) saved and submitted!`);
     render();
   }
 
@@ -5794,6 +5912,8 @@
       routeTeacherSubmission('Score Change', s.level, `${s.name} ${subjectName} ${seqKey}: ${fmtMark(prevVal)} -> ${fmtMark(nextVal)} (Reason: ${reason.trim()})`);
     }
     sub[seqKey] = nextVal;
+    sub._lastBy = currentUser?.name || 'Staff';
+    s._lastScoreBy = currentUser?.name || 'Staff';
     saveAll();
     const stuUpdate = { id: s.id, subjects: s.subjects };
     if (!navigator.onLine) {
@@ -5999,7 +6119,7 @@
               <div class="form-group"><label>Periods</label><input type="number" id="sylPeriods" value="2" min="1" /></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="submit" class="btn btn-emerald btn-sm">Save &amp; Submit to Secretary / IT</button>
+              <button type="submit" class="btn btn-emerald btn-sm">Save &amp; Submit</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="logAuditEvent('SYLLABUS_SUBMITTED_SEC','Submitted syllabus tracker to Secretary/IT');toast('Submitted successfully. Thank you for using CamEdu.');">Submit</button>
             </div>
           </form>
