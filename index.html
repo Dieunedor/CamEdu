@@ -1433,7 +1433,7 @@
         <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">Create / Recover Account</button>
         <button type="button" class="auth-tab apply-tab" id="tabApply" onclick="switchAuthTab('apply')">Apply for Admission</button>
         <button type="button" class="auth-tab" id="tabTeach" onclick="switchAuthTab('teach')">Apply to Teach</button>
-        <button type="button" class="auth-tab" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees MOMO MTN/Orange</button>
+        <button type="button" class="auth-tab" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees (Coming Soon)</button>
         <button type="button" class="auth-tab" id="tabParent" onclick="switchAuthTab('parent')">Parent Portal</button>
       </div>
 
@@ -1713,7 +1713,7 @@
         <div class="form-group">
           <label>Payment Method *</label>
           <div class="lock-banner" style="background:#e2e8f0;border-color:#94a3b8;color:#334155;margin-bottom:10px;text-align:center;">
-          <strong>Mobile Money Unavailable:</strong> MTN MoMo and Orange Money services are not available at this time. These fields are grayed out and disabled.
+          <strong>Coming Soon — Contact Bursar:</strong> Online MTN MoMo / Orange Money checkout is not yet active. Please pay directly at your school Bursar office to receive an official CamEdu receipt.
         </div>
           <div class="payment-methods" role="radiogroup" aria-label="Payment Method" style="background:#f8fafc;padding:8px;border-radius:10px;">
             <!-- MTN MoMo Option -->
@@ -1847,7 +1847,7 @@
           <span id="liveGreetingText" style="color:#FDE68A;font-weight:700;font-style:italic;">Welcome User</span>
           <span id="pageTitle" style="color:#FFFFFF;font-weight:600;display:none;">Supporting Your Career</span>
           <span id="liveDateTime" style="color:#F8FAFC;"></span>
-          <span class="conn-pill" id="connStatusPill" style="background:#66A3A7;color:#FFFFFF;padding:2px 7px;font-size:0.68rem;">Live</span>
+          <span class="conn-pill" id="connStatusPill" onclick="retryPendingSyncQueue()" title="Click to retry pending cloud sync" style="cursor:pointer;"background:#66A3A7;color:#FFFFFF;padding:2px 7px;font-size:0.68rem;">Live</span>
           <span class="role-badge" id="roleHeaderBadge" style="background:#F8FAFC;color:#1A233A;padding:2px 7px;font-size:0.68rem;">Role</span>
           <span class="event-pill no-print" id="globalEventPill" onclick="openEventModal()" title="View or manage school events" style="background:#D4A359;color:#1A233A;border-color:#FDE68A;padding:2px 7px;font-size:0.68rem;">Events</span>
           <button type="button" class="mail-notif-btn no-print" id="mailNotifBtn" onclick="state.page='messages';markAllMessagesRead();render();" title="Messages &amp; Notifications" style="width:26px;height:26px;font-size:0.8rem;">
@@ -2454,7 +2454,15 @@
     const entry = { id: 'AUD-' + Date.now(), timestamp: todayCM() + ' ' + new Date().toLocaleTimeString(), actor: currentUser ? `${currentUser.name} (${roleLabel()})` : 'Anonymous', schoolId: state.schoolId || '', action, details };
     auditLogs.unshift(entry); auditLogs = auditLogs.slice(0, 200); store.set('ce54_audit', auditLogs);
     if (!isAuditableAction(action)) return;
-    if (sb && currentUser) { try { await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }]); } catch (e) {} }
+    if (sb && currentUser) {
+      try {
+        let { error: aErr } = await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }]);
+        if (aErr && /column .* does not exist/i.test(aErr.message || '')) {
+          ({ error: aErr } = await sb.from('audit_logs').insert([{ school_id: state.schoolId || null, action, details }]));
+        }
+        if (aErr && window.OfflineQueue) await OfflineQueue.enqueue('audit_logs', [{ school_id: state.schoolId || null, actor_id: currentUser.id, actor_name: currentUser.name, action, details }], 'insert');
+      } catch (e) {}
+    }
   }
 
   function openAupModal(isOnboarding = false) {
@@ -4783,7 +4791,7 @@
     s.level = newLevel;
     s.stream = arm;
     saveAll();
-    if (sb) sb.from('students').update({ level: newLevel, stream: arm }).eq('id', s.id).then(() => {});
+    if (sb) sb.from('students').update({ level: newLevel, stream: arm }).eq('id', s.id).then(({ error }) => { if (error) { if (window.OfflineQueue) OfflineQueue.enqueue('students', { id: s.id, level: newLevel, stream: arm }, 'update'); toast('Arm saved locally (sync queued): ' + error.message); } });
     toast(`Assigned ${s.name} to ${newLevel}${arm ? ' ' + arm : ''}.`);
     render();
   }
@@ -5635,12 +5643,23 @@
     announcements.unshift(ann); saveAll();
     clearManagedFiles('annFiles', 'annFilesPreview');
     if (sb) {
-      const annUuid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0, v = c=='x'?r:(r&3|8); return v.toString(16); }));
-      const { error } = await sb.from('announcements').insert([{
-        id: annUuid, school_id: state.schoolId || null, title: ann.title, body: ann.body,
+      const fullPayload = {
+        school_id: state.schoolId || null, title: ann.title, body: ann.body,
         audience: ann.audience, author: ann.author, attachments
-      }]);
-      if (error) { if (String(error.message || '').includes('title')) window._annPollDisabled = true; console.warn('Announcement insert warning:', error.message); }
+      };
+      let { error } = await sb.from('announcements').insert([fullPayload]);
+      if (error && /null value in column "id"/i.test(error.message || '')) {
+        const annUuid = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0, v = c=='x'?r:(r&3|8); return v.toString(16); }));
+        ({ error } = await sb.from('announcements').insert([{ id: annUuid, ...fullPayload }]));
+      }
+      if (error && /column .* does not exist/i.test(error.message || '')) {
+        const minPayload = { school_id: state.schoolId || null, title: ann.title, body: ann.body, audience: ann.audience };
+        ({ error } = await sb.from('announcements').insert([minPayload]));
+      }
+      if (error) {
+        if (window.OfflineQueue) await OfflineQueue.enqueue('announcements', [fullPayload], 'insert');
+        toast('Saved locally (cloud sync queued): ' + error.message);
+      }
     }
     toast('Submitted successfully. Thank you for using CamEdu.'); render();
   }
@@ -5664,7 +5683,9 @@
     if (sb && sch.id) {
       sb.from('schools').update({
         name: sch.name, school_code: sch.code, subsystem: sch.system, ministry_header: sch.ministry
-      }).eq('id', sch.id).then(() => {});
+      }).eq('id', sch.id).then(({ error }) => {
+        if (error) toast('Branding saved locally (cloud sync blocked by RLS/schema): ' + error.message);
+      });
     }
     const badge = document.getElementById('lockedSchoolBadge');
     if (badge) badge.textContent = `${sch.name} (${sch.code})`;
@@ -5867,6 +5888,15 @@
     return { enqueue, getAll, flush };
   })();
 
+  
+  async function retryPendingSyncQueue() {
+    if (!window.OfflineQueue) return toast('Offline queue is unavailable.');
+    const items = await OfflineQueue.getAll();
+    if (!items.length) return toast('All changes are already synced to the cloud.');
+    await OfflineQueue.flush();
+    render();
+  }
+
   async function updateConnPill() {
     const pill = document.getElementById('connStatusPill');
     if (!pill) return;
@@ -6056,25 +6086,41 @@
       const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
       let imported = 0;
       const lim = Number(state.scoreMax) || 20;
-      rows.forEach((line, idx) => {
+      let nameIdx = 0, classIdx = 1, armIdx = -1, markIdx = 2, startRow = 0;
+      if (rows.length > 0) {
+        const hdr = rows[0].split(/[,;\t]/).map(p => p.trim().replace(/^"|"$/g, '').toLowerCase());
+        if (hdr.some(h => /name|student|pupil|mark|score|class/.test(h))) {
+          startRow = 1;
+          const nI = hdr.findIndex(h => /full\s*name|student\s*name|pupil\s*name|^name$|student|pupil/.test(h));
+          const cI = hdr.findIndex(h => /class|level|grade|form/.test(h));
+          const aI = hdr.findIndex(h => /arm|subclass|stream|section/.test(h));
+          const mI = hdr.findIndex(h => /mark|score|seq|grade|result|total/.test(h));
+          if (nI >= 0) nameIdx = nI;
+          if (cI >= 0) classIdx = cI;
+          if (aI >= 0) armIdx = aI;
+          if (mI >= 0) markIdx = mI;
+        }
+      }
+      rows.slice(startRow).forEach((line) => {
         const parts = line.split(/[,;\t]/).map(p => p.trim().replace(/^"|"$/g, ''));
-        if (idx === 0 && /name|student|pupil/i.test(parts[0] || '')) return;
-        const name = titleCaseName(parts[0] || '');
+        const name = titleCaseName(parts[nameIdx] || '');
         if (!name) return;
-        const rowClass = (parts[1] && classesInclude(parts[1])) ? parts[1] : (targetClass || state.scoreClass || 'Form 1');
+        const rowClass = (parts[classIdx] && classesInclude(parts[classIdx])) ? parts[classIdx] : (targetClass && targetClass !== 'ALL' ? targetClass : (state.scoreClass !== 'ALL' ? state.scoreClass : 'Form 1'));
+        const rowArm = armIdx >= 0 ? (parts[armIdx] || '').trim() : '';
         let stu = students.find(s => s.schoolId === state.schoolId && s.name.toLowerCase() === name.toLowerCase());
         if (!stu) {
           stu = {
             id: (isPrimary() ? 'PU-' : 'ST-') + Math.floor(10000 + Math.random() * 89999),
-            schoolId: state.schoolId, name, sex: '', level: rowClass, stream: '',
+            schoolId: state.schoolId, name, sex: '', level: rowClass, stream: rowArm,
             guardian: '', guardianPhone: '', expectedFee: totalStandardFee(),
             feeBreakdown: { ...getFeeStandards() }, subjects: []
           };
           students.unshift(stu);
-        } else if (targetClass && targetClass !== 'ALL') {
-          stu.level = targetClass;
+        } else {
+          if (targetClass && targetClass !== 'ALL') stu.level = targetClass;
+          if (rowArm) stu.stream = rowArm;
         }
-        const markRaw = parts[2];
+        const markRaw = parts[markIdx];
         if (markRaw !== undefined && markRaw !== '' && !isNaN(Number(markRaw))) {
           if (!Array.isArray(stu.subjects)) stu.subjects = [];
           const subj = subjectName || state.scoreSubject || getAllSchoolSubjects()[0] || 'Mathematics';
