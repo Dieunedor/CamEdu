@@ -2450,7 +2450,7 @@
     return `<button type="button" class="btn btn-outline btn-sm" style="font-size:0.7rem;padding:2px 7px;" title="${escAttr(titleTxt)}" onclick="toast('Audit: ${escJs(titleTxt)} — ${escJs(latest.details || '')}')">Audit: ${esc(latest.actor || 'User')} (${esc(latest.timestamp || '')})</button>`;
   }
 
-  function logAuditEvent(action, details = '') {
+  async function logAuditEvent(action, details = '') {
     const entry = { id: 'AUD-' + Date.now(), timestamp: todayCM() + ' ' + new Date().toLocaleTimeString(), actor: currentUser ? `${currentUser.name} (${roleLabel()})` : 'Anonymous', schoolId: state.schoolId || '', action, details };
     auditLogs.unshift(entry); auditLogs = auditLogs.slice(0, 200); store.set('ce54_audit', auditLogs);
     if (!isAuditableAction(action)) return;
@@ -5071,7 +5071,7 @@
     document.getElementById('formReviewModal').classList.add('open');
   }
 
-  async async function submitMarksToAdmins() {
+  async function submitMarksToAdmins() {
     const _idem = `MARKS-${state.schoolId}-${state.scoreClass}-${state.scoreSubject}-${state.scoreSeq}-${new Date().toISOString().slice(0,13)}`;
     if (window.CamEduV58 && !window.CamEduV58.claimIdempotencyKey(_idem)) {
       return toast('These marks were already submitted this hour.');
