@@ -2980,7 +2980,44 @@
   function canManageLessons() { return ['principal', 'vice_principal', 'headteacher', 'secretary', 'teacher'].includes(state.role); }
   function canManageEvents() { return ['principal', 'vice_principal', 'headteacher', 'secretary'].includes(state.role); }
 
-  function schoolStudents() { return students.filter(s => s.schoolId === state.schoolId); }
+  
+  function backfillAdmittedStudentsIntoLists() {
+    let added = 0;
+    const defaultSub = (getSchoolCatalog().subclasses && getSchoolCatalog().subclasses[0]) || 'A';
+    admissions.forEach(a => {
+      if (!a || !a.schoolId) return;
+      const st = String(a.status || '').toLowerCase();
+      if (st === 'admitted' || st === 'accepted') {
+        const exists = students.some(s =>
+          s.schoolId === a.schoolId &&
+          String(s.name || '').trim().toLowerCase() === String(a.name || '').trim().toLowerCase() &&
+          String(s.level || '').trim() === String(a.level || '').trim()
+        );
+        if (!exists) {
+          const prefix = isPrimary(getSchool(a.schoolId)) ? 'PU-' : 'ST-';
+          students.unshift({
+            id: prefix + Math.floor(10000 + Math.random() * 89999),
+            schoolId: a.schoolId,
+            name: a.name,
+            sex: a.sex || '',
+            level: a.level || 'Form 1',
+            series: a.stream || a.category || '',
+            stream: defaultSub,
+            guardian: a.guardian || '',
+            guardianPhone: a.phone || '',
+            expectedFee: totalStandardFee(a.schoolId),
+            feeBreakdown: { ...getFeeStandards(a.schoolId) },
+            subjects: []
+          });
+          added++;
+        }
+      }
+    });
+    if (added > 0) saveAll();
+    return added;
+  }
+
+  function schoolStudents() { backfillAdmittedStudentsIntoLists(); return students.filter(s => s.schoolId === state.schoolId); }
   function schoolAdmissions() { return admissions.filter(a => a.schoolId === state.schoolId); }
   function schoolTeacherApplications() { return teacherApplications.filter(a => a.schoolId === state.schoolId); }
   function schoolAnnouncements() { return announcements.filter(a => a.schoolId === state.schoolId && (state.role !== 'student' || a.audience === 'All')); }
@@ -3712,6 +3749,28 @@
     syllabusLibrary.unshift(row);
     clearManagedFiles('libFile', 'libFilePreview');
     saveAll(); toast(`Uploaded "${title}"!`); render();
+  }
+
+  
+  const CAMEROON_PAYROLL_ALLOWANCES = ['Housing Allowance', 'Transport Allowance', 'Responsibility / Duty Allowance', 'Performance Bonus'];
+  const CAMEROON_PAYROLL_DEDUCTIONS = ['CNPS Pension (4.2%)', 'IRPP / Income Tax', 'Council Tax (CFC)', 'Audio-Visual Tax (CRTV)', 'Salary Advance / Loan'];
+  let customPayrollScheme = store.get('ce58_cm_payroll_scheme', {
+    allowances: [...CAMEROON_PAYROLL_ALLOWANCES],
+    deductions: [...CAMEROON_PAYROLL_DEDUCTIONS]
+  });
+  function canConfigPayrollScheme() {
+    return ['principal', 'secretary', 'headteacher', 'super_admin'].includes(state.role);
+  }
+  async function addCameroonPayrollItem(kind) {
+    if (!canConfigPayrollScheme()) return toast('Only Principal and Secretary / IT can add payroll items.');
+    const label = await uiPrompt(`Add ${kind} item (Cameroon payroll scheme):`, '', `Add ${kind}`, 'Add');
+    if (!label || !label.trim()) return;
+    const clean = label.trim();
+    if (kind === 'allowance') customPayrollScheme.allowances = [...new Set([...customPayrollScheme.allowances, clean])];
+    else customPayrollScheme.deductions = [...new Set([...customPayrollScheme.deductions, clean])];
+    store.set('ce58_cm_payroll_scheme', customPayrollScheme);
+    toast('Submitted successfully. Thank you for using CamEdu.');
+    render();
   }
 
   function getTeacherSalaryConfig(teacherName) { return teacherSalaries[`${state.schoolId}::${teacherName}`] || { model: 'Hourly', rate: 2000, monthlyBase: 0, allowances: 0, deductions: 0, currency: 'FCFA' }; }
@@ -4679,7 +4738,6 @@
       { id: 'fees', label: 'Fees & Receipts', show: canViewFeesPage(), mobileKeep: false },
       { id: 'payroll', label: 'Staff & Payroll', show: canViewPayrollTab(), mobileKeep: false },
       { id: 'invites', label: 'Invite Codes', show: canManageInvites(), mobileKeep: false },
-      { id: 'messages', label: 'Messages', mobileKeep: false },
       { id: 'profile', label: 'User Profile', mobileKeep: false },
       { id: 'more', label: 'More', mobileKeep: true, short: 'More' }
     ];
@@ -4887,7 +4945,7 @@
   function renderAdmissions() {
     if (!canAdmit()) return `<div class="lock-banner">Access Denied: Only administrators can manage admissions.</div>`;
     const sch = getSchool(), adm = schoolAdmissions(), lt = learnerTitle(sch), prim = isPrimary(sch);
-    const filtered = [...adm].sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))).filter(a => (state.admFilter === 'ALL' || a.status === state.admFilter) && matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone, a.status]));
+    const baseAdmList = state.admFilter === 'ALL' ? admAll : admAll.filter(a => a.status === state.admFilter || (state.admFilter === 'Admitted' && a.status === 'accepted') || (state.admFilter === 'Rejected' && a.status === 'rejected')); const filtered = [...baseAdmList].sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))).filter(a => matchQuery(state.search.adm, [a.ref, a.name, a.level, a.guardian, a.phone, a.status]));
     return `
       <div class="export-bar">
         <div style="font-weight:800;color:var(--primary);">Admissions &amp; Enrollment Queue (${adm.length})</div>
@@ -4955,18 +5013,29 @@
           <table>
             <thead><tr><th>Ref / Date</th><th>${lt} Name</th><th>Class / Series</th><th>Guardian / Phone</th><th>Documents</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              ${filtered.map(a => `<tr>
-                <td><span class="code-mono">${esc(a.ref)}</span><br/><small>${formatDateCM(a.date)}</small></td>
-                <td><strong>${esc(a.name)}</strong><br/><small>${esc(a.sex || '—')}</small></td>
-                <td>${esc(a.level)}${a.stream ? `<br/><small>${esc(a.stream)}</small>` : ''}</td>
-                <td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td>
-                <td>${renderAttachmentChips(a.documents)}</td>
-                <td><span class="badge ${(a.status === 'Admitted' || a.status === 'accepted') ? 'badge-ok' : (a.status === 'Rejected' || a.status === 'rejected') ? 'badge-danger' : 'badge-warn'}">${esc(a.status)}</span></td>
-                <td>
-                  ${(a.status === 'Pending' || a.status === 'pending') ? `<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Admitted')">Admit</button> <button type="button" class="btn btn-danger btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Rejected')">Reject</button>` : ''}
-                  ${(a.status === 'Admitted' || a.status === 'accepted') ? `<button type="button" class="btn btn-outline btn-sm" onclick="notifyAdmissionByRef('${escJs(a.ref)}')">Notify</button>` : ''}
-                </td>
-              </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No admission applications found.</td></tr>'}
+              ${filtered.map(a => {
+                const isPending = (a.status === 'Pending' || a.status === 'pending');
+                const isAdmitted = (a.status === 'Admitted' || a.status === 'accepted');
+                const isRejected = (a.status === 'Rejected' || a.status === 'rejected');
+                const showReason = isRejected && expandedRejectionRefs[a.ref];
+                return `<tr>
+                  <td><span class="code-mono">${esc(a.ref)}</span><br/><small>${formatDateCM(a.date)}</small></td>
+                  <td>
+                    <button type="button" class="auth-link" style="color:#1A233A;text-decoration:none;font-weight:800;" onclick="toggleRejectionReasonView('${escJs(a.ref)}')"><strong>${esc(a.name)}</strong></button>
+                    <br/><small>${esc(a.sex || '—')}</small>
+                    ${showReason ? `<div class="lock-banner" style="margin-top:6px;padding:6px 8px;font-size:0.75rem;">Reason: ${esc(a.rejectionReason || 'Not specified')} <small>(${esc(a.rejectedBy || '')} ${esc(a.rejectedAt || '')})</small></div>` : ''}
+                  </td>
+                  <td>${esc(a.level)}${a.stream ? `<br/><small>${esc(a.stream)}</small>` : ''}</td>
+                  <td>${esc(a.guardian)}<br/><small>${esc(a.phone)}</small></td>
+                  <td>${renderAttachmentChips(a.documents)}</td>
+                  <td><span class="badge ${isAdmitted ? 'badge-ok' : isRejected ? 'badge-danger' : 'badge-warn'}">${esc(a.status)}</span></td>
+                  <td>
+                    ${isPending ? `<button type="button" class="btn btn-emerald btn-sm" onclick="decideAdmission('${escJs(a.ref)}','Admitted')">Admit</button> <button type="button" class="btn btn-danger btn-sm" onclick="rejectAdmissionWithReason('${escJs(a.ref)}')">Reject</button>` : ''}
+                    ${isAdmitted ? `<button type="button" class="btn btn-outline btn-sm" onclick="notifyAdmissionByRef('${escJs(a.ref)}')">Notify</button>` : ''}
+                    ${isRejected ? `<button type="button" class="btn btn-emerald btn-sm" onclick="readmitStudent('${escJs(a.ref)}')">Re-admit / Accept</button>` : ''}
+                  </td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No admission applications found.</td></tr>'}
             </tbody>
           </table>
           </div>
@@ -4995,6 +5064,38 @@
     }
     toast(`Submitted successfully. Thank you for using CamEdu.`);
     render();
+  }
+
+  
+  let expandedRejectionRefs = {};
+  function toggleRejectionReasonView(ref) {
+    expandedRejectionRefs[ref] = !expandedRejectionRefs[ref];
+    render();
+  }
+  async function rejectAdmissionWithReason(ref) {
+    if (!canAdmit()) return toast('Access denied.');
+    const a = admissions.find(x => x.ref === ref);
+    if (!a) return;
+    const reason = await uiPrompt(
+      `Required: Enter the reason for rejecting ${a.name} (${ref}). Minimum 3 characters.`,
+      a.rejectionReason || '',
+      'Rejection Reason Required',
+      'Confirm Rejection'
+    );
+    if (reason === null || String(reason).trim().length < 3) {
+      return toast('Rejection reason is required (at least 3 characters).');
+    }
+    a.rejectionReason = String(reason).trim();
+    a.rejectedBy = currentUser?.name || 'Admin';
+    a.rejectedAt = todayCM();
+    await decideAdmission(ref, 'Rejected');
+  }
+  async function readmitStudent(ref) {
+    if (!canAdmit()) return toast('Access denied.');
+    const a = admissions.find(x => x.ref === ref);
+    if (!a) return;
+    a.rejectionReason = '';
+    await decideAdmission(ref, 'Admitted');
   }
 
   async function decideAdmission(ref, status) {
@@ -5116,7 +5217,11 @@
   /* ===== TEACHER APPLICATIONS ===== */
   function renderTeacherApps() {
     if (!canManageTeacherApps()) return `<div class="lock-banner">Access Denied: Only administrators can view teaching applications.</div>`;
-    const apps = schoolTeacherApplications();
+    const allApps = schoolTeacherApplications();
+    state.teachTab = state.teachTab || 'pending';
+    const apps = state.teachTab === 'shortlisted'
+      ? allApps.filter(a => a.status === 'Shortlisted' || a.status === 'Hired')
+      : allApps.filter(a => !['Shortlisted', 'Hired', 'Declined'].includes(a.status));
     return `
       <div class="export-bar">
         <div style="font-weight:800;color:var(--primary);">Teaching Job Applications (${apps.length})</div>
@@ -5126,7 +5231,7 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="shareTeacherAppsList()">Share List</button>
         </div>
       </div>
-      <div class="card">
+      <div class="tab-bar"><button type="button" class="tab-btn tab-blue ${state.teachTab==='pending'?'active':''}" onclick="state.teachTab='pending';render();">Teaching Job Applications (${allApps.filter(a=>!['Shortlisted','Hired','Declined'].includes(a.status)).length})</button><button type="button" class="tab-btn tab-emerald ${state.teachTab==='shortlisted'?'active':''}" onclick="state.teachTab='shortlisted';render();">Shortlisted Teachers (${allApps.filter(a=>a.status==='Shortlisted'||a.status==='Hired').length})</button></div><div class="card">
         <div class="table-scroll">
         <table>
           <thead><tr><th>Ref / Date</th><th>Applicant</th><th>Qualification</th><th>Subjects &amp; Levels</th><th>Exp / Type</th><th>Attachments</th><th>Status</th><th>Actions</th></tr></thead>
@@ -5564,7 +5669,7 @@
             <div class="grid grid-3">
               <div class="form-group"><label>Date</label><input type="text" id="lrDate" value="${todayCM()}" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" oninput="maskDateDDMMYYYYInput(this)" /></div>
               <div class="form-group"><label>Class *</label><select id="lrClass">${classes.map(c => `<option>${c}</option>`).join('')}</select></div>
-              <div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics" /></div>
+              <div class="form-group"><label>Teacher *</label><select id="lrTeacher">${[...new Set([currentUser?.name || '', ...getTTTeacherNames()])].filter(Boolean).map(t => `<option value="${escAttr(t)}" ${t===currentUser?.name?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="form-group"><label>Subject *</label><input type="text" id="lrSubject" required placeholder="e.g. Mathematics" /></div>
               <div class="form-group"><label>Topic *</label><input type="text" id="lrTopic" required /></div>
               <div class="form-group"><label>Objectives</label><input type="text" id="lrObj" /></div>
               <div class="form-group"><label>Next Topic</label><input type="text" id="lrNext" /></div>
@@ -5586,11 +5691,19 @@
             schSyl.filter(x => x.status === 'Not Started').length
           )}
           <form onsubmit="addSyllabusTopic(event)" style="margin-bottom:12px;">
-            <div class="grid grid-4">
-              <select id="sylClass">${classes.map(c => `<option>${c}</option>`).join('')}</select>
-              <input type="text" id="sylSubj" required placeholder="Subject" />
-              <input type="text" id="sylTopic" required placeholder="Topic title" />
-              <div style="display:flex;gap:6px;"><input type="number" id="sylPeriods" value="2" min="1" style="width:70px;" /><button type="submit" class="btn btn-emerald btn-sm">+ Add</button></div>
+            <div class="grid grid-3">
+              <div class="form-group"><label>Teacher</label><select id="sylTeacher">${[...new Set([currentUser?.name || '', ...getTTTeacherNames()])].filter(Boolean).map(t => `<option value="${escAttr(t)}" ${t===currentUser?.name?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Class</label><select id="sylClass">${classes.map(c => `<option>${c}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Subject</label><input type="text" id="sylSubj" required placeholder="Subject" /></div>
+              <div class="form-group"><label>Topic Title</label><input type="text" id="sylTopic" required placeholder="Topic title" /></div>
+              <div class="form-group"><label>Subtopics</label><input type="text" id="sylSubtitles" placeholder="subtopics" /></div>
+              <div class="form-group"><label>Estimated Date of Completion</label><input type="date" id="sylEstDate" placeholder="estimated date of completion" /></div>
+              <div class="form-group"><label>Comments</label><input type="text" id="sylComments" placeholder="comments" /></div>
+              <div class="form-group"><label>Periods</label><input type="number" id="sylPeriods" value="2" min="1" /></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-emerald btn-sm">Save &amp; Submit to Secretary / IT</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="logAuditEvent('SYLLABUS_SUBMITTED_SEC','Submitted syllabus tracker to Secretary/IT');toast('Submitted successfully. Thank you for using CamEdu.');">Submit</button>
             </div>
           </form>
           <div class="table-scroll">
@@ -5966,6 +6079,10 @@
             <div><strong>Ministry Header:</strong> ${esc(sch.ministry)}</div>
           </div>
         `}
+      </div>
+      <div class="card" style="max-width:720px;">
+        <h3>Messages &amp; School Bulletins</h3>
+        ${renderMessages()}
       </div>`;
   }
 
@@ -6385,7 +6502,6 @@
       { id: 'fees', label: 'Fees & Receipts', show: canViewFeesPage() },
       { id: 'payroll', label: 'Staff & Payroll', show: canViewPayrollTab() },
       { id: 'invites', label: 'Invite Codes', show: canManageInvites() },
-      { id: 'messages', label: 'Messages', show: true },
       { id: 'profile', label: 'User Profile', show: true },
       ].filter(c => c.show !== false);
     return `
