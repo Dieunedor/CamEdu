@@ -1458,6 +1458,32 @@
       letter-spacing: 0.2px;
     }
 
+
+    /* ===== v37 ZERO TEXT OVERLAP FIX ===== */
+    table th, .doc-table th, .tt-table th {
+      white-space: normal !important;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+      line-height: 1.25 !important;
+      vertical-align: middle !important;
+      padding: 6px 5px !important;
+    }
+    .doc-table {
+      table-layout: fixed !important;
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    .doc-table td {
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+      padding: 5px 4px !important;
+      font-size: 8.5px !important;
+    }
+    .doc-banner {
+      gap: 12px !important;
+      flex-wrap: wrap !important;
+    }
+
 </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
@@ -2695,6 +2721,20 @@
   function stripCountryCode(phone) {
     return String(phone || '').replace(/^\+?237\s*/, '').trim();
   }
+  
+  function ordinalSeq(n) {
+    const num = Number(String(n).replace(/[^0-9]/g, '')) || 1;
+    const s = ['th', 'st', 'nd', 'rd'];
+    const v = num % 100;
+    return num + (s[(v - 20) % 10] || s[v] || s[0]) + ' Seq';
+  }
+  function ordinalTerm(t) {
+    const num = Number(String(t).replace(/[^0-9]/g, '')) || 1;
+    const s = ['th', 'st', 'nd', 'rd'];
+    const v = num % 100;
+    return num + (s[(v - 20) % 10] || s[v] || s[0]) + ' Term';
+  }
+
   function ordinalPeriod(p) {
     const n = Number(p) || 1;
     const s = ['th', 'st', 'nd', 'rd'];
@@ -3355,10 +3395,10 @@
   function formatTeacherShortName(fullName) {
     const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return 'Staff';
-    if (parts.length === 1) return parts[0].slice(0, 6);
-    const first = parts[0].slice(0, 5);
+    if (parts.length === 1) return parts[0].slice(0, 5);
     const lastInit = parts[parts.length - 1].charAt(0).toUpperCase();
-    return (lastInit + first).slice(0, 6);
+    const firstFive = parts[0].slice(0, 5);
+    return `${lastInit}. ${firstFive}`;
   }
 
   function getTeacherForSubjectOnReportCard(subjectName, classLevel) {
@@ -3565,7 +3605,7 @@
       'Seq 1 (/' + maxLim + ')', 'Seq 2 (/' + maxLim + ')', 'Term 1 Avg (/20)',
       'Seq 3 (/' + maxLim + ')', 'Seq 4 (/' + maxLim + ')', 'Term 2 Avg (/20)',
       'Seq 5 (/' + maxLim + ')', 'Seq 6 (/' + maxLim + ')', 'Term 3 Avg (/20)',
-      'Annual Avg (/20)', 'Grade', 'Appreciation'];
+      'Annual Avg (/20)', 'Grade', 'Comment'];
     const rows = stu.map(s => {
       const subObj = (s.subjects || []).find(x => x.name === subj) || { coef: 1 };
       const t1 = termAvgForSubject(subObj, '1');
@@ -3589,8 +3629,8 @@
     const stu = schoolStudents().filter(s => state.rcClass === 'ALL' || s.level === state.rcClass);
     if (!stu.length) return toast('No students match this class filter.');
     const seqs = termSequences(state.rcTerm).slice(0, 2);
-    const seq1Lbl = 'Seq ' + seqs[0].replace('s', '');
-    const seq2Lbl = seqs[1] ? ('Seq ' + seqs[1].replace('s', '')) : 'Seq 2';
+    const seq1Lbl = ordinalSeq(seqs[0]);
+    const seq2Lbl = seqs[1] ? ordinalSeq(seqs[1]) : '2nd Seq';
     const sheets = stu.map(s => {
       const avg20 = studentTermAverage(s, state.rcTerm), info = angloSaxonGrade(avg20);
       const rowsHtml = (s.subjects || []).map(sub => {
@@ -3606,16 +3646,16 @@
       }).join('') || '<tr><td colspan="9" style="text-align:center;">No subject scores yet.</td></tr>';
       const inner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:9px;margin-bottom:6px;">
         <div><strong>Name:</strong> ${esc(s.name)}</div><div><strong>ID:</strong> ${esc(s.id)}</div>
-        <div><strong>Class:</strong> ${esc(s.level)}${s.series ? ' • ' + esc(s.series) : ''}${s.stream ? ' ' + esc(s.stream) : ''}</div><div><strong>Term:</strong> Term ${state.rcTerm}</div>
+        <div><strong>Class:</strong> ${esc(s.level)}${s.series ? ' • ' + esc(s.series) : ''}${s.stream ? ' ' + esc(s.stream) : ''}</div><div><strong>Term:</strong> ${ordinalTerm(state.rcTerm)}</div>
       </div>
-      <table class="doc-table"><thead><tr><th>Subject</th><th>Teacher</th><th>${seq1Lbl}</th><th>${seq2Lbl}</th><th>Coef</th><th>Avg (/20)</th><th>Weighted</th><th>Grade</th><th>Appreciation</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <table class="doc-table"><thead><tr><th style="width:19%;">Subject</th><th style="width:11%;">Teacher</th><th style="width:8%;">${seq1Lbl}</th><th style="width:8%;">${seq2Lbl}</th><th style="width:6%;">Coef</th><th style="width:14%;">${ordinalTerm(state.rcTerm)} Avg (/20)</th><th style="width:11%;">Weighted</th><th style="width:8%;">Grade</th><th style="width:15%;">Comment</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <div class="rc-summary-bar">
         <span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span>${String(state.rcTerm)==='3' ? `<span>Annual Avg: ${annualAverage(s).toFixed(2)} / 20 (${esc(numberToWordsSimple(annualAverage(s)))} average)</span>` : ''}
         <span>Grade: ${info.grade} — ${info.remark} (GPA ${info.gpa})</span>
       </div>
       <div class="rc-invalid-disclaimer">Any alteration or attempt to alter in this report card renders the document invalid</div>
       <div class="sig-row"><div class="sig-box">Class Teacher</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
-      return `<div class="rc-one-page">${wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${state.rcTerm}`, inner, sch)}</div>`;
+      return `<div class="rc-one-page">${wrapDocSheet(`OFFICIAL REPORT CARD — ${ordinalTerm(state.rcTerm).toUpperCase()}`, inner, sch)}</div>`;
     }).join('');
     document.getElementById('docModalTitle').textContent = `Bulk Report Cards (${stu.length}) — ${state.rcClass}`;
     document.getElementById('docModalBody').innerHTML = sheets;
@@ -3843,8 +3883,8 @@
     }
     const sch = getSchool(), lt = learnerTitle(sch), avg20 = studentTermAverage(s, term), info = angloSaxonGrade(avg20);
     const seqs = termSequences(term).slice(0, 2);
-    const seq1Lbl = 'Seq ' + seqs[0].replace('s', '');
-    const seq2Lbl = seqs[1] ? ('Seq ' + seqs[1].replace('s', '')) : 'Seq 2';
+    const seq1Lbl = ordinalSeq(seqs[0]);
+    const seq2Lbl = seqs[1] ? ordinalSeq(seqs[1]) : '2nd Seq';
     const rowsHtml = (s.subjects || []).map(sub => {
       const s1Val = sub[seqs[0]];
       const s2Val = seqs[1] ? sub[seqs[1]] : null;
@@ -3855,9 +3895,9 @@
       return `<tr><td><strong>${esc(sub.name)}</strong></td><td style="text-align:center;">${esc(tShort)}</td><td style="text-align:center;">${esc(s1Txt)}</td><td style="text-align:center;">${esc(s2Txt)}</td><td style="text-align:center;">${coef}</td><td style="text-align:center;">${a === null ? 'Missing' : aVal.toFixed(1) + ' / 20'}</td><td style="text-align:center;">${a === null ? '—' : (aVal * coef).toFixed(1)}</td><td style="text-align:center;"><strong>${g.grade}</strong></td><td>${g.remark}</td></tr>`;
     }).join('') || `<tr><td colspan="9" style="text-align:center;color:#64748b;">No subject scores recorded yet for Term ${term}.</td></tr>`;
     const specSeriesLabel = [s.level, s.stream].filter(Boolean).join(' — ');
-    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> Term ${term}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:20%;white-space:normal;">Subject</th><th style="width:10%;white-space:normal;">Teacher</th><th style="width:8%;white-space:normal;">${seq1Lbl}</th><th style="width:8%;white-space:normal;">${seq2Lbl}</th><th style="width:7%;white-space:normal;">Coef</th><th style="width:13%;white-space:normal;">Term ${term} Avg (/20)</th><th style="width:10%;white-space:normal;">Weighted</th><th style="width:8%;white-space:normal;">Grade</th><th style="width:16%;white-space:normal;">Appreciation</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div class="rc-summary-bar"><span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span>${String(term)==='3' ? `<span>Annual Avg: ${annualAverage(s).toFixed(2)} / 20 (${esc(numberToWordsSimple(annualAverage(s)))} average)</span>` : ''}<span>Grade: ${info.grade} — ${info.remark} (GPA ${info.gpa})</span></div><div class="rc-invalid-disclaimer">Any alteration or attempt to alter in this report card renders the document invalid</div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
+    const body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:9.5px;margin-bottom:8px;"><div><strong>${lt} Name:</strong> ${esc(s.name)}</div><div><strong>Matricule / ID:</strong> ${esc(s.id)}</div><div><strong>Class / Specialty / Series:</strong> ${esc(specSeriesLabel)}</div><div><strong>Term:</strong> ${ordinalTerm(term)}</div><div><strong>Guardian:</strong> ${esc(s.guardian || '—')} (${esc(stripCountryCode(s.guardianPhone) || '—')})</div><div><strong>Date Issued:</strong> ${todayCM()}</div></div><div class="table-scroll"><table class="doc-table" style="table-layout:fixed;width:100%;"><thead><tr><th style="width:19%;">Subject</th><th style="width:11%;">Teacher</th><th style="width:8%;">${seq1Lbl}</th><th style="width:8%;">${seq2Lbl}</th><th style="width:6%;">Coef</th><th style="width:14%;">${ordinalTerm(term)} Avg (/20)</th><th style="width:11%;">Weighted</th><th style="width:8%;">Grade</th><th style="width:15%;">Comment</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div class="rc-summary-bar"><span>Term Average: ${avg20.toFixed(2)} / 20 (${esc(numberToWordsSimple(avg20))} average)</span>${String(term)==='3' ? `<span>Annual Avg: ${annualAverage(s).toFixed(2)} / 20 (${esc(numberToWordsSimple(annualAverage(s)))} average)</span>` : ''}<span>Grade: ${info.grade} — ${info.remark} (GPA ${info.gpa})</span></div><div class="rc-invalid-disclaimer">Any alteration or attempt to alter in this report card renders the document invalid</div><div class="report-council-box"><strong>Class Council Comment:</strong><br/><em>[Insert class council remark / decision here]</em></div><div class="sig-row"><div class="sig-box">Class Teacher / Master</div><div class="sig-box">${leaderTitle(sch)}</div><div class="sig-box">Parent / Guardian</div></div>`;
     document.getElementById('docModalTitle').textContent = `Report Card — ${s.name} (Term ${term})`;
-    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — TERM ${term}`, body, sch);
+    document.getElementById('docModalBody').innerHTML = wrapDocSheet(`OFFICIAL REPORT CARD — ${ordinalTerm(term).toUpperCase()}`, body, sch);
     _currentDocMeta = { fileName: `ReportCard_${s.name}_Term${term}.pdf`, message: `Official Term ${term} Report Card for ${s.name} (${s.level}) — Average: ${avg20.toFixed(2)}/20 (${info.grade})`, phone: s.guardianPhone || '' };
     document.getElementById('docModal').classList.add('open');
   }
@@ -5907,13 +5947,13 @@
 
     const activeTerm = String(Math.ceil((Number(state.scoreSeq) || 1) / 2));
     const termSeqs = termSequences(activeTerm).slice(0, 2);
-    const termLbl1 = 'Seq ' + termSeqs[0].replace('s', '');
-    const termLbl2 = 'Seq ' + termSeqs[1].replace('s', '');
+    const termLbl1 = ordinalSeq(termSeqs[0]);
+    const termLbl2 = ordinalSeq(termSeqs[1]);
 
     let tableHtml = '';
     if (viewMode === 'term') {
       tableHtml = `<table>
-        <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${termLbl1} (/${maxScore})</th><th>${termLbl2} (/${maxScore})</th><th>Coef</th><th>Term ${activeTerm} Avg (/20)</th><th>Weighted</th><th>Grade</th></tr></thead>
+        <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>${termLbl1} (/${maxScore})</th><th>${termLbl2} (/${maxScore})</th><th>Coef</th><th>${ordinalTerm(activeTerm)} Avg (/20)</th><th>Weighted</th><th>Grade</th></tr></thead>
         <tbody>
           ${filtered.map(s => {
             const subObj = (s.subjects || []).find(x => x.name === state.scoreSubject) || { name: state.scoreSubject, coef: clsCoef };
@@ -6001,14 +6041,14 @@
           </div>
         </div>
         <div class="tab-bar" style="margin-bottom:10px;">
-          <button type="button" class="tab-btn tab-blue ${viewMode === 'single' ? 'active' : ''}" onclick="state.scoreViewMode='single';render();">Single Sequence (Seq ${state.scoreSeq})</button>
-          <button type="button" class="tab-btn tab-emerald ${viewMode === 'term' ? 'active' : ''}" onclick="state.scoreViewMode='term';render();">Term ${activeTerm} Grid (${termLbl1} + ${termLbl2})</button>
+          <button type="button" class="tab-btn tab-blue ${viewMode === 'single' ? 'active' : ''}" onclick="state.scoreViewMode='single';render();">Single Sequence (${ordinalSeq(state.scoreSeq)})</button>
+          <button type="button" class="tab-btn tab-emerald ${viewMode === 'term' ? 'active' : ''}" onclick="state.scoreViewMode='term';render();">${ordinalTerm(activeTerm)} Grid (${termLbl1} + ${termLbl2})</button>
           <button type="button" class="tab-btn tab-purple ${viewMode === 'all' ? 'active' : ''}" onclick="state.scoreViewMode='all';render();">All Sequences (S1–S6)</button>
         </div>
         <div class="grid grid-4" style="margin-bottom:10px;">
           <div class="form-group"><label>Class / Level</label><select onchange="state.scoreClass=this.value;render();"><option value="ALL">All Classes</option>${expandClassWithSubclasses(classes).map(c => `<option value="${escAttr(c)}" ${state.scoreClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           <div class="form-group"><label>Subject</label><select onchange="state.scoreSubject=this.value;render();">${subjects.map(sub => `<option value="${escAttr(sub)}" ${state.scoreSubject === sub ? 'selected' : ''}>${esc(sub)}</option>`).join('')}</select></div>
-          <div class="form-group"><label>Sequence</label><select onchange="state.scoreSeq=this.value;render();">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${String(state.scoreSeq) === String(n) ? 'selected' : ''}>Sequence ${n}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Sequence</label><select onchange="state.scoreSeq=this.value;render();">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${String(state.scoreSeq) === String(n) ? 'selected' : ''}>${ordinalSeq(n)}</option>`).join('')}</select></div>
           <div class="form-group"><label>Max Score Limit</label><input type="number" min="1" max="100" value="${maxScore}" onchange="state.scoreMax=Math.max(1,Number(this.value)||20);render();" /></div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:8px;border:1px solid #474036;border-radius:8px;">
@@ -6087,12 +6127,12 @@
       <div class="card">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
           <select onchange="state.rcClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c => `<option value="${escAttr(c)}" ${state.rcClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-          <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm === '1' ? 'selected' : ''}>Term 1</option><option value="2" ${state.rcTerm === '2' ? 'selected' : ''}>Term 2</option><option value="3" ${state.rcTerm === '3' ? 'selected' : ''}>Term 3</option></select>
+          <select onchange="state.rcTerm=this.value;render();"><option value="1" ${state.rcTerm === '1' ? 'selected' : ''}>1st Term</option><option value="2" ${state.rcTerm === '2' ? 'selected' : ''}>2nd Term</option><option value="3" ${state.rcTerm === '3' ? 'selected' : ''}>3rd Term</option></select>
           <button type="button" class="btn btn-primary btn-sm" onclick="bulkPrintReportCards()">Bulk Print / Download</button>
         </div>
         <div class="table-scroll">
         <table>
-          <thead><tr><th>Rank</th><th>ID</th><th>Name</th><th>Class</th><th>Term ${state.rcTerm} Avg</th><th>Grade</th><th>Action</th></tr></thead>
+          <thead><tr><th>Rank</th><th>ID</th><th>Name</th><th>Class</th><th>${ordinalTerm(state.rcTerm)} Avg</th><th>Grade</th><th>Action</th></tr></thead>
           <tbody>
             ${ranked.map(({ s, avg, pos }) => { const g = angloSaxonGrade(avg); return `<tr><td><strong>#${pos}</strong></td><td><span class="code-mono">${esc(s.id)}</span></td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.level)}</td><td><strong>${avg.toFixed(2)} / 20</strong></td><td><span class="badge ${g.pass ? 'badge-ok' : 'badge-danger'}">${g.grade}</span></td><td><button type="button" class="btn btn-emerald btn-sm" onclick="openReportCardModal('${escJs(s.id)}','${state.rcTerm}')">View Card</button></td></tr>`; }).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No learners found.</td></tr>'}
           </tbody>
@@ -6107,7 +6147,7 @@
       <div class="card">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <select onchange="state.trClass=this.value;render();"><option value="ALL">All Classes</option>${classes.map(c => `<option value="${escAttr(c)}" ${state.trClass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-          <select onchange="state.trTerm=this.value;render();"><option value="1" ${state.trTerm === '1' ? 'selected' : ''}>Term 1</option><option value="2" ${state.trTerm === '2' ? 'selected' : ''}>Term 2</option><option value="3" ${state.trTerm === '3' ? 'selected' : ''}>Term 3</option></select>
+          <select onchange="state.trTerm=this.value;render();"><option value="1" ${state.trTerm === '1' ? 'selected' : ''}>1st Term</option><option value="2" ${state.trTerm === '2' ? 'selected' : ''}>2nd Term</option><option value="3" ${state.trTerm === '3' ? 'selected' : ''}>3rd Term</option></select>
         </div>
         <div class="table-scroll">
         <table>
