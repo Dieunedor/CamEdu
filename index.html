@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v43-20261231" />
+  <meta name="camedu-build" content="v5.8-v44-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v43-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v44-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -9024,25 +9024,54 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
 
     /* -------------------- TAB 3: TEACHERS & ROOMS (EDITABLE) -------------------- */
     function openTeacherModal(idx = -1) {
-      document.getElementById("teacherEditIndex").value = String(idx);
-      document.getElementById("teacherModalError").style.display = "none";
-      if (idx >= 0 && tt10State.teachers[idx]) {
-        const t = tt10State.teachers[idx];
-        document.getElementById("teacherModalTitle").textContent = "Edit Staff Member";
-        document.getElementById("tIdInput").value = t.id;
-        document.getElementById("tNameInput").value = t.name;
-        document.getElementById("tRoleInput").value = t.role;
-        document.getElementById("tSubjectsInput").value = t.subjects;
-        document.getElementById("tMaxLoadInput").value = t.maxLoad;
-      } else {
-        document.getElementById("teacherModalTitle").textContent = "Add Staff Member";
-        document.getElementById("tIdInput").value = "T" + String(tt10State.teachers.length + 1).padStart(3, "0");
-        document.getElementById("tNameInput").value = "";
-        document.getElementById("tRoleInput").value = "Secondary Teacher";
-        document.getElementById("tSubjectsInput").value = "";
-        document.getElementById("tMaxLoadInput").value = 24;
+      const editIdxEl = document.getElementById("teacherEditIndex");
+      const errEl = document.getElementById("teacherModalError");
+      const modalEl = document.getElementById("teacherModal");
+      if (!editIdxEl || !modalEl) {
+        const ev = document.getElementById('eventModal');
+        const body = document.getElementById('eventModalBody');
+        if (ev && body) {
+          const t = (idx >= 0 && typeof tt10State !== 'undefined' && tt10State.teachers?.[idx]) ? tt10State.teachers[idx] : null;
+          body.innerHTML = `<div>
+            <h3 style="margin:0 0 8px 0;">${t ? 'Edit Staff Member' : 'Add Staff Member'}</h3>
+            <p style="font-size:0.84rem;color:#475569;">${t ? `<strong>${esc(t.name)}</strong> (${esc(t.role || 'Staff')})` : 'Manage staff assignments in <strong>Staff &amp; Payroll</strong>.'}</p>
+            <div style="text-align:right;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='payroll';render();">Open Staff &amp; Payroll</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+            </div>
+          </div>`;
+          ev.classList.add('open');
+          return;
+        }
+        if (typeof toast === 'function') toast('Teacher modal unavailable in this view.');
+        return;
       }
-      tt10OpenModal("teacherModal");
+      editIdxEl.value = String(idx);
+      if (errEl) errEl.style.display = "none";
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ?? ''; };
+      const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+      if (idx >= 0 && typeof tt10State !== 'undefined' && tt10State.teachers?.[idx]) {
+        const t = tt10State.teachers[idx];
+        setT("teacherModalTitle", "Edit Staff Member");
+        setV("tIdInput", t.id);
+        setV("tNameInput", t.name);
+        setV("tRoleInput", t.role);
+        setV("tSubjectsInput", (t.subjects || []).join(", "));
+        setV("tMaxPeriodsInput", t.maxPeriods);
+        setV("tOffDaysInput", (t.offDays || []).join(", "));
+        setC("tActiveInput", t.active !== false);
+      } else {
+        setT("teacherModalTitle", "Add Staff Member");
+        setV("tIdInput", "");
+        setV("tNameInput", "");
+        setV("tRoleInput", "Subject Teacher");
+        setV("tSubjectsInput", "");
+        setV("tMaxPeriodsInput", 24);
+        setV("tOffDaysInput", "");
+        setC("tActiveInput", true);
+      }
+      modalEl.classList.add("open");
     }
 
     function saveTeacher() {
@@ -9082,23 +9111,49 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     function openRoomModal(idx = -1) {
-      const _idxEl = document.getElementById("roomEditIndex"); if (_idxEl) _idxEl.value = String(idx);
-      const _errEl = document.getElementById("roomModalError"); if (_errEl) _errEl.style.display = "none";
-      if (idx >= 0 && tt10State.rooms[idx]) {
-        const r = tt10State.rooms[idx];
-        document.getElementById("roomModalTitle").textContent = "Edit Facility";
-        document.getElementById("rCodeInput").value = r.code;
-        document.getElementById("rNameInput").value = r.name;
-        document.getElementById("rTypeInput").value = r.type;
-        document.getElementById("rCapInput").value = r.cap;
-      } else {
-        document.getElementById("roomModalTitle").textContent = "Add Facility";
-        document.getElementById("rCodeInput").value = "R" + (tt10State.rooms.length + 1);
-        document.getElementById("rNameInput").value = "";
-        document.getElementById("rTypeInput").value = "Ordinary Classroom";
-        document.getElementById("rCapInput").value = 40;
+      const editIdxEl = document.getElementById("roomEditIndex");
+      const errEl = document.getElementById("roomModalError");
+      const modalEl = document.getElementById("roomModal");
+      if (!editIdxEl || !modalEl) {
+        const ev = document.getElementById('eventModal');
+        const body = document.getElementById('eventModalBody');
+        if (ev && body) {
+          const r = (idx >= 0 && typeof tt10State !== 'undefined' && tt10State.rooms?.[idx]) ? tt10State.rooms[idx] : null;
+          body.innerHTML = `<div>
+            <h3 style="margin:0 0 8px 0;">${r ? 'Edit Facility' : 'Add Facility'}</h3>
+            <p style="font-size:0.84rem;color:#475569;">${r ? `<strong>${esc(r.code)}</strong> — ${esc(r.name)}` : 'Assign rooms directly inside <strong>Timetable</strong> slots.'}</p>
+            <div style="text-align:right;margin-top:10px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='timetable';render();">Open Timetable</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+            </div>
+          </div>`;
+          ev.classList.add('open');
+          return;
+        }
+        if (typeof toast === 'function') toast('Room modal unavailable in this view.');
+        return;
       }
-      tt10OpenModal("roomModal");
+      editIdxEl.value = String(idx);
+      if (errEl) errEl.style.display = "none";
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ?? ''; };
+      if (idx >= 0 && typeof tt10State !== 'undefined' && tt10State.rooms?.[idx]) {
+        const r = tt10State.rooms[idx];
+        setT("roomModalTitle", "Edit Facility");
+        setV("rCodeInput", r.code);
+        setV("rNameInput", r.name);
+        setV("rTypeInput", r.type);
+        setV("rCapInput", r.capacity);
+        setV("rEquipInput", (r.equipment || []).join(", "));
+      } else {
+        setT("roomModalTitle", "Add Facility");
+        setV("rCodeInput", "");
+        setV("rNameInput", "");
+        setV("rTypeInput", "Classroom");
+        setV("rCapInput", 40);
+        setV("rEquipInput", "");
+      }
+      modalEl.classList.add("open");
     }
 
     function saveRoom() {
