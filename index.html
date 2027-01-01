@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v41-20261231" />
+  <meta name="camedu-build" content="v5.8-v42-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v41-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v42-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4031,6 +4031,84 @@
       toast('Quarantined sync log cleared.');
     }
   };
+
+  
+  /* ===== v42 NULL-SAFE MODAL GUARDS (openTeacherModal, openRoomModal, DOM setters) ===== */
+  window.CamEduDomGuard = {
+    setVal(id, val) {
+      const el = document.getElementById(id);
+      if (!el) {
+        console.warn('[CamEduDomGuard] Missing element #' + id);
+        return null;
+      }
+      el.value = val ?? '';
+      return el;
+    },
+    setText(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      el.textContent = text ?? '';
+      return el;
+    },
+    ensureModalOpen(id) {
+      const el = document.getElementById(id);
+      if (el && el.classList) el.classList.add('open');
+      return el;
+    }
+  };
+
+  if (typeof window.openTeacherModal !== 'function') {
+    window.openTeacherModal = function(entry = null) {
+      const modal = document.getElementById('teacherModal') || document.getElementById('eventModal');
+      if (!modal) {
+        toast('Teacher editor modal is not mounted in this view; use Staff & Payroll.');
+        return;
+      }
+      if (modal.id === 'eventModal') {
+        const teachers = teacherRoster.filter(t => t.schoolId === state.schoolId);
+        document.getElementById('eventModalBody').innerHTML = `<div>
+          <h3 style="margin:0 0 8px 0;">${entry ? 'Edit Teacher' : 'Add Teacher'}</h3>
+          <p style="font-size:0.84rem;color:#475569;">Manage teacher assignments in <strong>Staff &amp; Payroll</strong> (${teachers.length} on roster).</p>
+          <div style="text-align:right;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='payroll';render();">Open Staff &amp; Payroll</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+          </div>
+        </div>`;
+        modal.classList.add('open');
+        return;
+      }
+      window.CamEduDomGuard.setVal('ttTeacherName', entry?.name || '');
+      window.CamEduDomGuard.setVal('ttTeacherPhone', entry?.phone || '');
+      window.CamEduDomGuard.setVal('ttTeacherEmail', entry?.email || '');
+      window.CamEduDomGuard.setVal('ttTeacherClass', entry?.classLevel || '');
+      modal.classList.add('open');
+    };
+  }
+
+  if (typeof window.openRoomModal !== 'function') {
+    window.openRoomModal = function(room = null) {
+      const modal = document.getElementById('roomModal') || document.getElementById('eventModal');
+      if (!modal) {
+        toast('Room editor modal is not mounted in this view; use Timetable.');
+        return;
+      }
+      if (modal.id === 'eventModal') {
+        document.getElementById('eventModalBody').innerHTML = `<div>
+          <h3 style="margin:0 0 8px 0;">${room ? 'Edit Room' : 'Add Room'}</h3>
+          <p style="font-size:0.84rem;color:#475569;">Assign rooms directly inside <strong>Timetable</strong> slots.</p>
+          <div style="text-align:right;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='timetable';render();">Open Timetable</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+          </div>
+        </div>`;
+        modal.classList.add('open');
+        return;
+      }
+      window.CamEduDomGuard.setVal('ttRoomName', room?.name || '');
+      window.CamEduDomGuard.setVal('ttRoomCap', room?.capacity || '');
+      modal.classList.add('open');
+    };
+  }
 
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
@@ -8945,7 +9023,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     /* -------------------- TAB 3: TEACHERS & ROOMS (EDITABLE) -------------------- */
-    function openTeacherModal(idx = -1) {
+    function openTeacherModal(idx = -1) { try {
       document.getElementById("teacherEditIndex").value = String(idx);
       document.getElementById("teacherModalError").style.display = "none";
       if (idx >= 0 && tt10State.teachers[idx]) {
@@ -9003,7 +9081,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
       });
     }
 
-    function openRoomModal(idx = -1) {
+    function openRoomModal(idx = -1) { try {
       document.getElementById("roomEditIndex").value = String(idx);
       document.getElementById("roomModalError").style.display = "none";
       if (idx >= 0 && tt10State.rooms[idx]) {
