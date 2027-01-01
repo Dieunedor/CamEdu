@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v47-20261231" />
+  <meta name="camedu-build" content="v5.8-v48-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v47-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v48-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4132,6 +4132,22 @@
   
 
   /* ===== v47 UNIFIED IN-FILE TIMETABLE CONTROLLER (SINGLE SOURCE OF TRUTH) ===== */
+  window.ensureTimetableModalShells = function() {
+    if (!document.getElementById('npModal')) {
+      const d = document.createElement('div');
+      d.id = 'npModal';
+      d.className = 'modal-backdrop';
+      d.innerHTML = `<div class="modal-box modal-box-sm"><h3 id="npModalTitle"></h3><div id="npModalError" style="display:none;"></div><input type="hidden" id="npEditId" value="" /><button type="button" id="btnDeleteNP" style="display:none;">Delete</button></div>`;
+      document.body.appendChild(d);
+    }
+    if (!document.getElementById('secLessonModal')) {
+      const d = document.createElement('div');
+      d.id = 'secLessonModal';
+      d.className = 'modal-backdrop';
+      d.innerHTML = `<div class="modal-box modal-box-sm"><h3 id="secModalTitle"></h3><div id="secModalError" style="display:none;"></div><input type="hidden" id="secEditId" value="" /></div>`;
+      document.body.appendChild(d);
+    }
+  };
   (function initUnifiedTimetableV47() {
     window.CamEduTTUnified = {
       addLesson(payload = {}) {
@@ -8538,12 +8554,13 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     function openNPAddModal(day, period) {
-      const lvl = getActiveNPLevel();
-      const isDaily = lvl.mode.startsWith("daily");
-      document.getElementById("npEditId").value = "";
-      document.getElementById("btnDeleteNP").style.display = "none";
-      document.getElementById("npModalError").style.display = "none";
-      document.getElementById("npModalTitle").textContent = isDaily
+      if (typeof ensureTimetableModalShells === 'function') ensureTimetableModalShells();
+      const lvl = typeof getActiveNPLevel === 'function' ? getActiveNPLevel() : { name: 'Class', mode: 'periods' };
+      const isDaily = String(lvl?.mode || '').startsWith("daily");
+      const _npEdit = document.getElementById("npEditId"); if (_npEdit) _npEdit.value = "";
+      const _npDel = document.getElementById("btnDeleteNP"); if (_npDel) _npDel.style.display = "none";
+      const _npErr = document.getElementById("npModalError"); if (_npErr) _npErr.style.display = "none";
+      const _npTitle = document.getElementById("npModalTitle"); if (_npTitle) _npTitle.textContent = isDaily
         ? `Add Activity — ${lvl.name} ${activeNPArm}`
         : `Add Lesson — ${lvl.name} ${activeNPArm}`;
 
@@ -9060,13 +9077,14 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     function openSecLessonModal(day, period) {
-      const activeCls = document.getElementById("classSelect")?.value || "";
+      if (typeof ensureTimetableModalShells === 'function') ensureTimetableModalShells();
+      const activeCls = document.getElementById("classSelect")?.value || (typeof state !== 'undefined' && state.ttClassFilter) || "";
       if (!activeCls) {
-        openSecStructure();
-        tt10ShowToast("Please add or select a class first.", "err");
+        if (typeof openSecStructure === 'function') openSecStructure();
+        if (typeof tt10ShowToast === 'function') tt10ShowToast("Please add or select a class first.", "err");
         return;
       }
-      document.getElementById("secModalTitle").textContent = "Add Lesson";
+      const _secTitle = document.getElementById("secModalTitle"); if (_secTitle) _secTitle.textContent = "Add Lesson";
       document.getElementById("secEditId").value = "";
       document.getElementById("mDay").value = day || tt10GetDays()[0];
       const firstTeachable = tt10State.slots.find(s => s.teachable);
