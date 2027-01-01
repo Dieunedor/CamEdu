@@ -1682,7 +1682,16 @@
           <label>Specify School Name *</label>
           <input type="text" id="pubCustomName" placeholder="Enter school name..." onblur="this.value=titleCaseName(this.value)" />
         </div>
-        <div class="grid grid-2">
+        <div class="card" style="border-left:5px solid #35365A;margin-bottom:14px;">
+        <h3 style="margin-bottom:6px;">Today's Coordination Strip</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+          <span class="badge ${getTTConfig().published ? 'badge-ok' : 'badge-warn'}">Timetable: ${getTTConfig().published ? 'Published' : 'Draft / Unpublished'}</span>
+          <span class="badge ${pendingAdm > 0 ? 'badge-warn' : 'badge-ok'}">Pending Admissions: ${pendingAdm}</span>
+          <span class="badge badge-info">Syllabus Done: ${sylPct}%</span>
+          <span class="badge ${schDisc.length > 0 ? 'badge-danger' : 'badge-ok'}">Discipline Logs: ${schDisc.length}</span>
+        </div>
+      </div>
+      <div class="grid grid-2">
           <div class="form-group"><label id="pubFirstLbl">First Name *</label><input type="text" id="pubFirstName" required placeholder="First Name" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label id="pubLastLbl">Last Name *</label><input type="text" id="pubLastName" required placeholder="Last / Surname" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label id="pubMiddleLbl">Middle Name</label><input type="text" id="pubMiddleName" placeholder="Middle Name (optional)" onblur="this.value=titleCaseName(this.value)" /></div>
@@ -3083,11 +3092,21 @@
     const entry = getMyRosterEntry();
     if (entry && entry.classLevel) return [entry.classLevel];
     if (currentUser && Array.isArray(currentUser.assignedClasses) && currentUser.assignedClasses.length) return isPrimary() ? [currentUser.assignedClasses[0]] : currentUser.assignedClasses;
+    if (state.role === 'teacher' && currentUser?.name) {
+      const myName = currentUser.name.trim().toLowerCase();
+      const ttCls = [...new Set(schoolTTSlots().filter(s => (s.teacher || '').trim().toLowerCase() === myName).map(s => s.level).filter(Boolean))];
+      if (ttCls.length) return isPrimary() ? [ttCls[0]] : ttCls;
+    }
     return [];
   }
   function assignedSubjects() {
     const entry = getMyRosterEntry();
     if (entry && Array.isArray(entry.subjects) && entry.subjects.length) return entry.subjects;
+    if (state.role === 'teacher' && currentUser?.name) {
+      const myName = currentUser.name.trim().toLowerCase();
+      const ttSubs = [...new Set(schoolTTSlots().filter(s => (s.teacher || '').trim().toLowerCase() === myName).map(s => s.subject).filter(Boolean))];
+      if (ttSubs.length) return ttSubs;
+    }
     if (state.role === 'teacher' && isPrimary()) return getAllSchoolSubjects();
     return [];
   }
@@ -3727,6 +3746,16 @@
   function isValidUUID(id) {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || '').trim());
   }
+
+  
+  window.CamEduSyncDiag = {
+    classifyError(errMsg) {
+      const m = String(errMsg || '').toLowerCase();
+      if (m.includes('22p02') || m.includes('42703') || m.includes('invalid input syntax')) return 'Needs Schema/ID Fix';
+      if (m.includes('42501') || m.includes('row-level security') || m.includes('forbidden')) return 'Permission Denied';
+      return 'Synced';
+    }
+  };
 
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
@@ -5606,6 +5635,7 @@
     if (status === 'Admitted' && !students.some(s => s.schoolId === state.schoolId && s.name.toLowerCase() === a.name.toLowerCase() && s.level === a.level)) {
       const prefix = isPrimary() ? 'PU-' : 'ST-';
       const defaultSub = (getSchoolCatalog().subclasses && getSchoolCatalog().subclasses[0]) || 'A';
+      const defaultSubs = getAllSchoolSubjects(state.schoolId).slice(0, 6).map(name => ({ name, coef: 2 }));
       newStu = {
         id: prefix + Math.floor(10000 + Math.random() * 89999),
         schoolId: state.schoolId,
@@ -5618,7 +5648,7 @@
         guardianPhone: a.phone,
         expectedFee: totalStandardFee(),
         feeBreakdown: { ...getFeeStandards() },
-        subjects: []
+        subjects: defaultSubs
       };
       students.unshift(newStu);
     }
