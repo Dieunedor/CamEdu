@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v45-20261231" />
+  <meta name="camedu-build" content="v5.8-v46-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v45-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v46-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4128,6 +4128,67 @@
     toast(`Assigned ${entry.name} to ${cls || 'class'}${subj ? ' (' + subj + ')' : ''}.`);
     openTeacherModal(-1);
   }
+
+  
+  /* ===== v46 TIMETABLE SELF-HEALING & NULL-SAFE MODAL SHELLS ===== */
+  (function ensureTimetableModalShells() {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureTimetableModalShells, { once: true });
+      return;
+    }
+    if (!document.getElementById('npModal')) {
+      const d = document.createElement('div');
+      d.id = 'npModal';
+      d.className = 'modal-backdrop';
+      d.innerHTML = `<div class="modal-box modal-box-sm">
+        <h3 id="npModalTitle" style="margin-bottom:8px;">Add / Edit Entry</h3>
+        <div id="npModalError" class="auth-error" style="display:none;"></div>
+        <input type="hidden" id="npEditId" value="" />
+        <div class="form-group"><label>Day</label><select id="npDay"><option>Mon</option><option>Tues</option><option>Wed</option><option>Thurs</option><option>Fri</option></select></div>
+        <div class="form-group"><label>Period / Time</label><input type="text" id="npPeriod" /></div>
+        <div class="form-group"><label>Activity / Subject</label><input type="text" id="npSubject" /></div>
+        <div class="form-group"><label>Teacher / Caregiver</label><input type="text" id="npTeacher" /></div>
+        <div class="form-group"><label>Room</label><input type="text" id="npRoom" /></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" id="btnDeleteNP" class="btn btn-danger btn-sm" style="display:none;" onclick="document.getElementById('npModal').classList.remove('open')">Delete</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('npModal').classList.remove('open')">Cancel</button>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="if(typeof saveNPEntry==='function')saveNPEntry();document.getElementById('npModal').classList.remove('open');">Save</button>
+        </div>
+      </div>`;
+      document.body.appendChild(d);
+    }
+    if (!document.getElementById('secLessonModal')) {
+      const d = document.createElement('div');
+      d.id = 'secLessonModal';
+      d.className = 'modal-backdrop';
+      d.innerHTML = `<div class="modal-box modal-box-sm">
+        <h3 id="secModalTitle" style="margin-bottom:8px;">Add / Edit Lesson</h3>
+        <div id="secModalError" class="auth-error" style="display:none;"></div>
+        <input type="hidden" id="secEditId" value="" />
+        <div class="form-group"><label>Day</label><select id="mDay"><option>Mon</option><option>Tues</option><option>Wed</option><option>Thurs</option><option>Fri</option></select></div>
+        <div class="form-group"><label>Period</label><input type="text" id="mPeriod" /></div>
+        <div class="form-group"><label>Class</label><input type="text" id="mClass" /></div>
+        <div class="form-group"><label>Shared With</label><input type="text" id="mSharedWith" /></div>
+        <div class="form-group"><label>Group</label><select id="mGroup"><option value="All">All</option></select><input type="text" id="mGroupCustom" class="hidden" /></div>
+        <div class="form-group"><label>Type</label><select id="mType"><option value="Individual">Individual</option><option value="Practical">Practical</option></select></div>
+        <div class="form-group"><label>Subject</label><select id="mSubject"></select></div>
+        <div class="form-group"><label>Teacher</label><select id="mTeacher"></select></div>
+        <div class="form-group"><label>Room</label><select id="mRoom"></select></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('secLessonModal').classList.remove('open')">Cancel</button>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="if(typeof saveSecLesson==='function')saveSecLesson();document.getElementById('secLessonModal').classList.remove('open');">Save</button>
+        </div>
+      </div>`;
+      document.body.appendChild(d);
+    }
+  })();
+
+  window.CamEduTTContract = {
+    catalog: () => getSchoolCatalog(state.schoolId),
+    assignTeacher: (name, cls, subj) => assignRosterTeacherQuick(name, cls, subj),
+    syncTables: { config: 'tt_configs', slots: 'tt_slots' },
+    canEdit: () => canEditTT()
+  };
 
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
