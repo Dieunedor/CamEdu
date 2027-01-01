@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v48-20261231" />
+  <meta name="camedu-build" content="v5.8-v49-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v48-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v49-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4144,7 +4144,7 @@
       const d = document.createElement('div');
       d.id = 'secLessonModal';
       d.className = 'modal-backdrop';
-      d.innerHTML = `<div class="modal-box modal-box-sm"><h3 id="secModalTitle"></h3><div id="secModalError" style="display:none;"></div><input type="hidden" id="secEditId" value="" /></div>`;
+      d.innerHTML = `<div class="modal-box modal-box-sm"><h3 id="secModalTitle"></h3><div id="secModalError" style="display:none;"></div><input type="hidden" id="secEditId" value="" /><button type="button" id="btnDeleteSec" style="display:none;">Delete</button></div>`;
       document.body.appendChild(d);
     }
   };
@@ -8638,31 +8638,31 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
       const lvl = getActiveNPLevel();
       const isDaily = lvl.mode.startsWith("daily");
       openNPAddModal();
-      document.getElementById("npEditId").value = id;
-      document.getElementById("btnDeleteNP").style.display = "inline-flex";
-      document.getElementById("npModalTitle").textContent = isDaily
+      (function(_e){if(_e)_e.value=id;})(document.getElementById("npEditId"));
+      (function(_e){if(_e)_e.style.display="inline-flex";})(document.getElementById("btnDeleteNP"));
+      (function(_e){if(_e)_e.textContent=isDaily
         ? `Edit Activity — ${lvl.name} ${activeNPArm}`
-        : `Edit Lesson — ${lvl.name} ${activeNPArm}`;
+        : `Edit Lesson — ${lvl.name} ${activeNPArm}`;})(document.getElementById("npModalTitle"));
 
       if (isDaily) {
         const item = tt10State.npDailyEntries.find(e => e.id === id);
         if (!item) return;
-        document.getElementById("npStart").value = item.start;
-        document.getElementById("npEnd").value = item.end;
-        document.getElementById("npActivity").value = item.activity;
+        (function(_e){if(_e)_e.value=item.start;})(document.getElementById("npStart"));
+        (function(_e){if(_e)_e.value=item.end;})(document.getElementById("npEnd"));
+        (function(_e){if(_e)_e.value=item.activity;})(document.getElementById("npActivity"));
         setSelectOrSpecify("npCategory", "npCategoryCustom", item.category);
         setSelectOrSpecify("npStaff", "npStaffCustom", item.staff);
         setSelectOrSpecify("npRoom", "npRoomCustom", item.room);
       } else {
         const ev = tt10State.npWeeklyLessons.find(l => l.id === id);
         if (!ev) return;
-        document.getElementById("npDay").value = ev.day;
-        document.getElementById("npPeriod").value = ev.period;
+        (function(_e){if(_e)_e.value=ev.day;})(document.getElementById("npDay"));
+        (function(_e){if(_e)_e.value=ev.period;})(document.getElementById("npPeriod"));
         setSelectOrSpecify("npSubjectSelect", "npCustomSubject", ev.subject, true);
         setSelectOrSpecify("npTeacher", "npTeacherCustom", ev.teacher);
         setSelectOrSpecify("npRoom", "npRoomCustom", ev.room);
-        document.getElementById("npType").value = ev.type;
-        document.getElementById("npSharedWith").value = ev.sharedWith || "";
+        (function(_e){if(_e)_e.value=ev.type;})(document.getElementById("npType"));
+        (function(_e){if(_e)_e.value=ev.sharedWith || "";})(document.getElementById("npSharedWith"));
       }
     }
 
@@ -9085,40 +9085,40 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         return;
       }
       const _secTitle = document.getElementById("secModalTitle"); if (_secTitle) _secTitle.textContent = "Add Lesson";
-      document.getElementById("secEditId").value = "";
-      document.getElementById("mDay").value = day || tt10GetDays()[0];
+      (function(_e){if(_e)_e.value="";})(document.getElementById("secEditId"));
+      (function(_e){if(_e)_e.value=day || tt10GetDays()[0];})(document.getElementById("mDay"));
       const firstTeachable = tt10State.slots.find(s => s.teachable);
-      document.getElementById("mPeriod").value = period || (firstTeachable ? firstTeachable.code : "");
-      document.getElementById("mClass").value = activeCls;
-      document.getElementById("mSharedWith").value = "";
+      (function(_e){if(_e)_e.value=period || (firstTeachable ? firstTeachable.code : "");})(document.getElementById("mPeriod"));
+      (function(_e){if(_e)_e.value=activeCls;})(document.getElementById("mClass"));
+      (function(_e){if(_e)_e.value="";})(document.getElementById("mSharedWith"));
       setSelectOrSpecify("mGroup", "mGroupCustom", "All");
-      document.getElementById("mType").value = "Individual";
+      (function(_e){if(_e)_e.value="Individual";})(document.getElementById("mType"));
       populateSecSubjectDropdown("");
       const tCust = document.getElementById("mTeacherCustom");
       if (tCust) { tCust.style.display = "none"; tCust.value = ""; }
       const rCust = document.getElementById("mRoomCustom");
       if (rCust) { rCust.style.display = "none"; rCust.value = ""; }
-      document.getElementById("btnDeleteSec").style.display = "none";
-      document.getElementById("secModalError").style.display = "none";
+      (function(_e){if(_e)_e.style.display="none";})(document.getElementById("btnDeleteSec"));
+      (function(_e){if(_e)_e.style.display="none";})(document.getElementById("secModalError"));
       tt10OpenModal("secLessonModal");
     }
 
     function openSecEditModal(id) {
       const ev = tt10State.lessons.find(l => l.id === id);
       if (!ev) return;
-      document.getElementById("secModalTitle").textContent = "Edit Lesson";
-      document.getElementById("secEditId").value = ev.id;
-      document.getElementById("mDay").value = ev.day;
-      document.getElementById("mPeriod").value = ev.period;
-      document.getElementById("mClass").value = ev.cls;
-      document.getElementById("mSharedWith").value = ev.sharedWith || "";
+      (function(_e){if(_e)_e.textContent="Edit Lesson";})(document.getElementById("secModalTitle"));
+      (function(_e){if(_e)_e.value=ev.id;})(document.getElementById("secEditId"));
+      (function(_e){if(_e)_e.value=ev.day;})(document.getElementById("mDay"));
+      (function(_e){if(_e)_e.value=ev.period;})(document.getElementById("mPeriod"));
+      (function(_e){if(_e)_e.value=ev.cls;})(document.getElementById("mClass"));
+      (function(_e){if(_e)_e.value=ev.sharedWith || "";})(document.getElementById("mSharedWith"));
       setSelectOrSpecify("mGroup", "mGroupCustom", ev.group || "All");
-      document.getElementById("mType").value = ev.type || "Individual";
+      (function(_e){if(_e)_e.value=ev.type || "Individual";})(document.getElementById("mType"));
       populateSecSubjectDropdown(ev.subject);
       setSelectOrSpecify("mTeacher", "mTeacherCustom", ev.teacher);
       setSelectOrSpecify("mRoom", "mRoomCustom", ev.room);
-      document.getElementById("btnDeleteSec").style.display = "inline-flex";
-      document.getElementById("secModalError").style.display = "none";
+      (function(_e){if(_e)_e.style.display="inline-flex";})(document.getElementById("btnDeleteSec"));
+      (function(_e){if(_e)_e.style.display="none";})(document.getElementById("secModalError"));
       tt10OpenModal("secLessonModal");
     }
 
