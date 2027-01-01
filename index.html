@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v42-20261231" />
+  <meta name="camedu-build" content="v5.8-v43-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v42-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v43-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -9023,7 +9023,7 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
     }
 
     /* -------------------- TAB 3: TEACHERS & ROOMS (EDITABLE) -------------------- */
-    function openTeacherModal(idx = -1) { try {
+    function openTeacherModal(idx = -1) {
       document.getElementById("teacherEditIndex").value = String(idx);
       document.getElementById("teacherModalError").style.display = "none";
       if (idx >= 0 && tt10State.teachers[idx]) {
@@ -9081,9 +9081,9 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
       });
     }
 
-    function openRoomModal(idx = -1) { try {
-      document.getElementById("roomEditIndex").value = String(idx);
-      document.getElementById("roomModalError").style.display = "none";
+    function openRoomModal(idx = -1) {
+      const _idxEl = document.getElementById("roomEditIndex"); if (_idxEl) _idxEl.value = String(idx);
+      const _errEl = document.getElementById("roomModalError"); if (_errEl) _errEl.style.display = "none";
       if (idx >= 0 && tt10State.rooms[idx]) {
         const r = tt10State.rooms[idx];
         document.getElementById("roomModalTitle").textContent = "Edit Facility";
