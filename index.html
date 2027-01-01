@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v49-20261231" />
+  <meta name="camedu-build" content="v5.8-v50-20270101" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1486,7 +1486,165 @@
       flex-wrap: wrap !important;
     }
 
-</style>
+
+    /* ===== v50 EXECUTIVE MINIMAL LOGIN, MOBILE FIT & BOTTOM NAV ===== */
+    html, body {
+      width: 100% !important;
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+      -webkit-text-size-adjust: 100% !important;
+    }
+    #authScreen {
+      background: linear-gradient(155deg, #35365A 0%, #252744 55%, #66A3A7 100%) !important;
+      padding: 14px !important;
+      overflow-x: hidden !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+    }
+    .auth-card {
+      background: #FFFFFF !important;
+      border-top: 4px solid #66A3A7 !important;
+      border-radius: 20px !important;
+      padding: 24px 18px !important;
+      max-width: 480px !important;
+      width: 100% !important;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
+      overflow-x: hidden !important;
+    }
+    .auth-brand h1 {
+      font-family: Georgia, "Times New Roman", serif !important;
+      color: #35365A !important;
+      font-size: 2rem !important;
+      font-weight: 700 !important;
+    }
+    .auth-brand h1 span { color: #66A3A7 !important; }
+    .cam-hero-subtitle {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #35365A;
+      letter-spacing: 0.2px;
+      margin: 4px 0 14px;
+    }
+    .exec-seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid #BFBAA1;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .exec-seg-btn {
+      border: none;
+      background: transparent;
+      color: #35365A;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 700 !important;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .exec-seg-btn.active {
+      background: #35365A !important;
+      color: #FFFFFF !important;
+    }
+    .exec-public-label {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 1.2px;
+      color: #474036;
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+    }
+    .exec-public-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .exec-pill-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #BFBAA1;
+      color: #35365A;
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exec-pill-btn:hover { border-color: #66A3A7; background: #F8FAFC; }
+    .exec-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #BFBAA1;
+      border-radius: 12px;
+      background: #FAFAFA;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .exec-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .exec-switch input { opacity: 0; width: 0; height: 0; }
+    .exec-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #CBD5E1; border-radius: 999px; transition: 0.2s;
+    }
+    .exec-slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #FFFFFF; border-radius: 50%; transition: 0.2s;
+    }
+    .exec-switch input:checked + .exec-slider { background: #66A3A7; }
+    .exec-switch input:checked + .exec-slider:before { transform: translateX(20px); }
+    .pw-eye-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+    .pw-eye-wrap input { padding-right: 42px !important; width: 100%; }
+    .pw-eye-btn {
+      position: absolute; right: 10px; background: none; border: none;
+      cursor: pointer; color: #474036; font-size: 0.82rem; padding: 4px;
+    }
+    .cam-bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(53, 54, 90, 0.96);
+      border-top: 2px solid #66A3A7;
+      backdrop-filter: blur(8px);
+      width: 100%;
+    }
+    .cam-bottom-nav button {
+      flex: 1;
+      max-width: 180px;
+      background: #FFFFFF;
+      color: #35365A;
+      border: 1.5px solid #66A3A7;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+    .cam-bottom-nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #appShell, .main, .content, .topbar {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+
+  </style>
   <!-- Sentry Error Monitoring (replace DSN with your live project DSN before launch) -->
   <script>
     window.CAMEDU_SENTRY_DSN = 'https://YOUR_PUBLIC_KEY@o0.ingest.sentry.io/YOUR_PROJECT_ID';
@@ -1523,16 +1681,12 @@
         </svg>
         <h1>Cam<span>Edu</span></h1>
       </div>
-      <p class="auth-sub" style="font-size:1.08rem;font-weight:900;text-transform:uppercase;color:#0f214a;letter-spacing:0.4px;">CAMEROON SCHOOL MANAGEMENT SYSTEM (CSMS)</p>
-      <p class="auth-tagline"><em>Manages school Admissions, Timetables, Payroll, Report Cards, Fee Payments, and more—all in one place. Thank you for using CamEdu.</em></p>
+      <p class="auth-sub" style="font-size:1.02rem;font-weight:700;text-transform:uppercase;color:#35365A;letter-spacing:0.4px;font-family:Georgia,'Times New Roman',serif;"><strong>Cameroon school management system</strong></p>
+      <p class="cam-hero-subtitle">Admissions • Timetables • Report cards • Fees • Payroll</p>
 
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
-        <button type="button" class="auth-tab" id="tabSignUp" onclick="switchAuthTab('signup')">Create / Recover Account</button>
-        <button type="button" class="auth-tab apply-tab" id="tabApply" onclick="switchAuthTab('apply')">Apply for Admission</button>
-        <button type="button" class="auth-tab" id="tabTeach" onclick="switchAuthTab('teach')">Apply to Teach</button>
-        <button type="button" class="auth-tab" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees (Coming Soon)</button>
-        <button type="button" class="auth-tab" id="tabParent" onclick="switchAuthTab('parent')">Parent Portal</button>
+      <div class="exec-seg-tabs" role="tablist">
+        <button type="button" class="exec-seg-btn active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" class="exec-seg-btn" id="tabSignUp" onclick="switchAuthTab('signup')">Create Account</button>
       </div>
 
       <div class="auth-error" id="authError"></div>
@@ -1548,8 +1702,10 @@
         </div>
         <div class="form-group">
           <label>Password *</label>
-          <input type="password" id="loginPassword" required placeholder="Any combination of at least 6 characters" autocomplete="new-password" />
-          <small style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Password criteria: any combination of 6 or more characters.</small>
+          <div class="pw-eye-wrap">
+            <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="new-password" />
+            <button type="button" class="pw-eye-btn" onclick="toggleLoginPasswordVisibility()" title="Show/Hide password">Show</button>
+          </div>
         </div>
         <div id="lockoutBanner" class="auth-error" style="display:none;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 12px;flex-wrap:wrap;gap:6px;">
@@ -1557,12 +1713,22 @@
           <button type="button" class="auth-link" onclick="openPasswordResetFlow()">Forgot password?</button>
         </div>
         
-        <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #BFBAA1;border-radius:8px;background:#fff;">
-          <label for="stayLoggedIn8hToggle" style="margin:0;cursor:pointer;font-size:0.82rem;">Stay logged in for 8 hours (default: sign out on close / lock)</label>
-          <input type="checkbox" id="stayLoggedIn8hToggle" style="width:auto;cursor:pointer;" onchange="setStayLoggedIn8h(this.checked)" />
+        <div class="exec-toggle-row">
+          <label for="stayLoggedIn8hToggle" style="margin:0;cursor:pointer;">Stay logged in for 8 hours</label>
+          <label class="exec-switch">
+            <input type="checkbox" id="stayLoggedIn8hToggle" onchange="setStayLoggedIn8h(this.checked)" />
+            <span class="exec-slider"></span>
+          </label>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu</button>
+        <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu →</button>
+        <div class="exec-public-label">Public Portals</div>
+        <div class="exec-public-grid">
+          <button type="button" class="exec-pill-btn" id="tabApply" onclick="switchAuthTab('apply')">Apply for Admission</button>
+          <button type="button" class="exec-pill-btn" id="tabTeach" onclick="switchAuthTab('teach')">Apply to Teach</button>
+          <button type="button" class="exec-pill-btn" id="tabParent" onclick="switchAuthTab('parent')">Parent Portal</button>
+          <button type="button" class="exec-pill-btn" id="tabPayFees" onclick="switchAuthTab('payfees')">Pay Fees (Soon)</button>
+        </div>
       </form>
 
       <!-- SIGN UP FORM -->
@@ -1955,6 +2121,10 @@
         </div>
       </header>
       <main class="content" id="appContent"></main>
+      <div class="cam-bottom-nav no-print" id="camBottomNav">
+        <button type="button" id="camNavBackBtn" onclick="camHistoryBack()">← Back</button>
+        <button type="button" id="camNavFwdBtn" onclick="camHistoryForward()">Forward →</button>
+      </div>
       <footer class="app-footer no-print">
         <span class="brand-credit">Built by: Dieunedor Nkwelle • info@camedu.app • <span class="nowrap-copy">© 2026 CamEdu</span></span>
         <button type="button" onclick="openPrivacyModal()">Privacy</button><button type="button" onclick="openAupModal()">AUP</button>
@@ -3769,7 +3939,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v49-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4295,6 +4465,162 @@
       if (errEl) errEl.style.display = 'none';
       modal.classList.add('open');
     };
+  })();
+
+  
+  /* ===== v50 NAVIGATION HISTORY, 12H MESSAGE EDIT/DELETE + ROLE BADGES, HEADER FACE ===== */
+  (function initV50Features() {
+    // A. Back / Forward navigation stack (preserves session)
+    const _navHist = ['dashboard'];
+    let _navIdx = 0;
+    let _isHistoryJump = false;
+
+    window.camHistoryBack = function() {
+      if (_navIdx > 0) {
+        _navIdx--;
+        _isHistoryJump = true;
+        state.page = _navHist[_navIdx];
+        render();
+        window.scrollTo(0, 0);
+      }
+    };
+    window.camHistoryForward = function() {
+      if (_navIdx < _navHist.length - 1) {
+        _navIdx++;
+        _isHistoryJump = true;
+        state.page = _navHist[_navIdx];
+        render();
+        window.scrollTo(0, 0);
+      }
+    };
+    function syncBottomNavButtons() {
+      const b = document.getElementById('camNavBackBtn');
+      const f = document.getElementById('camNavFwdBtn');
+      if (b) b.disabled = _navIdx <= 0;
+      if (f) f.disabled = _navIdx >= _navHist.length - 1;
+    }
+
+    // B. Password visibility toggle
+    window.toggleLoginPasswordVisibility = function() {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.querySelector('.pw-eye-btn');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Hide' : 'Show';
+    };
+
+    // C. Permanent messages: only author can modify or delete, and only after 12 hours
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    window.canModifyOrDeleteMessageV50 = function(msg) {
+      if (!msg || !currentUser) return false;
+      const isAuthor = (msg.authorId && msg.authorId === currentUser.id) ||
+                       (msg.author && currentUser.name && String(msg.author).toLowerCase() === String(currentUser.name).toLowerCase());
+      if (!isAuthor) return false;
+      const createdAt = msg.createdAtMs || (msg.date ? new Date(msg.date).getTime() : 0);
+      if (!createdAt) return false;
+      return (Date.now() - createdAt) >= TWELVE_HOURS_MS;
+    };
+    window.deleteOwnMessageAfter12h = function(msgId) {
+      const idx = announcements.findIndex(a => a.id === msgId);
+      if (idx === -1) return;
+      const msg = announcements[idx];
+      if (!window.canModifyOrDeleteMessageV50(msg)) {
+        return toast('Only the author can delete a message, and only after 12 hours.');
+      }
+      announcements.splice(idx, 1);
+      saveAll();
+      if (sb) sb.from('announcements').delete().eq('id', msgId).then(() => {});
+      toast('Message deleted.');
+      render();
+    };
+    window.modifyOwnMessageAfter12h = async function(msgId) {
+      const msg = announcements.find(a => a.id === msgId);
+      if (!msg) return;
+      if (!window.canModifyOrDeleteMessageV50(msg)) {
+        return toast('Only the author can modify a message, and only after 12 hours.');
+      }
+      const nextBody = await uiPrompt('Edit your message text:', msg.body || '', 'Modify Message', 'Save Changes');
+      if (nextBody === null || !nextBody.trim()) return;
+      msg.body = nextBody.trim();
+      msg.editedAt = todayCM();
+      saveAll();
+      if (sb) sb.from('announcements').update({ body: msg.body }).eq('id', msgId).then(() => {});
+      toast('Message updated.');
+      render();
+    };
+
+    // D. Wrap enterApp() so user always sees the app face from the very top header
+    const _origEnterApp = window.enterApp;
+    window.enterApp = function() {
+      if (typeof _origEnterApp === 'function') _origEnterApp();
+      const hdr = document.querySelector('#appShell .topbar');
+      if (hdr) {
+        hdr.style.display = 'flex';
+        hdr.style.visibility = 'visible';
+      }
+      window.scrollTo(0, 0);
+    };
+
+    // E. Wrap render() to track history, stamp author role/timestamp, and keep header visible
+    const _origRender = window.render;
+    window.render = function() {
+      if (!_isHistoryJump && typeof state !== 'undefined' && state.page) {
+        if (_navHist[_navIdx] !== state.page) {
+          _navHist.splice(_navIdx + 1);
+          _navHist.push(state.page);
+          _navIdx = _navHist.length - 1;
+        }
+      }
+      _isHistoryJump = false;
+
+      if (Array.isArray(announcements)) {
+        announcements.forEach(a => {
+          if (!a.authorRole) a.authorRole = roleLabel(state.role || 'teacher');
+          if (!a.createdAtMs) a.createdAtMs = a.date ? (new Date(a.date).getTime() || Date.now()) : Date.now();
+        });
+      }
+
+      if (typeof _origRender === 'function') _origRender();
+
+      const hdr = document.querySelector('#appShell .topbar');
+      if (hdr) {
+        hdr.style.display = 'flex';
+        hdr.style.visibility = 'visible';
+      }
+      syncBottomNavButtons();
+    };
+
+    // F. Wrap renderMessages to show permanent notice, sender role badge, and 12h Modify/Delete
+    const _origRenderMessages = window.renderMessages;
+    if (typeof _origRenderMessages === 'function') {
+      window.renderMessages = function() {
+        let html = _origRenderMessages();
+        const list = schoolAnnouncements();
+        if (list.length) {
+          const roleCards = list.map(a => {
+            const roleTxt = esc(a.authorRole || 'Staff');
+            const canAct = window.canModifyOrDeleteMessageV50(a);
+            const actionBtns = canAct
+              ? `<div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" onclick="modifyOwnMessageAfter12h('${escJs(a.id)}')">Modify</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteOwnMessageAfter12h('${escJs(a.id)}')">Delete</button></div>`
+              : `<small style="color:#64748b;">Locked (12h author rule)</small>`;
+            return `<div class="card" style="padding:10px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${esc(a.title || 'Message')}</strong>
+                <span class="badge badge-info">Role: ${roleTxt}</span>
+              </div>
+              <p style="margin:6px 0;font-size:0.84rem;">${esc(a.body || '')}${a.editedAt ? ` <small style="color:#64748b;">(edited ${esc(a.editedAt)})</small>` : ''}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;flex-wrap:wrap;gap:6px;">
+                <small>${esc(a.author || 'User')} • ${formatDateCM(a.date)}</small>
+                ${actionBtns}
+              </div>
+            </div>`;
+          }).join('');
+          html = `<div class="notice-lock">Messages are stored permanently. Only the author can modify or delete their own message, and only after 12 hours. Every message displays the sender's role.</div>` + roleCards + html;
+        }
+        return html;
+      };
+    }
   })();
 
   function saveAll() {
