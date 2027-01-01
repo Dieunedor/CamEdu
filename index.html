@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v46-20261231" />
+  <meta name="camedu-build" content="v5.8-v47-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v46-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v47-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4130,65 +4130,156 @@
   }
 
   
-  /* ===== v46 TIMETABLE SELF-HEALING & NULL-SAFE MODAL SHELLS ===== */
-  (function ensureTimetableModalShells() {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', ensureTimetableModalShells, { once: true });
-      return;
-    }
-    if (!document.getElementById('npModal')) {
-      const d = document.createElement('div');
-      d.id = 'npModal';
-      d.className = 'modal-backdrop';
-      d.innerHTML = `<div class="modal-box modal-box-sm">
-        <h3 id="npModalTitle" style="margin-bottom:8px;">Add / Edit Entry</h3>
-        <div id="npModalError" class="auth-error" style="display:none;"></div>
-        <input type="hidden" id="npEditId" value="" />
-        <div class="form-group"><label>Day</label><select id="npDay"><option>Mon</option><option>Tues</option><option>Wed</option><option>Thurs</option><option>Fri</option></select></div>
-        <div class="form-group"><label>Period / Time</label><input type="text" id="npPeriod" /></div>
-        <div class="form-group"><label>Activity / Subject</label><input type="text" id="npSubject" /></div>
-        <div class="form-group"><label>Teacher / Caregiver</label><input type="text" id="npTeacher" /></div>
-        <div class="form-group"><label>Room</label><input type="text" id="npRoom" /></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-          <button type="button" id="btnDeleteNP" class="btn btn-danger btn-sm" style="display:none;" onclick="document.getElementById('npModal').classList.remove('open')">Delete</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('npModal').classList.remove('open')">Cancel</button>
-          <button type="button" class="btn btn-emerald btn-sm" onclick="if(typeof saveNPEntry==='function')saveNPEntry();document.getElementById('npModal').classList.remove('open');">Save</button>
-        </div>
-      </div>`;
-      document.body.appendChild(d);
-    }
-    if (!document.getElementById('secLessonModal')) {
-      const d = document.createElement('div');
-      d.id = 'secLessonModal';
-      d.className = 'modal-backdrop';
-      d.innerHTML = `<div class="modal-box modal-box-sm">
-        <h3 id="secModalTitle" style="margin-bottom:8px;">Add / Edit Lesson</h3>
-        <div id="secModalError" class="auth-error" style="display:none;"></div>
-        <input type="hidden" id="secEditId" value="" />
-        <div class="form-group"><label>Day</label><select id="mDay"><option>Mon</option><option>Tues</option><option>Wed</option><option>Thurs</option><option>Fri</option></select></div>
-        <div class="form-group"><label>Period</label><input type="text" id="mPeriod" /></div>
-        <div class="form-group"><label>Class</label><input type="text" id="mClass" /></div>
-        <div class="form-group"><label>Shared With</label><input type="text" id="mSharedWith" /></div>
-        <div class="form-group"><label>Group</label><select id="mGroup"><option value="All">All</option></select><input type="text" id="mGroupCustom" class="hidden" /></div>
-        <div class="form-group"><label>Type</label><select id="mType"><option value="Individual">Individual</option><option value="Practical">Practical</option></select></div>
-        <div class="form-group"><label>Subject</label><select id="mSubject"></select></div>
-        <div class="form-group"><label>Teacher</label><select id="mTeacher"></select></div>
-        <div class="form-group"><label>Room</label><select id="mRoom"></select></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('secLessonModal').classList.remove('open')">Cancel</button>
-          <button type="button" class="btn btn-emerald btn-sm" onclick="if(typeof saveSecLesson==='function')saveSecLesson();document.getElementById('secLessonModal').classList.remove('open');">Save</button>
-        </div>
-      </div>`;
-      document.body.appendChild(d);
-    }
-  })();
 
-  window.CamEduTTContract = {
-    catalog: () => getSchoolCatalog(state.schoolId),
-    assignTeacher: (name, cls, subj) => assignRosterTeacherQuick(name, cls, subj),
-    syncTables: { config: 'tt_configs', slots: 'tt_slots' },
-    canEdit: () => canEditTT()
-  };
+  /* ===== v47 UNIFIED IN-FILE TIMETABLE CONTROLLER (SINGLE SOURCE OF TRUTH) ===== */
+  (function initUnifiedTimetableV47() {
+    window.CamEduTTUnified = {
+      addLesson(payload = {}) {
+        if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can edit timetables.');
+        const cat = getSchoolCatalog(state.schoolId);
+        const cfg = getTTConfig(state.schoolId);
+        const level = (payload.level || state.ttClassFilter || cat.classes[0] || 'Form 1').trim();
+        const day = (payload.day || (cfg.days && cfg.days[0]) || 'Mon').trim();
+        const period = Math.max(1, Number(payload.period || 1));
+        const span = Math.max(1, Math.min(4, Number(payload.span || 1)));
+        const subject = titleCaseName(payload.subject || 'Mathematics');
+        const teacher = titleCaseName(payload.teacher || 'Staff');
+        const room = String(payload.room || '').trim();
+        const sessionType = payload.sessionType || 'Theory';
+        const group = payload.group || 'All';
+        if (subject && typeof addCustomSubject === 'function') addCustomSubject(subject);
+        const slot = {
+          id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          schoolId: state.schoolId,
+          level, day, period, span, subject, teacher, room, sessionType, group
+        };
+        ttSlots.push(slot);
+        saveAll();
+        const conflicts = getTTConflicts();
+        if (sb) {
+          sb.from('tt_slots').upsert([{
+            id: slot.id, school_id: slot.schoolId || null, level: slot.level, day: slot.day,
+            period: slot.period, span: slot.span, subject: slot.subject, teacher: slot.teacher,
+            room: slot.room, session_type: slot.sessionType, group_name: slot.group
+          }]).then(() => {});
+        }
+        toast(conflicts.size > 0 ? 'Lesson added — conflict detected in grid.' : `Added ${subject} for ${level}.`);
+        render();
+        return slot;
+      },
+      addClass(className, arm = '') {
+        if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can add classes.');
+        const clean = String(className || '').trim();
+        if (!clean) return toast('Enter a class name.');
+        const cat = getSchoolCatalog(state.schoolId);
+        if (!cat.classes.includes(clean)) cat.classes.push(clean);
+        const cleanArm = String(arm || '').trim();
+        if (cleanArm && !cat.subclasses.includes(cleanArm)) cat.subclasses.push(cleanArm);
+        saveSchoolCatalog(state.schoolId, cat);
+        state.ttClassFilter = clean;
+        render();
+      },
+      addArm(armName) {
+        if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can add arms.');
+        const clean = String(armName || '').trim().toUpperCase();
+        if (!clean) return toast('Enter an arm/subclass label.');
+        const cat = getSchoolCatalog(state.schoolId);
+        if (!cat.subclasses.includes(clean)) cat.subclasses.push(clean);
+        saveSchoolCatalog(state.schoolId, cat);
+        render();
+      },
+      autoGenerateDay(targetLevel = '', targetDay = '') {
+        if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can generate a day.');
+        const cat = getSchoolCatalog(state.schoolId);
+        const cfg = getTTConfig(state.schoolId);
+        const level = (targetLevel || state.ttClassFilter || cat.classes[0] || 'Form 1').trim();
+        const day = (targetDay || (cfg.days && cfg.days[0]) || 'Mon').trim();
+        const pCount = Math.min(6, getPeriodCount(cfg));
+        const subs = getAllSchoolSubjects(state.schoolId);
+        const roster = (teacherRoster || []).filter(t => !state.schoolId || t.schoolId === state.schoolId);
+        let added = 0;
+        for (let p = 1; p <= pCount; p++) {
+          if (isExtraSlot(day, p, cfg)) continue;
+          const exists = schoolTTSlots().some(s => s.level === level && s.day === day && Number(s.period) === p);
+          if (exists) continue;
+          const subName = subs[(p - 1) % Math.max(1, subs.length)] || 'Mathematics';
+          const tEntry = roster.find(t => Array.isArray(t.subjects) && t.subjects.some(x => String(x).toLowerCase() === subName.toLowerCase()));
+          ttSlots.push({
+            id: 'TTS-' + Date.now() + '-' + p + '-' + Math.floor(Math.random() * 1000),
+            schoolId: state.schoolId, level, day, period: p, span: 1,
+            subject: subName, teacher: tEntry?.name || 'Staff', room: '', sessionType: 'Theory', group: 'All'
+          });
+          added++;
+        }
+        saveAll();
+        toast(added ? `Auto-generated ${added} slot(s) for ${level} (${day}).` : `All periods on ${day} already have slots.`);
+        render();
+      },
+      addActivity(label = '', day = '', period = 1) {
+        if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can add activities.');
+        const cfg = getTTConfig(state.schoolId);
+        const cat = getSchoolCatalog(state.schoolId);
+        const level = (state.ttClassFilter || cat.classes[0] || 'Daycare').trim();
+        const d = (day || cfg.extraDay || 'Wed').trim();
+        const slot = {
+          id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          schoolId: state.schoolId, level, day: d, period: Math.max(1, Number(period) || 1),
+          span: 1, subject: String(label || cfg.extraLabel || 'Activity').trim(),
+          teacher: 'Caregiver', room: 'Activity Area', sessionType: 'Activity', group: 'All'
+        };
+        ttSlots.push(slot);
+        saveAll();
+        toast(`Added activity "${slot.subject}" for ${level}.`);
+        render();
+      },
+      deleteSlot(id) {
+        return deleteTTSlot(id);
+      },
+      getConflictReport() {
+        const ids = getTTConflicts();
+        const slots = schoolTTSlots().filter(s => ids.has(s.id));
+        return { count: slots.length, slots };
+      }
+    };
+
+    // Safe modal openers that always use mounted shells + unified state (never throw null)
+    const _origOpenNP = window.openNPAddModal;
+    window.openNPAddModal = function(day, period) {
+      if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can edit timetables.');
+      const modal = document.getElementById('npModal');
+      if (!modal) return window.CamEduTTUnified.addLesson({ day, period, sessionType: 'Activity' });
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      setV('npEditId', '');
+      setV('npDay', day || 'Mon');
+      setV('npPeriod', period || '1');
+      setV('npSubject', '');
+      setV('npTeacher', '');
+      setV('npRoom', '');
+      const delBtn = document.getElementById('btnDeleteNP');
+      if (delBtn) delBtn.style.display = 'none';
+      const errEl = document.getElementById('npModalError');
+      if (errEl) errEl.style.display = 'none';
+      modal.classList.add('open');
+    };
+
+    const _origOpenSec = window.openSecLessonModal;
+    window.openSecLessonModal = function(day, period) {
+      if (!canEditTT()) return toast('Access denied: Only Principal or Secretary / IT can edit timetables.');
+      const modal = document.getElementById('secLessonModal');
+      if (!modal) return window.CamEduTTUnified.addLesson({ day, period });
+      const cat = getSchoolCatalog(state.schoolId);
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      setV('secEditId', '');
+      setV('mDay', day || 'Mon');
+      setV('mPeriod', period || '1');
+      setV('mClass', state.ttClassFilter || cat.classes[0] || 'Form 1');
+      setV('mSharedWith', '');
+      setV('mType', 'Individual');
+      const errEl = document.getElementById('secModalError');
+      if (errEl) errEl.style.display = 'none';
+      modal.classList.add('open');
+    };
+  })();
 
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
