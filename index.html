@@ -45,6 +45,8 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
+  <meta name="camedu-build" content="v5.8-v41-20261231" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="CamEdu" />
@@ -1682,16 +1684,7 @@
           <label>Specify School Name *</label>
           <input type="text" id="pubCustomName" placeholder="Enter school name..." onblur="this.value=titleCaseName(this.value)" />
         </div>
-        <div class="card" style="border-left:5px solid #35365A;margin-bottom:14px;">
-        <h3 style="margin-bottom:6px;">Today's Coordination Strip</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
-          <span class="badge ${getTTConfig().published ? 'badge-ok' : 'badge-warn'}">Timetable: ${getTTConfig().published ? 'Published' : 'Draft / Unpublished'}</span>
-          <span class="badge ${pendingAdm > 0 ? 'badge-warn' : 'badge-ok'}">Pending Admissions: ${pendingAdm}</span>
-          <span class="badge badge-info">Syllabus Done: ${sylPct}%</span>
-          <span class="badge ${schDisc.length > 0 ? 'badge-danger' : 'badge-ok'}">Discipline Logs: ${schDisc.length}</span>
-        </div>
-      </div>
-      <div class="grid grid-2">
+        <div class="grid grid-2">
           <div class="form-group"><label id="pubFirstLbl">First Name *</label><input type="text" id="pubFirstName" required placeholder="First Name" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label id="pubLastLbl">Last Name *</label><input type="text" id="pubLastName" required placeholder="Last / Surname" onblur="this.value=titleCaseName(this.value)" /></div>
           <div class="form-group"><label id="pubMiddleLbl">Middle Name</label><input type="text" id="pubMiddleName" placeholder="Middle Name (optional)" onblur="this.value=titleCaseName(this.value)" /></div>
@@ -3493,7 +3486,7 @@
       <div><strong>Date &amp; Time:</strong> ${esc(r.date)} ${esc(r.time || '')}</div>
     </div>`;
 
-    if (r.type === 'Marks Sheet' || r.type === 'Score Entry') {
+    if (r.type === 'Score Sheet' || r.type === 'Score Entry') {
       const rows = Array.isArray(p.rows) ? p.rows : [];
       body += `<table class="doc-table"><thead><tr><th>ID</th><th>Student Name</th><th>Raw Mark (/${esc(p.maxScore || 20)})</th><th>Coef</th><th>Total (×Coef)</th><th>Grade</th><th>Remark</th></tr></thead><tbody>` +
         (rows.map(x => `<tr><td>${esc(x.id)}</td><td><strong>${esc(x.name)}</strong></td><td style="text-align:center;">${esc(x.mark)}</td><td style="text-align:center;">${esc(x.coef)}</td><td style="text-align:center;"><strong>${esc(x.total)}</strong></td><td style="text-align:center;">${esc(x.grade)}</td><td>${esc(x.remark)}</td></tr>`).join('') || `<tr><td colspan="7" style="text-align:center;">${esc(r.summary || 'No rows recorded')}</td></tr>`) +
@@ -3533,13 +3526,13 @@
       return '<div class="lock-banner">Access Denied.</div>';
     }
     const all = teacherSubmissions.filter(x => !x.schoolId || x.schoolId === state.schoolId);
-    state.tsubTab = state.tsubTab || 'marks';
+    state.tsubTab = state.tsubTab || 'scores';
     state.tsubClassFilter = state.tsubClassFilter || 'ALL';
     state.tsubTeacherFilter = state.tsubTeacherFilter || 'ALL';
     const q = (state.search && state.search.tsub) || '';
 
     const countBy = (fn) => all.filter(x => !reviewedSubmissionIds[x.id] && fn(x)).length;
-    const isMarks = x => ['Score Change', 'Marks Sheet', 'Score Entry'].includes(x.type);
+    const isScores = x => ['Score Change', 'Score Sheet', 'Marks Sheet', 'Score Entry'].includes(x.type);
     const isRoll = x => x.type === '14-Day Roll Call';
     const isLesson = x => x.type === 'Lesson Report';
     const isSyl = x => x.type === 'Syllabus Tracker';
@@ -3547,7 +3540,7 @@
     const isSign = x => x.type === 'Lesson Sign-In/Out';
 
     let tabList = all;
-    if (state.tsubTab === 'marks') tabList = all.filter(isMarks);
+    if (state.tsubTab === 'scores' || state.tsubTab === 'marks') tabList = all.filter(isScores);
     else if (state.tsubTab === 'rollcall') tabList = all.filter(isRoll);
     else if (state.tsubTab === 'lessons') tabList = all.filter(isLesson);
     else if (state.tsubTab === 'syllabus') tabList = all.filter(isSyl);
@@ -3560,15 +3553,27 @@
     const filtered = tabList.filter(x =>
       (state.tsubClassFilter === 'ALL' || x.classLevel === state.tsubClassFilter) &&
       (state.tsubTeacherFilter === 'ALL' || x.teacherName === state.tsubTeacherFilter) &&
-      matchQuery(q, [x.type, x.teacherName, x.classLevel, x.date, x.summary])
+      matchQuery(q, [x.type, x.teacherName, x.classLevel, x.date, x.summary, x.studentName || ''])
     );
+
+    const parseStudentAndDetails = (r) => {
+      if (r.studentName) return { student: r.studentName, detail: r.summary || '—' };
+      const sum = String(r.summary || '');
+      if (isRoll(r)) {
+        const stuList = schoolStudents().filter(s => !r.classLevel || r.classLevel === 'ALL' || s.level === r.classLevel);
+        const names = stuList.slice(0, 4).map(s => s.name).join(', ') + (stuList.length > 4 ? ` (+${stuList.length - 4} more)` : '');
+        return { student: names || 'Whole Class', detail: sum || '14-Day Roll Call' };
+      }
+      const m = sum.match(/^(.+?)\s+(?:[A-Za-z]+\s+s[1-6]:|Score)/i);
+      return { student: m ? m[1] : '—', detail: sum || '—' };
+    };
 
     const badge = n => n > 0 ? ` <span class="badge badge-danger">${n}</span>` : '';
     return `
       <div class="card">
         <h3>Teachers' Submissions (Read-Only)</h3>
         <div class="tab-bar" style="margin-top:8px;">
-          <button type="button" class="tab-btn tab-blue ${state.tsubTab==='marks'?'active':''}" onclick="state.tsubTab='marks';render();">Marks &amp; Score Changes${badge(countBy(isMarks))}</button>
+          <button type="button" class="tab-btn tab-blue ${state.tsubTab==='scores'||state.tsubTab==='marks'?'active':''}" onclick="state.tsubTab='scores';render();">Scores &amp; Score Changes${badge(countBy(isScores))}</button>
           <button type="button" class="tab-btn tab-emerald ${state.tsubTab==='rollcall'?'active':''}" onclick="state.tsubTab='rollcall';render();">14-Day Roll Call${badge(countBy(isRoll))}</button>
           <button type="button" class="tab-btn tab-purple ${state.tsubTab==='lessons'?'active':''}" onclick="state.tsubTab='lessons';render();">Lesson Reports${badge(countBy(isLesson))}</button>
           <button type="button" class="tab-btn tab-amber ${state.tsubTab==='syllabus'?'active':''}" onclick="state.tsubTab='syllabus';render();">Syllabus Tracker${badge(countBy(isSyl))}</button>
@@ -3576,7 +3581,7 @@
           <button type="button" class="tab-btn tab-teal ${state.tsubTab==='signin'?'active':''}" onclick="state.tsubTab='signin';render();">Sign-In / Sign-Out${badge(countBy(isSign))}</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <input type="text" placeholder="Search by teacher, class, subject, or date..." value="${escAttr(q)}" oninput="state.search.tsub=this.value;render();" style="flex:1;min-width:190px;" />
+          <input type="text" placeholder="Search by student, teacher, class, subject, or date..." value="${escAttr(q)}" oninput="state.search.tsub=this.value;render();" style="flex:1;min-width:200px;" />
           <select onchange="state.tsubClassFilter=this.value;render();">
             <option value="ALL">All Classes</option>
             ${classes.map(c => `<option value="${escAttr(c)}" ${state.tsubClassFilter===c?'selected':''}>${esc(c)}</option>`).join('')}
@@ -3587,26 +3592,31 @@
           </select>
         </div>
         <div class="table-scroll">
-          <table>
-            <thead><tr><th>Date &amp; Time</th><th>Status</th><th>Teacher</th><th>Class</th><th>Summary</th><th>Action</th></tr></thead>
+          <table style="min-width:860px;">
+            <thead><tr><th>Date &amp; Time</th><th>Status</th><th>Student Affected</th><th>Class</th><th>Teacher</th><th>Score / Details</th><th>Action</th></tr></thead>
             <tbody>
               ${filtered.map(r => {
                 const isRev = !!reviewedSubmissionIds[r.id];
+                const { student, detail } = parseStudentAndDetails(r);
                 return `<tr>
                   <td>${esc(r.date)}<br/><small>${esc(r.time || '')}</small></td>
-                  <td><span class="badge ${isRev ? 'badge-ok' : 'badge-warn'}">${isRev ? 'Reviewed' : 'New'}</span></td>
-                  <td><strong>${esc(r.teacherName)}</strong></td>
+                  <td>${(() => { const rv = getSubmissionReview(r.id); const cls = rv.status === 'Approved' ? 'badge-ok' : rv.status === 'Revision Requested' ? 'badge-danger' : isRev ? 'badge-info' : 'badge-warn'; return `<span class="badge ${cls}">${esc(rv.status)}</span>${rv.note ? `<br/><small style="color:#991b1b;">${esc(rv.note)}</small>` : ''}`; })()}</td>
+                  <td><strong>${esc(student)}</strong></td>
                   <td>${esc(r.classLevel)}</td>
-                  <td>${esc(r.summary)}</td>
-                  <td><button type="button" class="btn btn-primary btn-sm" onclick="openTeacherSubmissionSheet('${escJs(r.id)}')">View Full Sheet</button></td>
+                  <td>${esc(r.teacherName)}</td>
+                  <td>${esc(detail)}</td>
+                  <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openTeacherSubmissionSheet('${escJs(r.id)}')">View Full Sheet</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="setSubmissionReview('${escJs(r.id)}','Approved')">Approve</button>
+                    <button type="button" class="btn btn-warning btn-sm" onclick="setSubmissionReview('${escJs(r.id)}','Revision Requested')">Revise</button>
+                  </td>
                 </tr>`;
-              }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;">No submissions in this category yet.</td></tr>'}
+              }).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">No submissions in this category yet.</td></tr>'}
             </tbody>
           </table>
         </div>
       </div>`;
   }
-
   function isRollCall14DaySubmitDue() {
     const subs = rollCallSubmissions.filter(r => r.schoolId === state.schoolId && (state.rollClass === 'ALL' || r.level === state.rollClass));
     if (!subs.length) return true;
@@ -3754,6 +3764,271 @@
       if (m.includes('22p02') || m.includes('42703') || m.includes('invalid input syntax')) return 'Needs Schema/ID Fix';
       if (m.includes('42501') || m.includes('row-level security') || m.includes('forbidden')) return 'Permission Denied';
       return 'Synced';
+    }
+  };
+
+  
+  /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
+  const CAMEDU_BUILD_VERSION = 'v5.8-v41-20261231';
+  (function checkCacheBustedBuild() {
+    try {
+      const prev = localStorage.getItem('ce58_build_version');
+      if (prev && prev !== CAMEDU_BUILD_VERSION) {
+        if ('caches' in window) {
+          caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.update())).catch(() => {});
+        }
+      }
+      localStorage.setItem('ce58_build_version', CAMEDU_BUILD_VERSION);
+    } catch (e) {}
+  })();
+
+  window.CamEduAuto = {
+    version: CAMEDU_BUILD_VERSION,
+
+    // 1. Auto-provision fee schedule & tranche milestones on admission (with optional level/series override)
+    buildFeeScheduleForStudent(stu, schId = state.schoolId) {
+      const baseStd = { ...getFeeStandards(schId) };
+      const overrides = (store.get('ce58_fee_level_overrides', {}) || {})[schId] || {};
+      const key = [stu.level, stu.series].filter(Boolean).join('::');
+      const lvOverride = overrides[key] || overrides[stu.level] || null;
+      const feeBreakdown = lvOverride ? { ...baseStd, ...lvOverride } : baseStd;
+      const expectedFee = Object.values(feeBreakdown).reduce((a, b) => a + Number(b || 0), 0);
+      const tranches = getFeeTranches(schId).map(tr => ({
+        name: tr.name,
+        pct: Number(tr.pct || 0),
+        dueDate: tr.dueDate || '',
+        expectedAmount: Math.round(expectedFee * (Number(tr.pct || 0) / 100))
+      }));
+      return { feeBreakdown, expectedFee, tranches };
+    },
+
+    getTrancheDefaulters(list = schoolStudents(), trancheIndex = 0) {
+      const tranches = getFeeTranches(state.schoolId);
+      let cumPct = 0;
+      for (let i = 0; i <= Math.min(trancheIndex, tranches.length - 1); i++) {
+        cumPct += Number(tranches[i].pct || 0);
+      }
+      return list.filter(s => isDefaulterForTranche(s, cumPct));
+    },
+
+    // 2. Term-lock & missing-marks completeness gate
+    getSequenceCompleteness(cls, seq) {
+      const seqKey = 's' + String(seq).replace(/[^0-9]/g, '');
+      const list = schoolStudents().filter(s => cls === 'ALL' || s.level === cls);
+      const subjects = getAllSchoolSubjects(state.schoolId);
+      const rows = subjects.map(subName => {
+        let entered = 0;
+        list.forEach(s => {
+          const sub = (s.subjects || []).find(x => x.name === subName);
+          const v = sub ? sub[seqKey] : null;
+          if (v !== null && v !== undefined && v !== '') entered++;
+        });
+        const total = list.length;
+        return { subject: subName, entered, total, missing: Math.max(0, total - entered), pct: total ? Math.round((entered / total) * 100) : 0 };
+      });
+      const complete = rows.filter(r => r.missing === 0 && r.total > 0).length;
+      return { cls, seq: seqKey, totalSubjects: rows.length, completeSubjects: complete, rows };
+    },
+
+    async requestAuditedUnlock(cls, seq) {
+      if (!['super_admin', 'principal', 'secretary'].includes(state.role)) {
+        return toast('Only Principal or Secretary / IT can unlock locked marks.');
+      }
+      const reason = await uiPrompt(`Required: Enter audit reason to unlock ${cls} — ${ordinalSeq(seq)}:`, '', 'Audited Mark Unlock', 'Unlock');
+      if (!reason || reason.trim().length < 5) return toast('Unlock cancelled: reason must be at least 5 characters.');
+      delete marksLocked[`${state.schoolId}::${cls}::${seq}`];
+      saveAll();
+      await logAuditEvent('MARKS_UNLOCKED', `${cls} ${ordinalSeq(seq)} unlocked by ${currentUser?.name || 'Admin'} | Reason: ${reason.trim()}`);
+      toast(`Unlocked ${cls} — ${ordinalSeq(seq)} (audit logged).`);
+      render();
+    },
+
+    // 3. Smart guardian triggers (deduplicated high-signal SMS/WhatsApp drafts)
+    getSentTriggersKey() { return 'ce58_guardian_triggers_sent_' + (state.schoolId || 'def'); },
+    getSentTriggersMap() { return store.get(this.getSentTriggersKey(), {}); },
+    markTriggerSent(dedupKey) {
+      const m = this.getSentTriggersMap();
+      m[dedupKey] = new Date().toISOString();
+      store.set(this.getSentTriggersKey(), m);
+    },
+    getPendingGuardianTriggers() {
+      const sent = this.getSentTriggersMap();
+      const triggers = [];
+      const dates14 = getRecentDatesISO(14);
+      const sch = getSchool();
+      schoolStudents().forEach(s => {
+        if (!s.guardianPhone) return;
+        // a) Repeat absences (3+ in 14 days)
+        const absCount = dates14.filter(d => getRollStatus(s.id, s.level, d) === 'A').length;
+        if (absCount >= 3) {
+          const dk = `ABS::${s.id}::${dates14[0]}`;
+          if (!sent[dk]) {
+            triggers.push({
+              dedupKey: dk, type: 'Repeat Absences', severity: 'danger',
+              student: s, phone: s.guardianPhone,
+              message: `CamEdu Alert (${sch.name}): ${s.name} (${s.level}) has been absent ${absCount} day(s) in the past 14 days. Please contact the school.`
+            });
+          }
+        }
+        // b) Overdue 1st tranche
+        const tranches = getFeeTranches(state.schoolId);
+        const firstPct = Number(tranches[0]?.pct || 40);
+        if (isDefaulterForTranche(s, firstPct) && balOf(s) > 0) {
+          const dk = `FEE::${s.id}::T1`;
+          if (!sent[dk]) {
+            triggers.push({
+              dedupKey: dk, type: 'Overdue Tranche', severity: 'warn',
+              student: s, phone: s.guardianPhone,
+              message: `Fee Reminder (${sch.name}): ${s.name} (${s.level}) has an unpaid balance of ${balOf(s).toLocaleString()} XAF toward the ${firstPct}% tranche.`
+            });
+          }
+        }
+      });
+      return triggers;
+    },
+
+    // 4. Daily Audit Digest (today's mark edits, fee receipts, code revocations)
+    getDailyAuditDigest(dateStr = todayCM()) {
+      const logs = (auditLogs || []).filter(a => (!state.schoolId || !a.schoolId || a.schoolId === state.schoolId) && String(a.timestamp || '').includes(dateStr));
+      return {
+        date: dateStr,
+        total: logs.length,
+        markEdits: logs.filter(a => /SCORE|MARK/i.test(a.action || '')),
+        receipts: logs.filter(a => /FEE|RECEIPT/i.test(a.action || '')),
+        revocations: logs.filter(a => /REVOKE|UNLOCK/i.test(a.action || ''))
+      };
+    }
+  };
+
+  function openSmartGuardianTriggersModal() {
+    const triggers = window.CamEduAuto.getPendingGuardianTriggers();
+    const bg = document.getElementById('eventModal');
+    if (!bg) return;
+    const body = triggers.length
+      ? triggers.map(t => `<div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;">
+          <div><span class="badge badge-${t.severity === 'danger' ? 'danger' : 'warn'}">${esc(t.type)}</span> <strong>${esc(t.student.name)}</strong> (${esc(t.student.level)})</div>
+          <small style="display:block;margin:4px 0;color:#334155;">${esc(t.message)}</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" onclick="window.CamEduAuto.markTriggerSent('${escJs(t.dedupKey)}');openShareModal({title:'Send ${escJs(t.type)}',message:'${escJs(t.message)}',phone:'${escJs(t.phone)}'});">Draft SMS / WhatsApp</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.CamEduAuto.markTriggerSent('${escJs(t.dedupKey)}');openSmartGuardianTriggersModal();">Dismiss</button>
+          </div>
+        </div>`).join('')
+      : '<p style="font-size:0.84rem;color:#475569;">No new high-signal guardian alerts right now (all sent alerts are deduplicated).</p>';
+    document.getElementById('eventModalBody').innerHTML = `<div><h3 style="margin:0 0 8px 0;">Smart Guardian Triggers (${triggers.length})</h3><div style="max-height:360px;overflow-y:auto;">${body}</div><div style="text-align:right;margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button></div></div>`;
+    bg.classList.add('open');
+  }
+
+  function openDailyAuditDigestModal() {
+    const d = window.CamEduAuto.getDailyAuditDigest();
+    const bg = document.getElementById('eventModal');
+    if (!bg) return;
+    const renderList = arr => arr.length
+      ? arr.map(a => `<li style="margin-bottom:4px;"><small><strong>${esc(a.actor || 'User')}</strong>: ${esc(a.details || a.action)}</small></li>`).join('')
+      : '<li><small style="color:#64748b;">None recorded today.</small></li>';
+    document.getElementById('eventModalBody').innerHTML = `<div>
+      <h3 style="margin:0 0 8px 0;">Daily Audit Digest — ${esc(d.date)}</h3>
+      <div class="grid grid-3" style="margin-bottom:8px;">
+        <div class="card" style="padding:8px;text-align:center;"><strong>${d.markEdits.length}</strong><br/><small>Mark Edits</small></div>
+        <div class="card" style="padding:8px;text-align:center;"><strong>${d.receipts.length}</strong><br/><small>Receipts</small></div>
+        <div class="card" style="padding:8px;text-align:center;"><strong>${d.revocations.length}</strong><br/><small>Unlocks/Revokes</small></div>
+      </div>
+      <div style="max-height:280px;overflow-y:auto;font-size:0.82rem;">
+        <strong>Mark Edits</strong><ul style="margin:4px 0 8px 16px;">${renderList(d.markEdits)}</ul>
+        <strong>Fee Receipts</strong><ul style="margin:4px 0 8px 16px;">${renderList(d.receipts)}</ul>
+        <strong>Unlocks &amp; Revocations</strong><ul style="margin:4px 0 8px 16px;">${renderList(d.revocations)}</ul>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <small style="color:#64748b;">Build: ${CAMEDU_BUILD_VERSION}</small>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+      </div>
+    </div>`;
+    bg.classList.add('open');
+  }
+
+  
+  /* ===== v41 COLLABORATION, APPROVALS, PRE-LOCK NUDGES & SMART SYNC QUEUE ===== */
+  const _subStatusMapKey = 'ce58_tsub_review_status';
+  function getSubmissionReview(id) {
+    const m = store.get(_subStatusMapKey, {});
+    return m[id] || { status: reviewedSubmissionIds[id] ? 'Acknowledged' : 'New', note: '', by: '', at: '' };
+  }
+  async function setSubmissionReview(id, status) {
+    const m = store.get(_subStatusMapKey, {});
+    let note = '';
+    if (status === 'Revision Requested') {
+      note = await uiPrompt('Add a short note explaining what the teacher should revise:', '', 'Request Revision', 'Send Note') || '';
+      if (!note.trim()) return toast('Revision note cancelled.');
+    }
+    m[id] = { status, note: note.trim(), by: currentUser?.name || 'Admin', at: todayCM() };
+    store.set(_subStatusMapKey, m);
+    reviewedSubmissionIds[id] = true;
+    store.set('ce58_reviewed_tsubs', reviewedSubmissionIds);
+    toast(`Submission marked as ${status}.`);
+    render();
+  }
+
+  // Pre-lock completeness checklist & "Nudge Teacher" helper
+  function openPreLockChecklistModal(cls = state.scoreClass, seq = state.scoreSeq) {
+    const targetCls = cls && cls !== 'ALL' ? cls : (getSchoolCatalog().classes[0] || 'Form 1');
+    const comp = window.CamEduAuto.getSequenceCompleteness(targetCls, seq);
+    const bg = document.getElementById('eventModal');
+    if (!bg) return;
+    const rowsHtml = comp.rows.map(r => {
+      const tShort = getTeacherForSubjectOnReportCard(r.subject, targetCls);
+      const tPhone = getTTTeacherPhone(tShort) || '';
+      const msg = `CamEdu Reminder: Please enter the remaining ${r.missing} score(s) for ${r.subject} (${targetCls}, ${ordinalSeq(seq)}) before term lock.`;
+      return `<tr>
+        <td><strong>${esc(r.subject)}</strong></td>
+        <td style="text-align:center;">${esc(tShort)}</td>
+        <td style="text-align:center;">${r.entered} / ${r.total}</td>
+        <td style="text-align:center;"><span class="badge ${r.missing === 0 ? 'badge-ok' : 'badge-warn'}">${r.missing === 0 ? 'Complete' : r.missing + ' missing'}</span></td>
+        <td style="text-align:center;">${r.missing > 0 ? `<button type="button" class="btn btn-outline btn-sm" onclick="openShareModal({title:'Nudge Teacher (${escJs(r.subject)})',message:'${escJs(msg)}',phone:'${escJs(tPhone)}'})">Nudge</button>` : '—'}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('eventModalBody').innerHTML = `<div>
+      <h3 style="margin:0 0 6px 0;">Pre-Lock Score Checklist — ${esc(targetCls)} (${esc(ordinalSeq(seq))})</h3>
+      <p style="font-size:0.8rem;color:#475569;margin-bottom:8px;"><strong>${comp.completeSubjects} / ${comp.totalSubjects}</strong> subjects complete.</p>
+      <div class="table-scroll" style="max-height:300px;overflow-y:auto;">
+        <table><thead><tr><th>Subject</th><th>Teacher</th><th>Entered</th><th>Status</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      </div>
+      <div style="text-align:right;margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button></div>
+    </div>`;
+    bg.classList.add('open');
+  }
+
+  // Visibility-aware polling guard (stops background announcements flood)
+  let _lastAnnFetchAt = 0;
+  function shouldPollAnnouncements() {
+    if (document.hidden) return false;
+    const now = Date.now();
+    if (now - _lastAnnFetchAt < 120000) return false; // max once every 2 minutes
+    _lastAnnFetchAt = now;
+    return true;
+  }
+
+  // Quarantine permanently failing (400/22P02/42703/403) queue entries so the pill can return to Live
+  window.CamEduQueueGuard = {
+    isPermanentError(errMsg) {
+      const m = String(errMsg || '').toLowerCase();
+      return m.includes('22p02') || m.includes('42703') || m.includes('42501') ||
+             m.includes('bad request') || m.includes('forbidden') ||
+             m.includes('invalid input syntax') || m.includes('row-level security');
+    },
+    quarantineKey: 'ce58_quarantined_sync',
+    recordQuarantine(entry, reason) {
+      const list = store.get(this.quarantineKey, []);
+      list.unshift({ ...entry, reason: String(reason || '').slice(0, 180), at: new Date().toISOString() });
+      store.set(this.quarantineKey, list.slice(0, 50));
+    },
+    getQuarantined() {
+      return store.get(this.quarantineKey, []);
+    },
+    clearQuarantined() {
+      store.set(this.quarantineKey, []);
+      toast('Quarantined sync log cleared.');
     }
   };
 
@@ -5257,7 +5532,7 @@
     const items = [
       { id: 'dashboard', label: 'Dashboard', mobileKeep: true, short: 'Home' },
       { id: 'admissions', label: 'Applications & Admissions', show: canAdmit(), mobileKeep: true, short: 'Admit' },
-      { id: 'academics', label: 'Academics & Marks', mobileKeep: true, short: 'Marks' },
+      { id: 'academics', label: 'Academics & Scores', mobileKeep: true, short: 'Scores' },
       { id: 'operations', label: 'Roll Call & Discipline', show: isStaff(), mobileKeep: false },
       { id: 'lessons', label: 'Lessons & Syllabus', show: canManageLessons(), mobileKeep: false },
       { id: 'timetable', label: 'Timetable', show: ['principal', 'secretary', 'teacher', 'student', 'vice_principal', 'headteacher', 'super_admin'].includes(state.role), mobileKeep: false },
@@ -5437,7 +5712,7 @@
       <div class="grid grid-4" style="margin-bottom:15px;">
         <div class="card stat-card-blue"><div class="stat-label">${lt} Enrolled</div><div class="stat-value">${stu.length}</div></div>
         ${showSensitive ? `<div class="card stat-card-amber"><div class="stat-label">Pending Admissions</div><div class="stat-value">${pendingAdm}</div></div>` : `<div class="card stat-card-amber"><div class="stat-label">My Assigned Classes</div><div class="stat-value">${myClasses.length || stu.length}</div></div>`}
-        ${showSensitive ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value">${totalCollected.toLocaleString()} XAF</div></div>` : `<div class="card stat-card-green"><div class="stat-label">Syllabus Completed</div><div class="stat-value">${sylPct}%</div></div>`}
+        ${showSensitive ? `<div class="card stat-card-green"><div class="stat-label">Fees Collected</div><div class="stat-value" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;"><span>${state.showFeesCollected ? totalCollected.toLocaleString() + ' XAF' : '•••••• XAF'}</span><button type="button" class="btn btn-outline btn-sm" onclick="state.showFeesCollected=!state.showFeesCollected;render();">${state.showFeesCollected ? 'Hide' : 'View'}</button></div></div>` : `<div class="card stat-card-green"><div class="stat-label">Syllabus Completed</div><div class="stat-value">${sylPct}%</div></div>`}
         <div class="card stat-card-red"><div class="stat-label">Present Today</div><div class="stat-value">${todayAtt} / ${stu.length}</div></div>
       </div>
       ${state.role === 'teacher' ? `<div class="notice-lock"><strong>Teacher Overview:</strong> Your assigned classes: <strong>${esc(myClasses.join(', ') || 'None assigned yet')}</strong> • Subjects: <strong>${esc(assignedSubjects().join(', ') || 'All class subjects')}</strong></div>` : ''}
@@ -5448,6 +5723,18 @@
         }
         return '';
       })()}
+      <div class="card" style="border-left:5px solid #35365A;margin-bottom:14px;">
+        <h3 style="margin-bottom:6px;">Today's Coordination Strip</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+          <span class="badge ${getTTConfig().published ? 'badge-ok' : 'badge-warn'}">Timetable: ${getTTConfig().published ? 'Published' : 'Draft / Unpublished'}</span>
+          <span class="badge ${pendingAdm > 0 ? 'badge-warn' : 'badge-ok'}">Pending Admissions: ${pendingAdm}</span>
+          <span class="badge badge-info">Syllabus Done: ${sylPct}%</span>
+          <span class="badge ${schDisc.length > 0 ? 'badge-danger' : 'badge-ok'}">Discipline Logs: ${schDisc.length}</span>
+          <span class="badge badge-info" style="cursor:pointer;" onclick="openDailyAuditDigestModal()">Daily Audit Digest</span>
+          <span class="badge badge-warn" style="cursor:pointer;" onclick="openSmartGuardianTriggersModal()">Guardian Alerts (${window.CamEduAuto ? window.CamEduAuto.getPendingGuardianTriggers().length : 0})</span>
+          <span class="badge badge-info" style="cursor:pointer;" onclick="openPreLockChecklistModal()">Pre-Lock Checklist</span>
+        </div>
+      </div>
       <div class="grid grid-2">
         <div class="card">
           <h3>Quick Actions</h3>
@@ -5455,7 +5742,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             ${canAdmit() ? `<button type="button" class="btn btn-primary btn-sm" onclick="state.page='admissions';render();">Admissions</button>` : ''}
             ${canManageTeacherApps() ? `<button type="button" class="btn btn-emerald btn-sm" onclick="state.page='teacherapps';render();">Teacher Applications</button>` : ''}
-            <button type="button" class="btn btn-outline btn-sm" onclick="state.page='academics';render();">Academics &amp; Marks</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="state.page='academics';render();">Academics &amp; Scores</button>
             ${isStaff() ? `<button type="button" class="btn btn-outline btn-sm" onclick="state.page='operations';render();">Roll Call &amp; Discipline</button>` : ''}
             <button type="button" class="btn btn-outline btn-sm" onclick="state.page='timetable';render();">Timetable</button>
             ${canViewFeesPage() ? `<button type="button" class="btn btn-outline btn-sm" onclick="state.page='fees';render();">Fees &amp; Receipts</button>` : ''}
@@ -5646,8 +5933,7 @@
         stream: defaultSub,
         guardian: a.guardian,
         guardianPhone: a.phone,
-        expectedFee: totalStandardFee(),
-        feeBreakdown: { ...getFeeStandards() },
+        ...(window.CamEduAuto ? window.CamEduAuto.buildFeeScheduleForStudent({ level: a.level || 'Form 1', series: a.stream || a.category || '' }, state.schoolId) : { expectedFee: totalStandardFee(), feeBreakdown: { ...getFeeStandards() }, tranches: [] }),
         subjects: defaultSubs
       };
       students.unshift(newStu);
@@ -5937,7 +6223,7 @@
       const disp = (val === null || val === undefined || val === '') ? 'Not Entered' : `${fmtMark(val)} / ${maxScore}`;
       return `<tr><td>${esc(s.name)}</td><td>${esc(s.level)}</td><td style="text-align:center;">${esc(disp)}</td><td style="text-align:center;">${subObj.coef || 1}</td></tr>`;
     }).join('');
-    document.getElementById('formReviewTitle').textContent = `Pre-Save Marks Audit — ${state.scoreSubject} (Seq ${state.scoreSeq})`;
+    document.getElementById('formReviewTitle').textContent = `Pre-Save Scores Audit — ${state.scoreSubject} (Seq ${state.scoreSeq})`;
     document.getElementById('formReviewBody').innerHTML = `<div class="table-scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Mark (/${maxScore})</th><th>Coef</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     document.getElementById('formReviewConfirmBtn').onclick = () => {
       closeModal('formReviewModal');
@@ -6088,10 +6374,10 @@
           </select>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.CamEduV58?.saveSnapshot('Before marks edit');uiPrompt('Paste a column of marks (one per line, Excel/CSV):','','Paste Marks','Apply').then(t=>{if(t)window.CamEduV58?.pasteMarksFromClipboardText(t,'${escJs(state.scoreClass)}','${escJs(state.scoreSubject)}','${seqKey}');})" ${isScoreLocked ? 'disabled' : ''}>Paste CSV</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.CamEduV58?.restoreLatestSnapshot()">Undo</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Review / Audit Marks</button>
-          <button type="button" class="btn btn-emerald btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Save &amp; Submit Marks</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="exportTeacherMarksCSV()">Print / Download CSV Marks</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">Load Class CSV / Marks Sheet<input type="file" accept=".csv,.txt" class="hidden" onchange="importClassMarksCSV(this.files?.[0], '${escJs(state.scoreClass)}', '${escJs(state.scoreSubject)}', '${seqKey}');this.value='';" /></label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Review / Audit Scores</button>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="openMarksAuditModal()" ${isScoreLocked ? 'disabled' : ''}>Save &amp; Submit Scores</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportTeacherMarksCSV()">Print / Download CSV Scores</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">Load Class CSV / Score Sheet<input type="file" accept=".csv,.txt" class="hidden" onchange="importClassMarksCSV(this.files?.[0], '${escJs(state.scoreClass)}', '${escJs(state.scoreSubject)}', '${seqKey}');this.value='';" /></label>
         </div>
         ${isScoreLocked ? `<div class="lock-banner">Scores for ${esc(state.scoreClass)} — Sequence ${state.scoreSeq} are locked.</div>` : ''}
         <div class="table-scroll">
@@ -6115,7 +6401,7 @@
         return;
       }
       logAuditEvent('SCORE_CHANGED', `${s.name} (${s.level}) ${subjectName} ${seqKey}: ${fmtMark(prevVal)} -> ${fmtMark(nextVal)} | Reason: ${reason.trim()}`);
-      routeTeacherSubmission('Score Change', s.level, `${s.name} ${subjectName} ${seqKey}: ${fmtMark(prevVal)} -> ${fmtMark(nextVal)} (Reason: ${reason.trim()})`);
+      routeTeacherSubmission('Score Change', s.level, `${subjectName} ${ordinalSeq(seqKey)}: ${fmtMark(prevVal)} → ${fmtMark(nextVal)} (Reason: ${reason.trim()})`, { studentName: s.name });
     }
     sub[seqKey] = nextVal;
     sub._lastBy = currentUser?.name || 'Staff';
