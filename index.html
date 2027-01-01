@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v44-20261231" />
+  <meta name="camedu-build" content="v5.8-v45-20261231" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3769,7 +3769,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v44-20261231';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v45-20261231';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4108,6 +4108,25 @@
       window.CamEduDomGuard.setVal('ttRoomCap', room?.capacity || '');
       modal.classList.add('open');
     };
+  }
+
+  
+  function assignRosterTeacherQuick(teacherKey, cls, subj) {
+    const entry = (teacherRoster || []).find(t => (t.id === teacherKey || t.name === teacherKey) && (!state.schoolId || t.schoolId === state.schoolId));
+    if (!entry) return toast('Teacher not found on roster.');
+    if (cls) entry.classLevel = cls;
+    entry.subjects = Array.isArray(entry.subjects) ? entry.subjects : [];
+    if (subj && !entry.subjects.includes(subj)) entry.subjects.push(subj);
+    if (typeof tt10State !== 'undefined' && Array.isArray(tt10State.teachers)) {
+      const existing = tt10State.teachers.find(x => (x.name || '').toLowerCase() === (entry.name || '').toLowerCase());
+      if (existing) {
+        existing.subjects = [...new Set([...(existing.subjects || []), ...(subj ? [subj] : [])])];
+        if (typeof tt10SaveState === 'function') tt10SaveState();
+      }
+    }
+    saveAll();
+    toast(`Assigned ${entry.name} to ${cls || 'class'}${subj ? ' (' + subj + ')' : ''}.`);
+    openTeacherModal(-1);
   }
 
   function saveAll() {
@@ -5711,30 +5730,6 @@
     };
   })();
 
-  
-  (function(){
-    function _wrapSafeModal(fnName, prop) {
-      const orig = window[fnName];
-      window[fnName] = function(...args) {
-        try {
-          if (typeof orig === 'function') return orig.apply(this, args);
-        } catch (err) {
-          toast('Modal control unavailable in this view; use the inline form.');
-        }
-      };
-    }
-    document.addEventListener('DOMContentLoaded', function(){
-      ['openNPAddModal', 'openSecLessonModal'].forEach(fn => {
-        if (typeof window[fn] === 'function') {
-          const prev = window[fn];
-          window[fn] = function(...args) {
-            try { return prev.apply(this, args); }
-            catch (e) { toast('Please use the inline timetable editor controls.'); }
-          };
-        }
-      });
-    });
-  })();
 
   function render() {
     const _ae = document.activeElement;
@@ -9031,19 +9026,34 @@ const TT10_STORAGE_KEY = "camedu_timetable_v10_prod";
         const ev = document.getElementById('eventModal');
         const body = document.getElementById('eventModalBody');
         if (ev && body) {
-          const t = (idx >= 0 && typeof tt10State !== 'undefined' && tt10State.teachers?.[idx]) ? tt10State.teachers[idx] : null;
+          const roster = (typeof teacherRoster !== 'undefined' ? teacherRoster : []).filter(t => !state.schoolId || t.schoolId === state.schoolId);
+          const ttList = (typeof tt10State !== 'undefined' && Array.isArray(tt10State.teachers)) ? tt10State.teachers : [];
+          const picked = (idx >= 0 && ttList[idx]) ? ttList[idx] : null;
+          const classes = (typeof getSchoolCatalog === 'function' ? getSchoolCatalog().classes : ['Form 1','Form 2','Form 3','Form 4','Form 5']);
+          const subjects = (typeof getAllSchoolSubjects === 'function' ? getAllSchoolSubjects() : ['Mathematics','English Language','Physics']);
+          const rosterRows = roster.length
+            ? roster.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px;background:#fff;">
+                <div><strong>${esc(t.name || 'Staff')}</strong><br/><small style="color:#475569;">${esc(t.classLevel || 'Unassigned')} • ${esc((t.subjects || []).join(', ') || 'No subjects')}</small></div>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="assignRosterTeacherQuick('${escJs(t.id || t.name)}', document.getElementById('pickerClassSel').value, document.getElementById('pickerSubjSel').value)">Assign</button>
+              </div>`).join('')
+            : '<p style="font-size:0.82rem;color:#475569;margin-bottom:8px;">No staff entries in <strong>teacherRoster</strong> for this school yet.</p>';
           body.innerHTML = `<div>
-            <h3 style="margin:0 0 8px 0;">${t ? 'Edit Staff Member' : 'Add Staff Member'}</h3>
-            <p style="font-size:0.84rem;color:#475569;">${t ? `<strong>${esc(t.name)}</strong> (${esc(t.role || 'Staff')})` : 'Manage staff assignments in <strong>Staff &amp; Payroll</strong>.'}</p>
-            <div style="text-align:right;margin-top:10px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='payroll';render();">Open Staff &amp; Payroll</button>
+            <h3 style="margin:0 0 6px 0;">${picked ? 'Edit / Assign Staff Member' : 'Staff Roster & Assignment Picker'}</h3>
+            <p style="font-size:0.8rem;color:#475569;margin-bottom:8px;">Select a class and subject below, then click <strong>Assign</strong>—or shortlist applicants in <strong>Teaching Applications</strong>.</p>
+            <div class="grid grid-2" style="gap:8px;margin-bottom:10px;">
+              <div class="form-group" style="margin:0;"><label>Class / Level</label><select id="pickerClassSel">${classes.map(c => `<option value="${escAttr(c)}">${esc(c)}</option>`).join('')}</select></div>
+              <div class="form-group" style="margin:0;"><label>Subject</label><select id="pickerSubjSel">${subjects.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('')}</select></div>
+            </div>
+            <div style="max-height:240px;overflow-y:auto;margin-bottom:10px;">${rosterRows}</div>
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('eventModal');state.page='admissions';state.admTab='teachapps';render();">Teaching Applications</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
             </div>
           </div>`;
           ev.classList.add('open');
           return;
         }
-        if (typeof toast === 'function') toast('Teacher modal unavailable in this view.');
+        if (typeof toast === 'function') toast('Teacher picker unavailable in this view.');
         return;
       }
       editIdxEl.value = String(idx);
