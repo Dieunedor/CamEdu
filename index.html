@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v50-20270101-v3" />
+  <meta name="camedu-build" content="v5.8-v50-20270101-v4" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1808,6 +1808,7 @@
       document.head.appendChild(s);
     })();
   </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 
@@ -1864,6 +1865,9 @@
           </label>
         </div>
 
+                <div class="cf-turnstile-wrap" style="display:flex;justify-content:center;margin:10px 0;">
+          <div class="cf-turnstile" id="tsSignIn" data-sitekey="0x4AAAAAAHNVNf0DGjeH5sAX" data-callback="onTurnstileSignIn" data-expired-callback="onTurnstileSignInExpired"></div>
+        </div>
         <button type="submit" class="btn btn-primary btn-block" id="signInBtn">Sign In to CamEdu →</button>
         <div class="exec-public-label">Public Portals</div>
         <div class="exec-public-grid">
@@ -1934,6 +1938,9 @@
           <small id="pwPolicyHint" style="display:block;font-size:0.73rem;color:#64748b;margin-top:3px;">Any combination of at least 6 characters.</small>
         </div>
         <div class="auth-warning" style="display:block;border-left:5px solid #d97706;">⚠️ <strong>Important:</strong> Please review all your information above before submitting. Do <strong>not</strong> forget your password and always keep it secret.</div>
+                <div class="cf-turnstile-wrap" style="display:flex;justify-content:center;margin:10px 0;">
+          <div class="cf-turnstile" id="tsSignUp" data-sitekey="0x4AAAAAAHNVNf0DGjeH5sAX" data-callback="onTurnstileSignUp" data-expired-callback="onTurnstileSignUpExpired"></div>
+        </div>
         <button type="submit" class="btn btn-primary btn-block" id="signUpBtn">Review &amp; Create Account</button>
       </form>
 
@@ -1948,6 +1955,9 @@
             <div class="form-group">
               <label>Registered Email or Phone (+2376*****) *</label>
               <input type="text" id="pwResetTarget" placeholder="your email or +2376*****" />
+            </div>
+                        <div class="cf-turnstile-wrap" style="display:flex;justify-content:center;margin:10px 0;">
+              <div class="cf-turnstile" id="tsPwReset" data-sitekey="0x4AAAAAAHNVNf0DGjeH5sAX" data-callback="onTurnstileReset" data-expired-callback="onTurnstileResetExpired"></div>
             </div>
             <button type="button" class="btn btn-primary btn-block" id="pwResetSendBtn" onclick="sendPasswordReset5DigitCode()">
               Send 5-Digit Code
@@ -4082,7 +4092,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101-v3';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101-v4';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -5093,6 +5103,20 @@
     };
   })();
 
+  
+  /* ===== v50-v4 CLOUDFLARE TURNSTILE CAPTCHA ===== */
+  window.CAMEDU_TURNSTILE_SITEKEY = '0x4AAAAAAHNVNf0DGjeH5sAX';
+  window._tsTokens = { signin: '', signup: '', reset: '' };
+  window.onTurnstileSignIn = function(t) { window._tsTokens.signin = t || ''; };
+  window.onTurnstileSignInExpired = function() { window._tsTokens.signin = ''; };
+  window.onTurnstileSignUp = function(t) { window._tsTokens.signup = t || ''; };
+  window.onTurnstileSignUpExpired = function() { window._tsTokens.signup = ''; };
+  window.onTurnstileReset = function(t) { window._tsTokens.reset = t || ''; };
+  window.onTurnstileResetExpired = function() { window._tsTokens.reset = ''; };
+  window.resetTurnstileWidget = function(id) {
+    try { if (window.turnstile && typeof window.turnstile.reset === 'function') window.turnstile.reset(id); } catch (e) {}
+  };
+
   function saveAll() {
     store.set('ce52p_schools', schools); store.set('ce52p_students', students); store.set('ce52p_adm', admissions);
     store.set('ce52p_att', attendance); store.set('ce52p_disc', discipline); store.set('ce52p_ann', announcements);
@@ -6033,7 +6057,14 @@
       const phCheck = validateCameroonPhone(identifier); if (!phCheck.ok) return showAuthMsg(phCheck.error);
       resolvedEmail = phoneToSyntheticEmail(phCheck.phone);
     }
-    const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
+    const _siToken = window._tsTokens?.signin || '';
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: resolvedEmail,
+      password,
+      options: _siToken ? { captchaToken: _siToken } : undefined
+    });
+    window._tsTokens.signin = '';
+    window.resetTurnstileWidget('#tsSignIn');
     if (error) { recordFailedLogin(); return showAuthMsg(error.message); }
     clearFailedLogins();
     setStayLoggedIn8h(!!document.getElementById('stayLoggedIn8hToggle')?.checked);
@@ -6115,6 +6146,7 @@
       password,
       options: {
         emailRedirectTo: window.location.origin + window.location.pathname,
+        captchaToken: window._tsTokens?.signup || undefined,
         data: {
           full_name: name,
           phone,
@@ -6217,7 +6249,8 @@
     if (error) {
       if (isEmail) {
         await sb.auth.resetPasswordForEmail(targetValue, {
-          redirectTo: window.location.origin + window.location.pathname
+          redirectTo: window.location.origin + window.location.pathname,
+          captchaToken: window._tsTokens?.reset || undefined
         });
         return showAuthMsg('', `A password reset email has been sent to ${displayTarget}. Check your inbox.`);
       }
