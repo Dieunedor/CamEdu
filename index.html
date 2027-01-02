@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v50-20270101" />
+  <meta name="camedu-build" content="v5.8-v50-20270101-v2" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1642,6 +1642,93 @@
     #appShell, .main, .content, .topbar {
       max-width: 100vw !important;
       overflow-x: hidden !important;
+    }
+
+  
+    /* ===== v50-v2 INNER PAGE ZOOM & MOBILE FIT MATCHING FRONT PAGE ===== */
+    #appShell,
+    .main,
+    .content,
+    #appContent,
+    .topbar,
+    .card,
+    .export-bar,
+    .tab-bar,
+    .grid,
+    .tt-wrap,
+    .tt-v10-wrap,
+    .doc-sheet,
+    .modal-box,
+    .cam-bottom-nav {
+      max-width: 100% !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #appContent > *,
+    .content > * {
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    .grid,
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    }
+    .card,
+    .export-bar {
+      overflow-x: hidden !important;
+    }
+    .table-scroll,
+    .tt-wrap {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .table-scroll table,
+    .tt-table {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .topbar {
+      padding: 8px 12px !important;
+    }
+    .topbar-greeting,
+    .topbar-right,
+    .topbar-left {
+      max-width: 100% !important;
+      flex-wrap: wrap !important;
+    }
+    .nav {
+      max-width: 100% !important;
+    }
+    @media (max-width: 768px) {
+      .content,
+      #appContent {
+        padding: 10px 12px !important;
+      }
+      .card {
+        padding: 12px 12px !important;
+      }
+      .btn {
+        max-width: 100%;
+        white-space: normal !important;
+      }
+      .tt-table th,
+      .tt-table td,
+      table th,
+      table td {
+        font-size: 0.72rem !important;
+        padding: 5px 4px !important;
+      }
     }
 
   </style>
@@ -3939,7 +4026,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101-v2';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
