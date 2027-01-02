@@ -45,7 +45,7 @@
   <link rel="icon" type="image/png" href="https://camedu.app/favicon.png" />
   <link rel="apple-touch-icon" href="https://camedu.app/favicon.png" />
   <meta name="theme-color" content="#0b192c" />
-  <meta name="camedu-build" content="v5.8-v50-20270101-v2" />
+  <meta name="camedu-build" content="v5.8-v50-20270101-v3" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1729,6 +1729,62 @@
         font-size: 0.72rem !important;
         padding: 5px 4px !important;
       }
+    }
+
+  
+    /* ===== v50-v3 STRICT SECTION DEMARCATION & USER-FRIENDLY TIMETABLE ===== */
+    .tt-help-note {
+      font-size: 0.74rem !important;
+      color: #474036 !important;
+      background: #F8FAFC !important;
+      border-left: 3px solid #66A3A7 !important;
+      padding: 6px 10px !important;
+      border-radius: 6px !important;
+      margin: 6px 0 10px 0 !important;
+      line-height: 1.35 !important;
+    }
+    .tt-section-badge-np {
+      background: #66A3A7 !important;
+      color: #FFFFFF !important;
+      padding: 3px 9px !important;
+      border-radius: 999px !important;
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+    }
+    .tt-section-badge-sec {
+      background: #35365A !important;
+      color: #FFFFFF !important;
+      padding: 3px 9px !important;
+      border-radius: 999px !important;
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+    }
+    .tt-action-row {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      margin: 8px 0 !important;
+      align-items: center !important;
+    }
+    .tt-assign-card {
+      background: #FFFFFF !important;
+      border: 1px solid #BFBAA1 !important;
+      border-left: 4px solid #66A3A7 !important;
+      border-radius: 10px !important;
+      padding: 10px 12px !important;
+      margin-bottom: 8px !important;
+    }
+    /* Ensure modals sit clearly above sticky bars and are never blank or clipped */
+    .modal-bg, .modal-backdrop.open {
+      z-index: 3200 !important;
+      padding: 12px !important;
+    }
+    .modal-box, .modal-box-sm {
+      background: #FFFFFF !important;
+      color: #1A233A !important;
+      max-height: 88dvh !important;
+      overflow-y: auto !important;
+      width: min(96vw, 540px) !important;
     }
 
   </style>
@@ -4026,7 +4082,7 @@
 
   
   /* ===== v39 AUTOMATION SUITE (Fee Tranches, Term-Lock Gates, Smart Guardian Triggers, Daily Audit Digest, Cache-Busted Build) ===== */
-  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101-v2';
+  const CAMEDU_BUILD_VERSION = 'v5.8-v50-20270101-v3';
   (function checkCacheBustedBuild() {
     try {
       const prev = localStorage.getItem('ce58_build_version');
@@ -4708,6 +4764,333 @@
         return html;
       };
     }
+  })();
+
+  
+  /* ===== v50-v3 TIMETABLE SECTION DEMARCATION & WORKING BUTTONS ===== */
+  (function initV50V3Timetable() {
+    window.getActiveSchoolSectionKey = function(sch = getSchool()) {
+      return isPrimary(sch) ? 'nursery_primary' : 'secondary';
+    };
+
+    window.matchesSchoolSection = function(textOrLevel, sectionKey = window.getActiveSchoolSectionKey()) {
+      const t = String(textOrLevel || '').toLowerCase();
+      const isNP = /(daycare|pre-nursery|nursery|class\s*[1-6]|primary|capiemp|minedub)/i.test(t);
+      const isSec = /(form\s*[1-6]|lower sixth|upper sixth|secondary|technical|commercial|gce|minesec|dipes|dipet|cap|f[1-4]|g[1-3]|s[1-5]|a[1-5])/i.test(t);
+      if (sectionKey === 'nursery_primary') return isNP || (!isSec && t.trim() !== '');
+      return isSec || (!isNP && t.trim() !== '');
+    };
+
+    window.getSectionShortlistedTeachers = function(sectionKey = window.getActiveSchoolSectionKey()) {
+      const apps = schoolTeacherApplications().filter(a => {
+        const st = String(a.status || '').toLowerCase();
+        if (st !== 'shortlisted' && st !== 'hired') return false;
+        const blob = [a.levels, a.qualification, a.subjects].join(' ');
+        return window.matchesSchoolSection(blob, sectionKey);
+      });
+      const roster = teacherRoster.filter(t => {
+        if (t.schoolId && t.schoolId !== state.schoolId) return false;
+        if (!t.classLevel && !(t.subjects && t.subjects.length)) return true;
+        return window.matchesSchoolSection([t.classLevel, (t.subjects || []).join(' ')].join(' '), sectionKey);
+      });
+      return { apps, roster };
+    };
+
+    // Working "Add Teacher" / Shortlisted Assigner modal
+    window.openTeacherModal = function(entry = null) {
+      const modal = document.getElementById('eventModal');
+      if (!modal) return toast('Modal container missing.');
+      const secKey = window.getActiveSchoolSectionKey();
+      const secLabel = secKey === 'nursery_primary' ? 'Nursery & Primary' : 'Secondary & Technical';
+      const badgeCls = secKey === 'nursery_primary' ? 'tt-section-badge-np' : 'tt-section-badge-sec';
+      const { apps, roster } = window.getSectionShortlistedTeachers(secKey);
+      const cat = getSchoolCatalog(state.schoolId);
+      const secClasses = cat.classes.filter(c => window.matchesSchoolSection(c, secKey));
+      const classOpts = (secClasses.length ? secClasses : (secKey === 'nursery_primary' ? PRIMARY_CLASSES : SECONDARY_LEVELS))
+        .map(c => `<option value="${escAttr(c)}">${esc(c)}</option>`).join('');
+      const subOpts = getAllSchoolSubjects(state.schoolId)
+        .map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('');
+
+      const shortlistedHtml = apps.map(a => `
+        <div class="tt-assign-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong>${esc(a.fullName)}</strong>
+            <span class="badge badge-ok">Shortlisted</span>
+          </div>
+          <small style="display:block;color:#474036;margin:3px 0;">Qualification: ${esc(a.qualification)} • Applied for: ${esc(a.levels || '—')} • Subject(s): ${esc(a.subjects || '—')}</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <select id="assignCls_${escAttr(a.id)}" style="flex:1;min-width:120px;">${classOpts}</select>
+            <select id="assignSub_${escAttr(a.id)}" style="flex:1;min-width:120px;">${subOpts}</select>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="assignShortlistedTeacherV50('${escJs(a.id)}')">Assign to Class</button>
+          </div>
+        </div>`).join('');
+
+      const rosterHtml = roster.map((t, idx) => `
+        <div class="tt-assign-card" style="border-left-color:#35365A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong>${esc(t.name)}</strong>
+            <span class="badge badge-info">${esc(t.classLevel || 'Unassigned')}</span>
+          </div>
+          <small style="display:block;color:#474036;margin:3px 0;">Subjects: ${esc((t.subjects || []).join(', ') || 'None yet')}</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <select id="assignRCls_${idx}" style="flex:1;min-width:120px;">${classOpts}</select>
+            <select id="assignRSub_${idx}" style="flex:1;min-width:120px;">${subOpts}</select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="assignRosterTeacherV50(${idx}, '${escJs(t.name)}')">Assign to Class</button>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('eventModalBody').innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;">Assign Teacher</h3>
+            <span class="${badgeCls}">${secLabel}</span>
+          </div>
+          <p class="tt-help-note">Tip: Only <strong>${secLabel}</strong> teachers and shortlisted applicants are shown here so Nursery &amp; Primary never mix with Secondary. Click <strong>Assign to Class</strong> and the teacher's name appears automatically on that class's timetable.</p>
+          <div style="max-height:360px;overflow-y:auto;">
+            <div class="section-divider">Shortlisted Applicants (${apps.length})</div>
+            ${shortlistedHtml || '<p style="font-size:0.8rem;color:#64748b;margin-bottom:8px;">No shortlisted applicants for ' + secLabel + ' yet.</p>'}
+            <div class="section-divider">Active School Teachers (${roster.length})</div>
+            ${rosterHtml || '<p style="font-size:0.8rem;color:#64748b;">No active teachers listed for ' + secLabel + ' yet.</p>'}
+          </div>
+          <div style="text-align:right;margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Close</button>
+          </div>
+        </div>`;
+      modal.classList.add('open');
+    };
+
+    window.assignShortlistedTeacherV50 = function(appId) {
+      if (!canEditTT() && !canManageTeachers()) return toast('Only Principal or Secretary / IT can assign teachers.');
+      const app = teacherApplications.find(a => a.id === appId);
+      if (!app) return toast('Applicant not found.');
+      const cls = document.getElementById('assignCls_' + appId)?.value || '';
+      const subj = document.getElementById('assignSub_' + appId)?.value || '';
+      if (!cls) return toast('Please choose a class.');
+
+      // Add/update roster entry
+      let entry = teacherRoster.find(t => t.schoolId === state.schoolId && String(t.name || '').toLowerCase() === String(app.fullName || '').toLowerCase());
+      if (!entry) {
+        entry = { id: 'TR-' + Date.now(), schoolId: state.schoolId, idCode: app.ref || '', name: app.fullName, phone: app.phone || '', email: app.email || '', classLevel: cls, subjects: subj ? [subj] : [] };
+        teacherRoster.unshift(entry);
+      } else {
+        entry.classLevel = cls;
+        entry.subjects = [...new Set([...(entry.subjects || []), ...(subj ? [subj] : [])])];
+      }
+
+      // Automatically place teacher's name on matching class slots (or create a starter slot if empty)
+      let updatedSlots = 0;
+      ttSlots.forEach(s => {
+        if ((!s.schoolId || s.schoolId === state.schoolId) && s.level === cls && (!subj || String(s.subject || '').toLowerCase() === subj.toLowerCase())) {
+          s.teacher = app.fullName;
+          updatedSlots++;
+        }
+      });
+      if (updatedSlots === 0) {
+        const cfg = getTTConfig(state.schoolId);
+        ttSlots.push({
+          id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          schoolId: state.schoolId, level: cls, day: (cfg.days && cfg.days[0]) || 'Mon',
+          period: 1, span: 1, subject: subj || 'General Lesson', teacher: app.fullName,
+          room: '', sessionType: isPrimary() ? 'Class Lesson' : 'Theory', group: 'All'
+        });
+      }
+      saveAll();
+      toast(`${app.fullName} assigned to ${cls}${subj ? ' (' + subj + ')' : ''}. Timetable updated!`);
+      closeModal('eventModal');
+      render();
+    };
+
+    window.assignRosterTeacherV50 = function(idx, teacherName) {
+      if (!canEditTT() && !canManageTeachers()) return toast('Only Principal or Secretary / IT can assign teachers.');
+      const cls = document.getElementById('assignRCls_' + idx)?.value || '';
+      const subj = document.getElementById('assignRSub_' + idx)?.value || '';
+      const entry = teacherRoster.find(t => (!t.schoolId || t.schoolId === state.schoolId) && t.name === teacherName);
+      if (!entry) return toast('Teacher not found.');
+      entry.classLevel = cls;
+      if (subj) entry.subjects = [...new Set([...(entry.subjects || []), subj])];
+      let updatedSlots = 0;
+      ttSlots.forEach(s => {
+        if ((!s.schoolId || s.schoolId === state.schoolId) && s.level === cls && (!subj || String(s.subject || '').toLowerCase() === subj.toLowerCase())) {
+          s.teacher = entry.name;
+          updatedSlots++;
+        }
+      });
+      if (updatedSlots === 0) {
+        const cfg = getTTConfig(state.schoolId);
+        ttSlots.push({
+          id: 'TTS-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          schoolId: state.schoolId, level: cls, day: (cfg.days && cfg.days[0]) || 'Mon',
+          period: 1, span: 1, subject: subj || 'General Lesson', teacher: entry.name,
+          room: '', sessionType: isPrimary() ? 'Class Lesson' : 'Theory', group: 'All'
+        });
+      }
+      saveAll();
+      toast(`${entry.name} assigned to ${cls}${subj ? ' (' + subj + ')' : ''}. Timetable updated!`);
+      closeModal('eventModal');
+      render();
+    };
+
+    // Working Add Lesson modal (clean, user-friendly, section-locked)
+    window.openSimpleAddLessonModal = function(presetDay = '', presetPeriod = 1) {
+      if (!canEditTT()) return toast('Only Principal or Secretary / IT can add lessons.');
+      const modal = document.getElementById('eventModal');
+      if (!modal) return;
+      const secKey = window.getActiveSchoolSectionKey();
+      const secLabel = secKey === 'nursery_primary' ? 'Nursery & Primary' : 'Secondary & Technical';
+      const badgeCls = secKey === 'nursery_primary' ? 'tt-section-badge-np' : 'tt-section-badge-sec';
+      const cat = getSchoolCatalog(state.schoolId);
+      const secClasses = cat.classes.filter(c => window.matchesSchoolSection(c, secKey));
+      const classOpts = (secClasses.length ? secClasses : (secKey === 'nursery_primary' ? PRIMARY_CLASSES : SECONDARY_LEVELS))
+        .map(c => `<option value="${escAttr(c)}" ${state.ttClassFilter===c?'selected':''}>${esc(c)}</option>`).join('');
+      const cfg = getTTConfig(state.schoolId);
+      const dayOpts = (cfg.days || ['Mon','Tues','Wed','Thurs','Fri']).map(d => `<option value="${escAttr(d)}" ${presetDay===d?'selected':''}>${esc(d)}</option>`).join('');
+      const pCount = getPeriodCount(cfg);
+      const pOpts = Array.from({ length: pCount }, (_, i) => i + 1).map(p => `<option value="${p}" ${Number(presetPeriod)===p?'selected':''}>${ordinalPeriod(p)} (${getPeriodTimeRange(p, 1, cfg)})</option>`).join('');
+      const subOpts = getAllSchoolSubjects(state.schoolId).map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join('');
+      const { roster } = window.getSectionShortlistedTeachers(secKey);
+      const tOpts = `<option value="Staff">-- Pick teacher --</option>` + roster.map(t => `<option value="${escAttr(t.name)}">${esc(t.name)}</option>`).join('');
+
+      document.getElementById('eventModalBody').innerHTML = `
+        <form onsubmit="submitSimpleAddLessonV50(event)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;">Add Lesson</h3>
+            <span class="${badgeCls}">${secLabel}</span>
+          </div>
+          <p class="tt-help-note">Pick a class, day, period, subject, and teacher. Tap <strong>Save Lesson</strong> to place it straight on the timetable.</p>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Class *</label><select id="v50TTClass" required>${classOpts}</select></div>
+            <div class="form-group"><label>Day *</label><select id="v50TTDay" required>${dayOpts}</select></div>
+            <div class="form-group"><label>Period *</label><select id="v50TTPeriod" required>${pOpts}</select></div>
+            <div class="form-group"><label>Subject / Activity *</label><input type="text" id="v50TTSubj" list="v50TTSubjList" required placeholder="e.g. Mathematics" /><datalist id="v50TTSubjList">${subOpts}</datalist></div>
+            <div class="form-group"><label>Teacher</label><select id="v50TTTeacher">${tOpts}</select></div>
+            <div class="form-group"><label>Room (Optional)</label><input type="text" id="v50TTRoom" placeholder="e.g. Room 12" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('eventModal')">Cancel</button>
+            <button type="submit" class="btn btn-emerald btn-sm">Save Lesson</button>
+          </div>
+        </form>`;
+      modal.classList.add('open');
+    };
+
+    window.submitSimpleAddLessonV50 = function(e) {
+      e.preventDefault();
+      window.CamEduTTUnified.addLesson({
+        level: document.getElementById('v50TTClass').value,
+        day: document.getElementById('v50TTDay').value,
+        period: document.getElementById('v50TTPeriod').value,
+        subject: document.getElementById('v50TTSubj').value,
+        teacher: document.getElementById('v50TTTeacher').value,
+        room: document.getElementById('v50TTRoom').value
+      });
+      closeModal('eventModal');
+    };
+
+    // Working Add Class / Add Arm / Remove Arm / Rename Level / Hide Level handlers
+    window.ttActionAddClass = async function() {
+      const name = await uiPrompt('Enter new class name (e.g. Form 1 Science or Class 4):', '', 'Add Class', 'Add');
+      if (name && name.trim()) window.CamEduTTUnified.addClass(name.trim());
+    };
+    window.ttActionAddArm = async function() {
+      const arm = await uiPrompt('Enter new arm / subclass letter (e.g. E):', '', 'Add Arm', 'Add');
+      if (arm && arm.trim()) window.CamEduTTUnified.addArm(arm.trim());
+    };
+    window.ttActionRemoveArm = async function() {
+      const cat = getSchoolCatalog(state.schoolId);
+      const arm = await uiPrompt('Enter arm letter to remove (' + cat.subclasses.join(', ') + '):', '', 'Remove Arm', 'Remove');
+      if (!arm || !arm.trim()) return;
+      cat.subclasses = cat.subclasses.filter(x => x.toLowerCase() !== arm.trim().toLowerCase());
+      if (!cat.subclasses.length) cat.subclasses = ['A'];
+      saveSchoolCatalog(state.schoolId, cat);
+      toast('Removed arm: ' + arm.trim());
+      render();
+    };
+    window.ttActionRenameLevel = async function() {
+      const cat = getSchoolCatalog(state.schoolId);
+      const oldName = await uiPrompt('Which level do you want to rename?', cat.classes[0] || '', 'Rename Level', 'Next');
+      if (!oldName || !cat.classes.includes(oldName.trim())) return toast('Level not found.');
+      const newName = await uiPrompt('Enter the new name for ' + oldName + ':', oldName, 'Rename Level', 'Save');
+      if (!newName || !newName.trim()) return;
+      cat.classes = cat.classes.map(c => c === oldName.trim() ? newName.trim() : c);
+      saveSchoolCatalog(state.schoolId, cat);
+      toast(`Renamed ${oldName} to ${newName.trim()}.`);
+      render();
+    };
+    window.ttActionHideLevel = async function() {
+      const cat = getSchoolCatalog(state.schoolId);
+      const lvl = await uiPrompt('Enter level name to hide from the timetable:', '', 'Hide Level', 'Hide');
+      if (!lvl || !lvl.trim()) return;
+      cat.hiddenLevels = [...new Set([...(cat.hiddenLevels || []), lvl.trim()])];
+      saveSchoolCatalog(state.schoolId, cat);
+      toast(`Hidden level: ${lvl.trim()}.`);
+      render();
+    };
+
+    // Intercept clicks on any timetable toolbar buttons so every button works reliably
+    document.addEventListener('click', function(ev) {
+      const btn = ev.target.closest('button');
+      if (!btn || !btn.closest('#appContent')) return;
+      if (state.page !== 'timetable') return;
+      const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (txt === '+ add lesson' || txt === 'add lesson') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.openSimpleAddLessonModal();
+      } else if (txt === '+ add teacher' || txt === 'add teacher') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.openTeacherModal();
+      } else if (txt === '+ add class' || txt === 'add class') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.ttActionAddClass();
+      } else if (txt === '+ add arm' || txt === 'add arm') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.ttActionAddArm();
+      } else if (txt === 'remove arm') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.ttActionRemoveArm();
+      } else if (txt === 'rename level') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.ttActionRenameLevel();
+      } else if (txt === 'hide level') {
+        ev.preventDefault(); ev.stopPropagation();
+        window.ttActionHideLevel();
+      }
+    }, true);
+
+    // Prepend a clean, user-friendly step bar & section demarcation banner whenever timetable renders
+    const _prevRender = window.render;
+    window.render = function() {
+      if (typeof _prevRender === 'function') _prevRender();
+      if (state.page === 'timetable') {
+        const container = document.getElementById('appContent');
+        if (container && !container.querySelector('#ttV50V3HeaderBar')) {
+          const secKey = window.getActiveSchoolSectionKey();
+          const secLabel = secKey === 'nursery_primary' ? 'Nursery & Primary Section' : 'Secondary & Technical Section';
+          const badgeCls = secKey === 'nursery_primary' ? 'tt-section-badge-np' : 'tt-section-badge-sec';
+          const bar = document.createElement('div');
+          bar.id = 'ttV50V3HeaderBar';
+          bar.className = 'card';
+          bar.style.padding = '12px';
+          bar.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.95rem;color:#35365A;">Timetable Workspace</strong>
+              <span class="${badgeCls}">${secLabel}</span>
+            </div>
+            <p class="tt-help-note">Easy steps: 1) Tap <strong>+ Add Teacher</strong> to assign shortlisted teachers to a class &amp; subject. 2) Tap <strong>+ Add Lesson</strong> to place periods. This view is locked to <strong>${secLabel}</strong> only.</p>
+            <div class="tt-action-row">
+              ${canEditTT() ? `
+                <button type="button" class="btn btn-primary btn-sm" onclick="openSimpleAddLessonModal()">+ Add Lesson</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="openTeacherModal()">+ Add Teacher</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ttActionAddClass()">+ Add Class</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ttActionAddArm()">+ Add Arm</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="ttActionRemoveArm()">Remove Arm</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ttActionRenameLevel()">Rename Level</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ttActionHideLevel()">Hide Level</button>
+              ` : '<small style="color:#64748b;">Read-only view for your role.</small>'}
+            </div>`;
+          container.prepend(bar);
+        }
+      }
+    };
   })();
 
   function saveAll() {
